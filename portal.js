@@ -197,7 +197,7 @@ async function loadAdmin() {
   }
   if(!documents.length) $('admin-documents').append(node('p','No documents uploaded yet.'));
   for(const doc of documents) {
-    const row=node('section',undefined,'admin-doc'); row.append(node('h3',doc.title),node('p',doc.category+' · '+date(doc.version_date)+(doc.is_draft?' · DRAFT':'')));
+    const row=node('section',undefined,'admin-doc'); row.dataset.documentState=doc.published?'published':'unpublished';row.dataset.documentCategory=doc.category;row.dataset.documentSearch=[doc.title,doc.description,doc.category,...access.filter(a=>a.document_id===doc.id).map(a=>members.find(m=>m.user_id===a.user_id)?.email||'')].join(' ').toLowerCase(); row.append(node('h3',doc.title),node('p',doc.category+' · '+date(doc.version_date)+(doc.is_draft?' · DRAFT':'')));
     const toggle=node('button',doc.published?'Unpublish':'Publish','secondary'); toggle.type='button';
     toggle.addEventListener('click',()=>action(toggle,async()=>{check(await db.from('portal_documents').update({published:!doc.published}).eq('id',doc.id));await loadAdmin();}));
     const controls=node('div',undefined,'submission-actions');
@@ -223,7 +223,7 @@ async function loadAdmin() {
       });
     });
     row.prepend(pdfBadge());controls.append(previewButton({db,bucket:'nexora-documents',path:doc.storage_path,title:doc.title}),toggle,remove);row.append(controls);
-    row.append(node('p','Client access'));
+    const permissions=node('details',undefined,'document-recipient-details');permissions.append(node('summary','Client access'));row.append(permissions);
     for(const person of members.filter(p=>!p.is_admin&&!p.is_staff)) {
       let assigned=access.find(a=>a.document_id===doc.id&&a.user_id===person.user_id);
       const permissionRow=node('div',undefined,'document-permission-row'),label=node('label',undefined,'check'),box=document.createElement('input'),mode=document.createElement('select');box.type='checkbox';box.checked=!!assigned;
@@ -233,7 +233,7 @@ async function loadAdmin() {
         if(box.checked){await setDocumentAccess({db,doc,userId:person.user_id,canDownload:mode.value==='download',progress:message});assigned={document_id:doc.id,user_id:person.user_id,can_download:mode.value==='download'};message('Document permission saved: '+(assigned.can_download?'preview + download.':'preview only.'))}
         else{check(await db.from('portal_document_access').delete().eq('document_id',doc.id).eq('user_id',person.user_id));assigned=null;message('Document access removed.')}
       }catch(error){box.checked=!!old;mode.value=oldMode;message(error.message||'Unable to save this document permission.')}finally{box.disabled=false;mode.disabled=!box.checked}}
-      box.onchange=saveAccess;mode.onchange=saveAccess;label.append(box,document.createTextNode(person.email+(person.active?'':' (disabled)')));permissionRow.append(label,mode);row.append(permissionRow);
+      box.onchange=saveAccess;mode.onchange=saveAccess;label.append(box,document.createTextNode(person.email+(person.active?'':' (disabled)')));permissionRow.append(label,mode);permissions.append(permissionRow);
     }
     $('admin-documents').append(row);
   }
@@ -296,7 +296,7 @@ async function start() {
     if($('refresh-submissions')) $('refresh-submissions').addEventListener('click',()=>action($('refresh-submissions'),loadSubmissions));
     if(page==='company') await initCompanyProfile({db,member,check,action,message});
     if(page==='documents') { initClientFile(); const company=await initCompanyProfile({db,member,check,action,message}); companyContext=company; company.subscribe(()=>loadClientFile({db,member,company})); const {bindNda}=await import('./nda.js?v=20261029-whatsapp1');await bindNda({db,member,check,action,message,onSubmitted:loadSubmissions,company}); $('search').addEventListener('input',renderDocuments);$('category').addEventListener('change',renderDocuments);bindClientUpload();await loadDocuments();await loadSubmissions(); }
-    if(page==='admin') {const {initAdminWorkspace}=await import('./admin-workspace.js?v=20261028-adminnav2');initAdminWorkspace();const {bindAccessAdmin}=await import('./access-requests.js?v=20261029-whatsapp1');await bindAccessAdmin({db,check,message,onInvited:async()=>{await loadAdmin();await loadCompanyAdmin({db,check,action,message,members});}});bindAdmin();await loadAdmin();await loadSubmissions();await loadCompanyAdmin({db,check,action,message,members});$('refresh-companies').addEventListener('click',()=>action($('refresh-companies'),()=>loadCompanyAdmin({db,check,action,message,members})));}
+    if(page==='admin') {const {initAdminWorkspace}=await import('./admin-workspace.js?v=20261205-docs1');initAdminWorkspace();const {bindAccessAdmin}=await import('./access-requests.js?v=20261029-whatsapp1');await bindAccessAdmin({db,check,message,onInvited:async()=>{await loadAdmin();await loadCompanyAdmin({db,check,action,message,members});}});bindAdmin();await loadAdmin();await loadSubmissions();await loadCompanyAdmin({db,check,action,message,members});$('refresh-companies').addEventListener('click',()=>action($('refresh-companies'),()=>loadCompanyAdmin({db,check,action,message,members})));}
   }
 }
 start().catch(fail);
