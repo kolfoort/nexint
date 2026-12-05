@@ -1,14 +1,14 @@
-import {portalStorage} from './portal-session.js?v=20261203';
-import {config} from './portal-config.js';
-import {createInvoicePDF} from './invoice-pdf.js?v=20261205-central2';
+import {config} from './portal-config.js?v=20261205-nexora-billing1';
+import {createInvoicePDF} from './invoice-pdf.js?v=20261205-nexora-billing1';
 const checked=r=>{if(r.error)throw r.error;return r.data};let db,revision,raw,member;const urls=[];
 export const Billing={
  async init(){
-  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');db=createClient(config.url,config.publishableKey,{auth:{storage:portalStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {session}=checked(await db.auth.getSession());if(!session){location.replace('./login.html'+(location.pathname.endsWith('/product-invoice.html')?'?next=product'+(/^[a-f0-9-]{36}$/.test(new URL(location.href).searchParams.get('concept')||'')?'&concept='+encodeURIComponent(new URL(location.href).searchParams.get('concept')):''):''));return false;}
-  const security=checked(await db.rpc('my_portal_security'));if(!security?.active)throw Error('Je account is niet actief.');if(!security.allowed){location.replace('./login.html'+(location.pathname.endsWith('/product-invoice.html')?'?next=product'+(/^[a-f0-9-]{36}$/.test(new URL(location.href).searchParams.get('concept')||'')?'&concept='+encodeURIComponent(new URL(location.href).searchParams.get('concept')):''):''));return false;}
-  member=checked(await db.from('portal_members').select('user_id,email,is_admin,active').eq('user_id',session.user.id).maybeSingle());if(!member?.active||!member.is_admin)throw Error('Deze administratie is alleen toegankelijk voor actieve administratiebeheerders.');
-  db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){document.getElementById('billing-app').hidden=true;window.dispatchEvent(new Event('billing-signout'));raw=null;revision=null;location.replace('./login.html'+(location.pathname.endsWith('/product-invoice.html')?'?next=product'+(/^[a-f0-9-]{36}$/.test(new URL(location.href).searchParams.get('concept')||'')?'&concept='+encodeURIComponent(new URL(location.href).searchParams.get('concept')):''):''))}});
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const returnToWorkspace=()=>{const destination='/workspace.html#management/finance/invoices';try{if(window.self!==window.top&&parent.location.origin===location.origin){parent.location.replace(destination);return}}catch{}location.replace(destination)};
+  const {session}=checked(await db.auth.getSession());if(!session){returnToWorkspace();return false;}
+  const security=checked(await db.rpc('my_portal_security'));if(!security?.active||!security.allowed){returnToWorkspace();return false;}
+  member=checked(await db.from('portal_members').select('user_id,email,is_admin,active').eq('user_id',session.user.id).maybeSingle());if(!member?.active||!member.is_admin)throw Error('Alleen actieve Nexora-beheerders hebben toegang tot de centrale administratie.');
+  db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){document.getElementById('billing-app').hidden=true;window.dispatchEvent(new Event('billing-signout'));raw=null;revision=null;returnToWorkspace()}});
   document.getElementById('access-error').hidden=true;document.getElementById('billing-app').hidden=false;return true;
  },
  async checkVat(vat,requesterVat){

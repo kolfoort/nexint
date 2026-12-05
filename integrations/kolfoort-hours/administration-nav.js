@@ -1,0 +1,1 @@
+(()=>{window.mountAdministrationNav=()=>{const nav=document.querySelector('.sidebar nav');if(!nav)return;nav.replaceChildren();const b=document.createElement('button');b.type='button';b.dataset.view='hours';b.className='admin-nav-link active';b.textContent='Urenregistratie';b.setAttribute('aria-current','page');nav.append(b);};})();

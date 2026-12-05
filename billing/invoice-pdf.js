@@ -1,4 +1,4 @@
-import {PDFDocument,StandardFonts,rgb} from 'https://kolfoort.com/admin/pdf-lib.esm.min.js';
+import {PDFDocument,StandardFonts,rgb} from './pdf-lib.esm.min.js';
 const dictionary={
 nl:{title:'FACTUUR',credit:'CREDITNOTA',draft:'CONCEPT',page:'Pagina',bill_to:'FACTUUR AAN',registration:'KVK',vat_id:'BTW Nr.',invoice_date:'Factuurdatum',due_date:'Vervaldatum',currency:'Valuta',reference:'Referentie',services:'Datum / werkzaamheden',hours:'Uren',rate:'Tarief',amount:'Bedrag',next_day:'+1 dag',break:'Pauze',subtotal:'Subtotaal',vat:'BTW',total:'Totaal',reverse:'BTW verlegd / VAT reverse charged.',reverse_label:'BTW verlegd',exempt:'Vrijgesteld van BTW',vat_eur:'BTW-bedrag in EUR',payment:'Betaalinstructies',thanks:'Dank voor uw vertrouwen.',credit_ref:'Volledige creditnota voor factuur'},
 en:{title:'INVOICE',credit:'CREDIT NOTE',draft:'DRAFT',page:'Page',bill_to:'BILL TO',registration:'KVK',vat_id:'VAT Nr.',invoice_date:'Invoice date',due_date:'Due date',currency:'Currency',reference:'Reference',services:'Date / services',hours:'Hours',rate:'Rate',amount:'Amount',next_day:'+1 day',break:'Break',subtotal:'Subtotal',vat:'VAT',total:'Total',reverse:'Reverse charge - VAT payable by the recipient.',reverse_label:'VAT (reverse charge)',exempt:'VAT exempt',vat_eur:'VAT amount in EUR',payment:'Payment instructions',thanks:'Thank you for your business.',credit_ref:'Full credit note for invoice'},
@@ -12,7 +12,7 @@ function addressWithCountry(address,country){
  return parts.filter(part=>part.trim()).join('\n');
 }
 export async function createInvoicePDF(inv){
- const s=inv.snapshot,issuer=s.issuer,lang=s.language||'nl',t=dictionary[lang],locale={nl:'nl-NL',en:'en-GB',de:'de-DE'}[lang],pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold),logo=await pdf.embedPng(await(await fetch(new URL('https://kolfoort.com/admin/lce-logo.png'))).arrayBuffer());let page,y,pageNo=0;
+ const s=inv.snapshot,issuer=s.issuer,lang=s.language||'nl',t=dictionary[lang],locale={nl:'nl-NL',en:'en-GB',de:'de-DE'}[lang],pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold),logo=await pdf.embedPng(await(await fetch(new URL('./lce-logo.png',import.meta.url))).arrayBuffer());let page,y,pageNo=0;
  const navy=rgb(.0,.125,.25),gold=rgb(.68,.55,.31),grey=rgb(.45,.49,.52),white=rgb(1,1,1),amount=n=>new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100),hours=n=>new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/60),date=v=>new Date(v+'T12:00:00Z').toLocaleDateString(locale,{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}),isCredit=inv.doc_type==='credit';
  function draw(x,yy,txt,size=9,f=font,color=navy){page.drawText(norm(txt),{x,y:yy,size,font:f,color})}
  function lines(txt,width=507,size=9,f=font){let out=[];for(const para of norm(txt).split('\n')){let line='';for(const word of para.split(/\s+/)){if(f.widthOfTextAtSize(line+(line?' ':'')+word,size)>width&&line){out.push(line);line=''}for(const char of word){if(f.widthOfTextAtSize(line+char,size)>width){out.push(line);line=''}line+=char}line+=' '}out.push(line.trim())}return out}
@@ -146,7 +146,7 @@ export async function createInvoicePDF(inv){
   y-=15;
   if(y<75)newPage();
   try{
-   const response=await fetch(new URL('https://kolfoort.com/admin/invoice-thanks-'+lang+'.png?v=20261115-signature-style'));
+   const response=await fetch(new URL('./invoice-thanks-'+lang+'.png?v=20261115-signature-style',import.meta.url));
    if(!response.ok)throw Error('Invoice closing graphic unavailable');
    const script=await pdf.embedPng(await response.arrayBuffer());
    const height=32,width=height*script.width/script.height;

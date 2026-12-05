@@ -1,0 +1,9 @@
+import {portalStorage} from './portal-session.js?v=20261205-hours1';
+import {config} from './portal-config.js?v=20261205-hours1';
+const checked=r=>{if(r.error)throw r.error;return r.data};let db,revision;
+export const Billing={
+ async init(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');db=createClient(config.url,config.publishableKey,{auth:{storage:portalStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const {session}=checked(await db.auth.getSession());if(!session){location.replace('./login.html');return false}const security=checked(await db.rpc('my_portal_security'));if(!security?.active||!security.admin||!security.allowed){location.replace('./login.html');return false}db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){window.dispatchEvent(new Event('billing-signout'));location.replace('./login.html')}});document.getElementById('access-error').hidden=true;document.getElementById('billing-app').hidden=false;return true},
+ async state(){const raw=checked(await db.rpc('billing_hours_state'));revision=raw.revision;const projects=raw.projects.map(p=>({...p,client_name:raw.clients.find(c=>c.id===p.client_id)?.name||''}));const entries=raw.entries.map(e=>{const p=projects.find(p=>p.id===e.project_id),i=raw.invoices.find(i=>i.id===e.invoice_id);return {...e,project_name:p?.name||'',client_id:p?.client_id,client_name:p?.client_name||'',invoice_number:i?.number,invoice_status:i?.status}}).sort((a,b)=>b.work_date.localeCompare(a.work_date)||b.id-a.id);return {...raw,projects,entries,events:[]}},
+ async action(action,payload){if(!['entry','delete_entry','timer_start','timer_stop','timer_cancel'].includes(action))throw Error('Facturatie beheer je in Nexora.');const result=checked(await db.rpc('billing_hours_action',{p_action:action,p_revision:revision,p_payload:payload}));revision=result.revision;return result},
+ async signOut(){checked(await db.auth.signOut())}
+};

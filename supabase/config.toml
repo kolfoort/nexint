@@ -24,3 +24,7 @@ verify_jwt = true
 [functions.staff-invitations]
 # Actual user JWT, Management role, MFA and explicit invitation confirmation in handler.
 verify_jwt = true
+
+[functions.billing-vies]
+# User JWT signature, active administrator and current MFA state are checked in the handler.
+verify_jwt = false

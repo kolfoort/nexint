@@ -1,9 +1,9 @@
-# Centrale facturatie-ingang Nexora
+# Centrale Nexora-administratie
 
-De ingang gebruikt de bestaande gedeelde VIP/Kolfoort-database en billing_state/billing_action RPCs. Bestaande facturen, PDF's, afzendergegevens, bankgegevens, counters en gebruikers worden niet gekopieerd. Alleen bestaande actieve administratiebeheerders kunnen aanmelden, met bestaande MFA. Nexora Finance-rollen geven geen automatische toegang tot deze centrale administratie. Domeingebonden sessies kunnen een nieuwe aanmelding vereisen met hetzelfde bestaande account.
+Facturatie, klanten, uren, PDF's en betaalstatussen gebruiken het bestaande Nexora-project en het bestaande Nexora-beheerdersaccount met MFA. De werkruimte en facturatie delen dezelfde sessie. De oorspronkelijke administratie is na gecontroleerde migratie alleen-lezen bewaard; er wordt niet meer naar de VIP-database geschreven.
 
-Product- en te ontvangen commissieconcepten kunnen na bewuste klantkeuze worden aangeboden aan billing_product_draft. Herhaalde import van dezelfde bron levert dezelfde centrale factuur op. Alleen de bestaande billing_action prepare_issue reserveert een definitief nummer uit admin_billing_counters. Uren, producten, commissies en credits volgen dezelfde bestaande reeks per afzenderregistratie/jaar. De nieuwe functie wijzigt de bestaande nummering of tellerstand niet.
+Uren-, product- en commissie-verkoopfacturen gebruiken dezelfde teller per afzenderregistratie en jaar. Nieuwe jaren starten bij 001. Bestaande nummers, jaartellerstanden en PDF-bytes blijven ongewijzigd. Boven 999 wordt het nummer volledig weergegeven. Alleen prepare_issue reserveert een definitief nummer.
 
-Uitgegeven PDF's blijven onveranderlijk opgeslagen en worden met hash gecontroleerd. De PDF-generator ondersteunt naast uren ook aantallen, eenheden en eenheidsprijzen. Inkoop en uitgaande commissies zijn geen verkoopfacturen en kunnen niet via de Nexora-import worden gefactureerd.
+De Kolfoort-app behoudt zijn installatie-identiteit en biedt alleen uren, timer en CSV. De server geeft daarvoor een beperkte weergave en accepteert uitsluitend urenacties. Inloggen gebeurt met het Nexora-account.
 
-De agent heeft geen echte factuur uitgegeven of betaalstatus gewijzigd. Alle nummeringstests zijn uitgevoerd met fictieve lokale data.
+De migratie is gereconcilieerd op alle rijen, tellerstanden en oorspronkelijke PDF-hashes. Nummeringstests gebruiken fictieve lokale gegevens; de agent geeft geen echte facturen uit tijdens verificatie.
