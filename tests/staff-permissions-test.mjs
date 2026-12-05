@@ -49,4 +49,16 @@ await db.exec("select set_config('test.role','service_role',false)");const claim
 await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)',[newUser,'new@nexint.eu',{nexora_staff_invite:invitation}]);await call('finish_staff_invite',[invitation,claim.lease,newUser]);
 assert.equal((await db.query('select is_admin,is_staff from public.portal_members where user_id=$1',[newUser])).rows[0].is_admin,false);
 await as(newUser);assert.equal((await call('my_portal_security')).required,true);assert.equal((await call('my_portal_security')).allowed,false);
+await as(owner);await db.exec("select set_config('test.role','authenticated',false)");await db.exec(await fs.readFile(new URL('../supabase/migrations/20261205143000_staff_lifecycle.sql',import.meta.url),'utf8'));
+await call('assign_staff_client',[finance,client,true]);await call('archive_staff',[finance,1]);
+assert.equal((await db.query('select active from public.portal_members where user_id=$1',[finance])).rows[0].active,false);
+assert.equal((await db.query('select active from public.portal_staff_clients where staff_user_id=$1',[finance])).rows[0].active,false);
+assert.ok((await call('staff_directory')).staff.find(s=>s.user_id===finance).archived_at);
+await assert.rejects(call('set_staff_role',[finance,2,'Finance','finance',true,true]),/Restore removed/);
+await assert.rejects(call('restore_staff',[finance,2,false]),/confirmation/);await call('restore_staff',[finance,2,true]);
+assert.equal((await db.query('select active from public.portal_members where user_id=$1',[finance])).rows[0].active,true);
+assert.equal((await db.query('select active from public.portal_staff_clients where staff_user_id=$1',[finance])).rows[0].active,false);
+await assert.rejects(call('archive_staff',[owner,0]),/own management/);await assert.rejects(call('archive_staff',[finance,1]),/changed/);
+await as(sales);await assert.rejects(call('archive_staff',[finance,3]),/Management/);
+console.log('PASS: removal revokes access and assignments, keeps history, restore requires confirmation and leaves client assignments revoked; self, stale and non-admin removal blocked.');
 console.log('PASS: role creation, no implicit admin, protected owners, mandatory staff MFA, assigned-client scope, Finance-only escrow, immediate revocation, Sales status limits, review records and invitation identity/lease guards. No real accounts or emails used.');await db.close();

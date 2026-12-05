@@ -1,5 +1,5 @@
 import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
-import {workspaceTranslation} from './workspace-i18n.js?v=20261205-shell2';
+import {workspaceTranslation} from './workspace-i18n.js?v=20261205-admin2';
 // Reuse existing English document policy. Translate interface text only.
 const sources=new WeakMap();let pending=false;
 function apply(){

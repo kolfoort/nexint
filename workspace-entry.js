@@ -10,9 +10,9 @@
   return;
  }
  try{if(parent.location.origin!==location.origin||parent.location.pathname!=='/workspace.html')return}catch{return}
- document.documentElement.classList.add('workspace-embedded');
- import('/workspace-embedded-language.js?v=20261205-shell2');
- const css=document.createElement('link');css.rel='stylesheet';css.href='/workspace-embedded.css?v=20261205-shell2';document.head.append(css);
+ document.documentElement.classList.add('workspace-embedded');document.documentElement.dataset.workspacePage=location.pathname.slice(1).replace('.html','');
+ import('/workspace-embedded-language.js?v=20261205-admin2');
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/workspace-embedded.css?v=20261205-admin2';document.head.append(css);
  const send=(type,path)=>parent.postMessage({type:'nexora-workspace:'+type,path},location.origin);
  const ready=()=>send('ready',eligible(location.href));
  document.addEventListener('click',event=>{

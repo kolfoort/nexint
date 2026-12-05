@@ -1,4 +1,4 @@
-import {workspaceCopy} from './workspace-copy.js?v=20261205-staff1';
+import {workspaceCopy} from './workspace-copy.js?v=20261205-admin2';
 import {catalog} from './portal-language-catalog.js?v=20261029-whatsapp1';
 export const workspaceLanguageCodes=['nl','en','de','es','ar'];
 const dictionary=new Map(workspaceCopy.map(row=>[row[0],row]));
@@ -7,6 +7,8 @@ const legacyDutch=new Map(Object.entries(catalog).map(([en,values])=>[values.nl,
 export function workspaceTranslation(source,language){
  const index=workspaceLanguageCodes.indexOf(language);if(index<0)return source;
  const row=dictionary.get(source)||variants.get(source);if(row)return row[index];
+ const profile=source.match(/^(approved|pending) · Version (\d+)$/);if(profile)return workspaceTranslation(profile[1]==='approved'?'Goedgekeurd':'Ter beoordeling',language)+' · '+['Versie','Version','Version','Versión','الإصدار'][index]+' '+profile[2];
+ if(/^\d+ MCNDA requests/.test(source)){const counts=[...source.matchAll(/\d+/g)].map(x=>x[0]);if(counts.length===5)return ['MCNDA','Commissie','SPA','JVA','FCO'].map((name,i)=>workspaceTranslation(name,language)+' '+counts[i]).join(' · ');}
  const match=source.match(/^(\s*)(.*?)(\s*)$/s),core=match?.[2]||source,exact=dictionary.get(core)||variants.get(core);
  if(exact)return match[1]+exact[index]+match[3];
  if(index===0&&legacyDutch.has(core))return source;

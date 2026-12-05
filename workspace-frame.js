@@ -1,4 +1,4 @@
-import {resolveWorkspaceModule,workspaceModuleHref,moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
+import {resolveWorkspaceModule,workspaceModuleHref,moduleFromHash} from './workspace-routes.js?v=20261205-admin2';
 export function installModuleNavigation(container){
  container.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
