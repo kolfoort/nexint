@@ -24,7 +24,7 @@ async function action(button, work) { button.disabled = true; try { await work()
 async function authorize() {
   const authResult=await db.auth.getUser();const user=authResult.data?.user;
   if(!user) { location.replace('client-login.html'); return false; }
-  member = check(await db.from('portal_members').select('user_id,email,is_admin,active').eq('user_id',user.id).maybeSingle());
+  member = check(await db.from('portal_members').select('user_id,email,is_admin,active,is_staff').eq('user_id',user.id).maybeSingle());
   if(!member?.active) { resetPrivateView(); message('Your access has not been enabled. Please contact Nexora International.'); return false; }
   if(!check(await db.rpc('my_portal_access_allowed'))) {resetPrivateView();message('Your company access is paused or archived. Please contact Nexora International.');return false;}
   if(page === 'admin' && !member.is_admin) { resetPrivateView(); message('This page is reserved for Nexora administrators.'); return false; }
@@ -179,7 +179,7 @@ function renderDocuments() {
 async function loadAdmin() {
   const current = generation;
   const [people, docs, grants] = await Promise.all([
-    db.from('portal_members').select('user_id,email,active,is_admin').order('email'),
+    db.from('portal_members').select('user_id,email,active,is_admin,is_staff').order('email'),
     db.from('portal_documents').select('*').order('created_at',{ascending:false}),
     db.from('portal_document_access').select('document_id,user_id,can_download')
   ]);
@@ -188,8 +188,8 @@ async function loadAdmin() {
   $('member-list').replaceChildren(); $('admin-documents').replaceChildren();
   for(const person of members) {
     const row=node('div',undefined,'member');
-    row.append(node('strong',person.email),node('div',(person.is_admin?'Administrator':'Client')+' · '+(person.active?'Active':'Disabled'),'account'));
-    if(person.user_id !== member.user_id && !person.is_admin) {
+    row.append(node('strong',person.email),node('div',(person.is_admin?'Administrator':person.is_staff?'Nexora employee':'Client')+' · '+(person.active?'Active':'Disabled'),'account'));
+    if(person.user_id !== member.user_id && !person.is_admin && !person.is_staff) {
       const b=node('button',person.active?'Disable access':'Enable access','secondary'); b.type='button';
       b.addEventListener('click',()=>action(b,async()=>{check(await db.from('portal_members').update({active:!person.active}).eq('user_id',person.user_id));await loadAdmin();})); row.append(b);
     }
@@ -224,7 +224,7 @@ async function loadAdmin() {
     });
     row.prepend(pdfBadge());controls.append(previewButton({db,bucket:'nexora-documents',path:doc.storage_path,title:doc.title}),toggle,remove);row.append(controls);
     row.append(node('p','Client access'));
-    for(const person of members.filter(p=>!p.is_admin)) {
+    for(const person of members.filter(p=>!p.is_admin&&!p.is_staff)) {
       let assigned=access.find(a=>a.document_id===doc.id&&a.user_id===person.user_id);
       const permissionRow=node('div',undefined,'document-permission-row'),label=node('label',undefined,'check'),box=document.createElement('input'),mode=document.createElement('select');box.type='checkbox';box.checked=!!assigned;
       mode.setAttribute('aria-label','Document permission for '+person.email);for(const [value,text] of [['preview','Preview only'],['download','Preview + download']]){const option=node('option',text);option.value=value;mode.append(option)}

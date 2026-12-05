@@ -1,4 +1,4 @@
-import {workspaceCopy} from './workspace-copy.js?v=20261205-shell2';
+import {workspaceCopy} from './workspace-copy.js?v=20261205-staff1';
 import {catalog} from './portal-language-catalog.js?v=20261029-whatsapp1';
 export const workspaceLanguageCodes=['nl','en','de','es','ar'];
 const dictionary=new Map(workspaceCopy.map(row=>[row[0],row]));

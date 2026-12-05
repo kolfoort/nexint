@@ -1,5 +1,5 @@
 import {getLanguage,setLanguage,portalLanguages} from './portal-language.js?v=20261029-whatsapp1';
-import {workspaceTranslation,workspaceLanguageCodes} from './workspace-i18n.js?v=20261205-shell2';
+import {workspaceTranslation,workspaceLanguageCodes} from './workspace-i18n.js?v=20261205-staff1';
 import {workspaceFlags} from './workspace-flags.js?v=20261205-shell2';
 const originals=new WeakMap(),attributes=new WeakMap();
 export function applyWorkspaceLanguage(){

@@ -20,7 +20,8 @@ Deno.serve(async req=>{
  const {data:{user},error}=await db.auth.getUser(jwt);if(error||!user)return reply(401,{error:'Sign in required'});
  const caller=createClient(url,anon,{global:{headers:{Authorization:'Bearer '+jwt}},auth:{persistSession:false}});
  const security=await caller.rpc('my_portal_security');
- if(security.error||!security.data?.active||!security.data?.allowed||!security.data?.admin)return reply(403,{error:'Administrator with MFA required'});
+ if(security.error||!security.data?.active||!security.data?.allowed)return reply(403,{error:'Active account with MFA required'});
+ const staff=await caller.rpc('my_staff_context');if(staff.error||(!security.data.admin&&staff.data?.finance!==true))return reply(403,{error:'Assigned Finance access required'});
  let b;try{const raw=await req.text();if(raw.length>1500)return reply(413,{error:'Too large'});b=JSON.parse(raw)}catch{return reply(400,{error:'Invalid request'})}
  if(b.action==='health')return reply(200,{environment:'sandbox',configured,can_create:configured,can_release_funds:false});
  if(!configured)return reply(503,{error:'Escrow.com sandbox API-toegang is nog niet geconfigureerd.'});

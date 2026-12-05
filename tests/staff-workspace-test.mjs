@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {mountStaffManagement,mountStaffDesk} from '../staff-workspace.js';
+const dom=new JSDOM('<div id="root"></div>',{url:'https://nexint.eu/workspace.html#staff'});Object.assign(globalThis,{document:dom.window.document,FormData:dom.window.FormData});
+let sends=0;globalThis.fetch=async()=>{sends++;throw Error('No network in tests')};const owner={user_id:'owner',is_admin:true};
+const db={rpc:async name=>({data:name==='staff_directory'?{staff:[{user_id:'owner',name:'Owner',email:'owner@nexint.eu',role:'management',active:true,managed:false}],accounts:[{user_id:'employee',email:'employee@nexint.eu'}],assignments:[],invitations:[],reviews:[]}:[]})};
+await mountStaffManagement(document.getElementById('root'),{db,member:owner,notice:()=>{}});
+assert.equal(document.querySelectorAll('form').length,3);assert.equal(document.querySelectorAll('input[type=checkbox][required]').length,2);assert.equal(document.querySelectorAll('select[name=role] option[value=management]').length,2);
+document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true,bubbles:true}));await Promise.resolve();assert.equal(sends,0,'An incomplete/unconfirmed form must not send an invitation');
+assert.equal([...document.querySelectorAll('button')].some(b=>b.textContent==='Medewerker blokkeren'),false,'Owner access is not editable');
+document.getElementById('root').replaceChildren();await mountStaffDesk(document.getElementById('root'),{db,member:{staff_role:'legal'},notice:()=>{}});assert.match(document.body.textContent,/geen klantdossiers toegewezen/);assert.equal(document.querySelectorAll('form').length,0);
+dom.window.close();console.log('PASS: role/invitation UI, explicit permission confirmation, no send from incomplete forms, protected owner and empty scoped employee desk.');

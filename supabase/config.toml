@@ -20,3 +20,7 @@ verify_jwt = true
 [functions.escrow-sandbox]
 # Handler validates actual user JWT, MFA and admin role; never uses live Escrow API.
 verify_jwt = true
+
+[functions.staff-invitations]
+# Actual user JWT, Management role, MFA and explicit invitation confirmation in handler.
+verify_jwt = true

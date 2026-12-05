@@ -52,12 +52,12 @@ async function init(){
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
  db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});if(!await ensurePortalSecurity(db))return;
  const {session}=checked(await db.auth.getSession());if(!session){location.replace('client-login.html');return}
- const member=checked(await db.from('portal_members').select('user_id,email,is_admin,active').eq('user_id',session.user.id).single());
+ const member=checked(await db.from('portal_members').select('user_id,email,is_admin,active,is_staff').eq('user_id',session.user.id).single());
  if(!member.active||!checked(await db.rpc('my_portal_access_allowed')))throw Error('Your portal access is not active. Contact info@nexint.eu.');
  await initializeAccountLanguage(db);
  me={id:member.user_id,email:member.email,role:member.is_admin?'admin':'client'};
- const members=member.is_admin?checked(await db.from('portal_members').select('user_id,email,is_admin,active').eq('active',true)):[member];
- accounts=members.map(m=>({id:m.user_id,email:m.email,name:m.email,role:m.is_admin?'admin':'client'}));
+ const members=member.is_admin?checked(await db.from('portal_members').select('user_id,email,is_admin,active,is_staff').eq('active',true)):[member];
+ accounts=members.filter(m=>!m.is_staff||m.is_admin).map(m=>({id:m.user_id,email:m.email,name:m.email,role:m.is_admin?'admin':'client'}));
  if(!member.is_admin){const map=checked(await db.from('portal_company_members').select('company_id').eq('user_id',member.user_id).maybeSingle());if(map){const company=checked(await db.from('portal_companies').select('details').eq('id',map.company_id).single());const v=company.details;individual=v.ACCOUNT_TYPE==='individual';companyDefaults={legal_name:v.B_COMPANY,registration:individual?'Not applicable - private individual':v.B_REGISTRATION,address:v.B_ADDRESS,country:v.B_COUNTRY,representative:v.B_REPRESENTATIVE,role:individual?'Private individual':v.B_TITLE,email:v.B_EMAIL}}}
  $('#admin-nav').hidden=!member.is_admin;document.querySelectorAll('#workspace-nav').forEach(n=>n.hidden=!member.is_admin);
  $('#logout').onclick=async()=>{await db.auth.signOut();location.replace('client-login.html')};
