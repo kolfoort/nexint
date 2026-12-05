@@ -1,5 +1,5 @@
-import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261205-crm1';
-import {crmText} from './crm-copy.js?v=20261205-crm1';
+import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261205-crm2';
+import {crmText} from './crm-copy.js?v=20261205-crm2';
 import {mountFinance} from './finance-workspace.js?v=20261205-payments1';
 import {moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
 import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261205-admin2';

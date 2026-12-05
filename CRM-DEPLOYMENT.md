@@ -20,7 +20,7 @@ Revisie vereist bij iedere wijziging; dossierkoppelingen kunnen niet stilzwijgen
 
 ## Installatie
 
-1. `20261205200000_crm_core.sql` en `20261205201000_crm_sources_access.sql` atomair toepassen.
+1. `20261205200000_crm_core.sql` en `20261205201000_crm_sources_access.sql` atomair toepassen. Daarna `20261205202000_crm_finance_links.sql` voor verwijzingen naar bestaande financiële concepten.
 2. Serverfuncties read-only tegen echte bestaande bronnen controleren; geen productiecontract ondertekenen of echte financiële actie uitvoeren.
 3. Frontend publiceren: crm-workspace.js, crm-copy.js, crm.css, workspace.js en workspace.html.
 4. Bestaande gegevenshashes en aantallen vergelijken. Geen bronmigratie nodig: dezelfde IDs en canonieke bronnen worden hergebruikt.
@@ -36,3 +36,7 @@ Revisie vereist bij iedere wijziging; dossierkoppelingen kunnen niet stilzwijgen
 ## Herstel
 
 De canonieke tabellen en oude module-URLs zijn intact. Frontend kan worden teruggezet naar commit 9bf8853d7bdea289d4e7b9ecf81ef00d0a176ce8 zonder nieuwe CRM-records te verwijderen. Nieuwe tabellen blijven dan bewaard. Geen DROP/DELETE bij frontendherstel.
+
+De financiële dealweergave toont bestaande concepten bij hetzelfde canonieke bedrijf. Koppelen maakt uitsluitend een bronverwijzing; geen financiële status, bedrag of teller wordt gewijzigd. Productverkoop opent de bestaande centrale conceptimport; inkoop/uitgaande commissies blijven in hun eigen financiële tab.
+
+Handmatige leads gebruiken `crm_convert_lead`: bronrij wordt vergrendeld, de gekozen koper/verkoper/broker gecontroleerd, de deal eenmaal aangemaakt en de lead onveranderlijk gekoppeld/gearchiveerd. Herhalen levert dezelfde deal op. Migratie: `20261205203000_crm_lead_conversion.sql`.
