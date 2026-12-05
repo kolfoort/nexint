@@ -28,3 +28,8 @@ verify_jwt = true
 [functions.billing-vies]
 # User JWT signature, active administrator and current MFA state are checked in the handler.
 verify_jwt = false
+
+[functions.inbox]
+# Inbound cron has a DB-issued expiring single-use token. Other actions verify user JWT,
+# fresh MFA and the single configured JP approver. No automatic outbound worker exists.
+verify_jwt = false
