@@ -11,7 +11,7 @@ assert.throws(()=>providerSnapshot({id:9,currency:'usd',description:payload.desc
 assert.equal(providerSnapshot({id:9,currency:'eur',description:payload.description,secret:'never persist'},sample).secret,undefined);
 assert.equal(standardFee(5000000),47500);assert.equal(standardFee(250000),3800);assert.equal(standardFee(10000001),null);
 assert.equal(selectView('#management',false),'overview');assert.equal(needsAction({status:'awaiting_approval'},true),true);assert.equal(needsAction({status:'awaiting_approval'},false),false);
-assert.equal(agreementRow({id:'a/b',data:{title:'Title'}},'SPA','spa.html').url,'spa.html?id=a%2Fb');
+assert.equal(agreementRow({id:'a/b',data:{title:'Title'}},'SPA','spa.html').url,'spa.html?agreement=a%2Fb');
 const sql=await fs.readFile(new URL('../supabase/migrations/20261205110000_escrow_sandbox.sql',import.meta.url),'utf8');
 const db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema portal_private;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
