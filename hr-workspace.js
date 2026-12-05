@@ -1,5 +1,5 @@
-import {mountOperational} from './operational-workspace.js?v=20261205-complete1';
-import {operationText as ot} from './operational-copy.js?v=20261205-complete1';
+import {mountOperational} from './operational-workspace.js?v=20261205-complete2';
+import {operationText as ot} from './operational-copy.js?v=20261205-complete2';
 import {hrText as t} from './hr-copy.js?v=20261205-operations2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),check=r=>{if(r.error)throw r.error;return r.data};
 const btn=(label,action,id='',secondary=true)=>`<button type="button" class="${secondary?'secondary':''}" data-hr-action="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
