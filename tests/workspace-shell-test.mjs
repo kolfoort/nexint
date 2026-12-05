@@ -7,12 +7,12 @@ const base='https://nexint.eu/workspace.html';
 for(const name of Object.keys(workspaceModules)){
  const path='/'+name+'?client=abc&agreement=xyz#documents';
  const hash=workspaceModuleHref(path,base);assert.equal(moduleFromHash(hash,base).path,path);
- const html=await fs.readFile(new URL('../'+name,import.meta.url),'utf8');assert.ok(html.includes('workspace-entry.js?v=20261205-admin2'),name+' missing bridge');
+ const html=await fs.readFile(new URL('../'+name,import.meta.url),'utf8');assert.ok(html.includes('workspace-entry.js?v=20261205-languagefix1'),name+' missing bridge');
 }
 for(const bad of ['https://evil.example/spa-agreements.html','//evil.example/client-files.html','/not-a-module.html','/spa-agreements.html?access_token=secret','/spa-agreements.html#access_token=secret','https://user:pass@nexint.eu/spa-agreements.html'])assert.equal(resolveWorkspaceModule(bad,base),null);
 assert.equal(moduleFromHash('#module/%ZZ',base),null);
 // Browser language module has its own integration test; this VM exercises routing.
-const entry=(await fs.readFile(new URL('../workspace-entry.js',import.meta.url),'utf8')).replace(" import('/workspace-embedded-language.js?v=20261205-admin2');",'');
+const entry=(await fs.readFile(new URL('../workspace-entry.js',import.meta.url),'utf8')).replace(" import('/workspace-embedded-language.js?v=20261205-languagefix1');",'');
 function direct(path){let next;const loc=new URL('https://nexint.eu'+path);loc.replace=value=>next=value;const w={};w.self=w;w.top=w;vm.runInNewContext(entry,{window:w,location:loc,URL});return next}
 assert.equal(direct('/client-files.html?client=abc'),'/workspace.html#module/%2Fclient-files.html%3Fclient%3Dabc');
 assert.equal(direct('/account-security.html?return=%2Fworkspace.html'),undefined,'MFA must not redirect-loop');
