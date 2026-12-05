@@ -11,7 +11,7 @@ export async function mountStaffManagement(root,{db,member,notice}){
  const data=check(await db.rpc('staff_directory'));
  const refresh=async()=>{root.replaceChildren();await mountStaffManagement(root,{db,member,notice})};
  const run=async(button,work)=>{button.disabled=true;notice('');try{await work()}catch(e){notice(e.message||'Actie niet beschikbaar.')}finally{button.disabled=false}};
- const list=panel('Medewerkers');list.append(node('p','Beheer hier je team, rollen en dossiertoegang.'));
+ const list=panel('Accounts & rechten');list.append(node('p','Platformaccounts, rollen en dossiertoegang. Personeelsdossiers beheer je onder HR.'));
  for(const person of data.staff.filter(p=>!p.archived_at)){
   const row=node('section',undefined,'staff-row'),name=node('strong',person.name+' · '+person.email);name.dataset.workspaceRaw='';
   const status=node('p');status.append(node('span',staffRoles.find(x=>x[0]===person.role)?.[1]||person.role),document.createTextNode(' · '),node('span',person.active?'Actief':'Geblokkeerd'));row.append(name,status);

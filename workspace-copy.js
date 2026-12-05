@@ -232,3 +232,8 @@ export const workspaceCopy=[
  ['Taal','Language','Sprache','Idioma','اللغة'],
  ['Taal opslaan mislukt. Probeer opnieuw.','Unable to save language. Please try again.','Sprache konnte nicht gespeichert werden. Bitte erneut versuchen.','No se pudo guardar el idioma. Inténtelo de nuevo.','تعذر حفظ اللغة. يرجى المحاولة مجددًا.']
 ];
+workspaceCopy.push(
+ ['Accounts & rechten','Accounts & permissions','Konten & Berechtigungen','Cuentas y permisos','الحسابات والصلاحيات'],
+ ['Platformaccounts, toegangsrechten en instellingen.','Platform accounts, permissions and settings.','Plattformkonten, Berechtigungen und Einstellungen.','Cuentas, permisos y configuración de la plataforma.','حسابات المنصة والصلاحيات والإعدادات.'],
+ ['Platformaccounts, rollen en dossiertoegang. Personeelsdossiers beheer je onder HR.','Platform accounts, roles and file access. Employee records are managed under HR.','Plattformkonten, Rollen und Aktenzugriff. Personalakten verwalten Sie unter HR.','Cuentas, roles y acceso a expedientes. Los expedientes de personal están en RR. HH.','حسابات المنصة والأدوار والوصول للملفات. تُدار سجلات الموظفين في الموارد البشرية.']
+);

@@ -1,4 +1,4 @@
-import {hrText as t} from './hr-copy.js?v=20261205-operations1';
+import {hrText as t} from './hr-copy.js?v=20261205-operations2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),check=r=>{if(r.error)throw r.error;return r.data};
 const btn=(label,action,id='',secondary=true)=>`<button type="button" class="${secondary?'secondary':''}" data-hr-action="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
 const money=(n,c='EUR')=>new Intl.NumberFormat(document.documentElement.lang||'en',{style:'currency',currency:c}).format(Number(n)/100),day=s=>s?new Date(s.length===10?s+'T12:00:00':s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',...(s.length>10?{timeStyle:'short'}:{})}):'—';

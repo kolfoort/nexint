@@ -1,9 +1,10 @@
+import {workspaceTranslation} from './workspace-i18n.js?v=20261205-operations2';
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config} from './portal-config.js';
 import {standardFee,sandboxJourney} from './escrow-core.js?v=20261205-operations1';
-import {crmText as t} from './crm-copy.js?v=20261205-operations1';
+import {crmText as t} from './crm-copy.js?v=20261205-operations2';
 const raw=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;e.dataset.workspaceRaw='';return e};
-const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e},check=r=>{if(r.error)throw r.error;return r.data};
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=workspaceTranslation(text,getLanguage());if(cls)e.className=cls;return e},check=r=>{if(r.error)throw r.error;return r.data};
 export async function mountEscrow(root,{db,member,notice}){let providerConfigured=false;
  const block=node('section',undefined,'panel');root.append(block);
  let records;try{records=check(await db.from('portal_escrow_sandbox').select('id,reference,description,recipient,amount,currency,inspection_seconds,buyer_email,seller_email,state,revision,provider_id,provider_snapshot,provider_checked_at,shared_at,created_at').order('created_at',{ascending:false}))}catch{block.append(node('h2','Sandbox wordt voorbereid'),node('p','De Escrow.com-module is nog niet geïnstalleerd in de database. Je bestaande dossiers, uploads en ondertekening blijven beschikbaar.'));return}
