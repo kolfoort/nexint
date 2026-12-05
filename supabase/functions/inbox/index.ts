@@ -3,7 +3,7 @@ import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
 import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
-import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI} from '../../../inbox-core.js';
+import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite} from '../../../inbox-core.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}}),bucket='nexora-inbox';
 const smtpPassword=()=>Deno.env.get('NEXORA_SMTP_PASSWORD')||'';
@@ -55,7 +55,7 @@ async function sendApproved(jobId:string,actor:string){
  try{
   const content=inboxMail(j.payload);
   const composer=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'});
-  const built=await composer.sendMail({from:'Nexora International <'+INBOX_MAILBOX+'>',to:j.payload.to,...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},disableFileAccess:true,disableUrlAccess:true});
+  const built=await composer.sendMail({from:'NEXA | AI Assistant | Nexora International <'+INBOX_MAILBOX+'>',to:j.payload.to,...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},disableFileAccess:true,disableUrlAccess:true});
   const transport=nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:INBOX_MAILBOX,pass:smtpPassword()},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}});
   try{const sent=await transport.sendMail({envelope:{from:INBOX_MAILBOX,to:[j.payload.to]},raw:built.message});if(!sent.accepted?.length)throw Error('SMTP acceptance not confirmed');accepted=true}finally{transport.close()}
   // Failure to save Sent must NEVER trigger a second SMTP transmission.
@@ -72,7 +72,7 @@ Deno.serve(async req=>{
  const headers={'Access-Control-Allow-Origin':origin&&allowed.includes(origin)?origin:allowed[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
  const reply=(status:number,body:unknown)=>Response.json(body,{status,headers});
  if(origin&&!allowed.includes(origin))return reply(403,{error:'Origin not allowed'});if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return reply(405,{error:'POST required'});
- let b:any;try{const text=await req.text();if(text.length>2000)return reply(413,{error:'Too large'});b=JSON.parse(text)}catch{return reply(400,{error:'Invalid request'})}
+ let b:any;try{const text=await req.text();if(text.length>22000)return reply(413,{error:'Too large'});b=JSON.parse(text)}catch{return reply(400,{error:'Invalid request'})}
  if(b.action==='sync'&&typeof b.worker_token==='string'){
   if(origin||b.worker_token.length>100||!await rpc('inbox_claim_worker',{p_token:b.worker_token}))return reply(403,{error:'Worker token unavailable'});
   try{return reply(200,await sync())}catch(e){return reply(502,{error:'Intake sync needs attention. No email was sent.',stage:(e as any).stage||'start',code:(e as any).code||'SYNC',checkpoint_recorded:(e as any).checkpoint_recorded??false})}
@@ -88,6 +88,23 @@ Deno.serve(async req=>{
    const path=checked(await caller.rpc('inbox_attachment_path',{p_attachment:b.id}));const file=await server.storage.from(bucket).createSignedUrl(path,60,{download:true});return reply(200,{url:checked(file).signedUrl});
   }
   if(!owner)return reply(403,{error:'Only JP can process intake or approve replies'});
+  if(b.action==='rewrite'){
+   const key=Deno.env.get('OPENAI_API_KEY');if(!key)return reply(503,{error:'AI not configured'});
+   if(typeof b.request_id!=='string'||!/^[0-9a-f-]{36}$/i.test(b.request_id)||typeof b.id!=='string'||typeof b.instruction!=='string'||b.instruction.trim().length<1||b.instruction.length>2000||!Number.isInteger(b.revision))return reply(400,{error:'Current draft and instruction required'});
+   const requested=checked(await caller.rpc('inbox_request_rewrite',{p_request:b.request_id,p_message:b.id,p_revision:b.revision,p_instruction:b.instruction,p_working:b.working}));
+   if(requested.state==='ready')return reply(200,{rewrite:requested.id,result:requested.result,sent:false});
+   if(requested.state!=='queued')return reply(409,{error:'Rewrite already processing or finished; check versions'});
+   const record=await rpc('inbox_claim_rewrite',{p_id:requested.id,p_actor:user.id});
+   try{
+    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(inboxRewriteRequest(record,Deno.env.get('NEXORA_INBOX_AI_MODEL')||'gpt-6.2-sol')),signal:AbortSignal.timeout(45000),redirect:'error'});
+    if(!response.ok)throw Error('provider');const result=parseInboxRewrite(await response.json());
+    await rpc('inbox_finish_rewrite',{p_id:record.id,p_lease:record.lease,p_result:result});
+    return reply(200,{rewrite:record.id,result,sent:false,applied:false});
+   }catch{
+    await rpc('inbox_finish_rewrite',{p_id:record.id,p_lease:record.lease,p_result:null,p_error:'provider'});
+    return reply(502,{error:'Rewrite unavailable. Your original draft is preserved. No email was sent.'});
+   }
+  }
   if(b.action==='sync')return reply(200,await sync());
   if(b.action==='draft'){checked(await caller.rpc('inbox_message',{p_id:b.id}));await ai(b.id);return reply(200,{draft:true,sent:false})}
   if(b.action==='send'){

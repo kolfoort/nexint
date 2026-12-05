@@ -1,0 +1,36 @@
+import {inboxText as t} from './inbox-copy.js?v=20261205-rewrite2';
+import {inboxEscape as e} from './inbox-core.js?v=20261205-rewrite2';
+const check=r=>{if(r.error)throw r.error;return r.data};
+const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null));
+export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,onPending,notice,signal}){
+ target._rewriteAbort?.abort();const abort=new AbortController();target._rewriteAbort=abort;let versions=[],busy=false,dialog=null;
+ abort.signal.addEventListener('abort',()=>{dialog?.remove();dialog=null},{once:true});const stop=()=>{abort.abort()};signal?.addEventListener('abort',stop,{once:true});
+ target.innerHTML=`<section class="inbox-rewrite"><h4>${t('rewriteTitle')}</h4><label>${t('instructionLabel')}<textarea class="rewrite-instruction" rows="2" maxlength="2000" placeholder="${e(t('instructionPlaceholder'))}"></textarea></label><div class="rewrite-presets">${[['shorter','cmdShorter'],['longer','cmdLonger'],['businessTone','cmdBusiness'],['focusMissing','cmdFocus'],['moreDirect','cmdDirect']].map(([label,key])=>`<button type="button" class="secondary" data-rewrite-preset="${key}">${t(label)}</button>`).join('')}</div><button type="button" class="secondary" data-rewrite-action="generate">${t('rewriteButton')}</button><p class="rewrite-status" role="status" aria-live="polite"></p><small>${t('rewriteRule')}</small><details class="rewrite-history"><summary>${t('versions')}</summary><div data-rewrite-history></div></details></section>`;
+ const status=s=>{if(!abort.signal.aborted)target.querySelector('.rewrite-status').textContent=s};
+ function controls(){target.querySelectorAll('button').forEach(b=>b.disabled=busy);const f=target.querySelector('textarea');f.disabled=busy}
+ function history(){const node=target.querySelector('[data-rewrite-history]');node.innerHTML=versions.length?versions.map(v=>`<button type="button" class="secondary" data-rewrite-view="${e(v.id)}">${e(new Date(v.created_at).toLocaleString(document.documentElement.lang||'en',{dateStyle:'short',timeStyle:'short'}))} · ${e(v.instruction.slice(0,90))}${v.state==='applied'?' · '+t('usedVersion'):''}</button>`).join(''):`<p>${t('noVersions')}</p>`}
+ async function loadVersions(){versions=check(await db.rpc('inbox_rewrite_versions',{p_message:message.id}))||[];if(!abort.signal.aborted){history();controls()}}
+ function close(){const d=dialog;dialog=null;d?.remove();onPending(false)}
+ function show(version){
+  close();dialog=document.createElement('dialog');dialog.className='inbox-rewrite-dialog';const result=version.result;
+  dialog.innerHTML=`<div class="rewrite-dialog-head"><h2>${t('proposal')}</h2><button type="button" class="secondary" data-rewrite-dialog="close">${t('backToDraft')}</button></div><p>${e(version.instruction)}</p>${result?`<label>${t('subject')}<input readonly value="${e(result.subject)}"></label><label>${t('body')}<textarea readonly rows="12">${e(result.body)}</textarea></label><details><summary>${t('previousDraft')}</summary><pre>${e(version.working_draft.body)}</pre></details><p>${t('rewriteRule')}</p><p data-rewrite-changed class="inbox-note" hidden>${t('rewriteChanged')}</p><div class="rewrite-dialog-actions"><button type="button" class="secondary" data-rewrite-dialog="close">${t('keepDraft')}</button><button type="button" data-rewrite-dialog="apply">${t('useVersion')}</button></div>`:`<p>${t(version.state==='failed'?'rewriteFailed':'generating')}</p>`}`;
+  document.body.append(dialog);const validate=()=>{const apply=dialog?.querySelector('[data-rewrite-dialog="apply"]');if(!apply)return;const stale=version.state!=='ready'||version.source_revision!==message.revision||!same(readWorking(),version.working_draft);apply.disabled=stale||busy;dialog.querySelector('[data-rewrite-changed]').hidden=!stale};
+  validate();onPending(true);dialog.addEventListener('cancel',event=>{event.preventDefault();close()},{signal:abort.signal});
+  dialog.addEventListener('click',async event=>{const action=event.target.closest('[data-rewrite-dialog]')?.dataset.rewriteDialog;if(action==='close'){close();return}if(action!=='apply'||busy)return;if(!same(readWorking(),version.working_draft)){validate();return}busy=true;validate();status(t('applying'));
+   try{check(await db.rpc('inbox_apply_rewrite',{p_id:version.id,p_revision:message.revision}));close();await onApplied();notice(t('rewriteApplied'))}catch{status(t('rewriteChanged'));validate()}finally{busy=false;controls();validate()}
+  },{signal:abort.signal});
+  const form=target.closest('form');form?.addEventListener('input',validate,{signal:abort.signal});
+  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+ }
+ target.addEventListener('click',async event=>{
+  const preset=event.target.closest('[data-rewrite-preset]');if(preset){target.querySelector('textarea').value=t(preset.dataset.rewritePreset);target.querySelector('textarea').focus();return}
+  const view=event.target.closest('[data-rewrite-view]');if(view){const v=versions.find(v=>v.id===view.dataset.rewriteView);if(v)show(v);return}
+  if(!event.target.closest('[data-rewrite-action="generate"]')||busy)return;
+  const instruction=target.querySelector('textarea').value.trim(),working=readWorking();if(!instruction||!working.body.trim()){status(t('rewriteNeedsText'));return}
+  busy=true;controls();onPending(true);status(t('generating'));
+  try{const response=await edge('rewrite',{id:message.id,revision:message.revision,request_id:crypto.randomUUID(),instruction,working});if(abort.signal.aborted)return;await loadVersions();busy=false;controls();const version=versions.find(v=>v.id===response.rewrite);if(version){show(version);status(t('rewriteReady'))}else{onPending(false);status(t('rewriteFailed'))}}
+  catch{onPending(false);status(t('rewriteFailed'));await loadVersions().catch(()=>{})}finally{busy=false;controls()}
+ },{signal:abort.signal});
+ void loadVersions().catch(()=>{target.querySelector('.rewrite-history').hidden=true});
+ return stop;
+}
