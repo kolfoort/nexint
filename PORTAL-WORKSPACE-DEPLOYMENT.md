@@ -22,3 +22,9 @@ The provider POST is claimed once in the database. Double clicks/concurrent requ
 The work queue is derived from existing source statuses and opens the full original procedure. Multi-party signature eligibility is decided by that procedure, not the queue. The workspace does not invent a separate deal ledger or move existing records. Independent legacy MCNDA assignments and shared MCNDA/JVA threads remain distinct records.
 
 Source: Escrow.com API basics, transaction creation, and fee calculator, checked 5 December 2026. Bulk commodity suitability and live commercial approval remain a separate provider decision.
+
+## Unified shell update
+
+Private legacy URLs now enter the persistent workspace automatically. Functional pages run in a same-origin module frame with the same tab-scoped session and unchanged backend permissions. Their old site headers are hidden only inside this workspace. Module links, exact agreement/client parameters and navigation stay inside the shell. Public enquiry forms remain public when opened directly. Account security can still open independently before MFA to avoid a redirect loop.
+
+The workspace flag dropdown saves the existing account language preference (NL, EN, DE, ES, AR). Open modules receive the selected language without reloading the editor. Arabic uses right-to-left layout. Business data, provider snapshots and contract bodies are not translated. Existing canonical English contract controls are preserved. Tests: workspace-test.mjs, workspace-shell-test.mjs and workspace-language-test.mjs.

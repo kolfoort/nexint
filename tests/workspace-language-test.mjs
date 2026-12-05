@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {JSDOM} from 'jsdom';
+import {workspaceCopy} from '../workspace-copy.js';
+import {workspaceTranslation,workspaceLanguageCodes} from '../workspace-i18n.js';
+import {workspaceFlags} from '../workspace-flags.js';
+const unique=new Set();for(const row of workspaceCopy){assert.equal(row.length,5,row[0]);assert.ok(!unique.has(row[0]),row[0]);unique.add(row[0]);for(const language of workspaceLanguageCodes){const text=workspaceTranslation(row[0],language);assert.ok(text.length>0);assert.equal(text,row[workspaceLanguageCodes.indexOf(language)]);}}
+assert.equal(workspaceTranslation('Unknown company name','ar'),'Unknown company name');assert.equal(workspaceTranslation('Indicatieve Standard fee: € 100; uiteindelijke kosten via Escrow.com.','en'),'Indicative Standard fee: € 100; final fees via Escrow.com.');
+const old=await fs.readFile(new URL('../portal-language.js',import.meta.url),'utf8');const oldFlags=JSON.parse(old.split('const authFlags=')[1].split(';\nfunction updateAuthLanguagePicker')[0]);assert.deepEqual(workspaceFlags,oldFlags);
+const dom=new JSDOM('<body data-i18n-skip><header><span id="identity">me@example.invalid</span><button id="logout">Uitloggen</button></header><aside>Overzicht</aside><main><p id="status"></p><div id="view"><h1>Mijn account.</h1><strong data-workspace-raw>Mijn account</strong></div></main></body>',{url:'https://nexint.eu/workspace.html'});
+let language='nl';const saved=[];const getLanguage=()=>language,setLanguage=code=>{language=code;dom.window.dispatchEvent(new dom.window.CustomEvent('nexora-language-change'))};
+const portalLanguages=[['en','English'],['nl','Nederlands'],['de','Deutsch'],['es','Español'],['ar','العربية']];
+const source=(await fs.readFile(new URL('../workspace-language.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'').replaceAll('export ','');
+const init=new Function('document','window','location','MutationObserver','getLanguage','setLanguage','portalLanguages','workspaceTranslation','workspaceLanguageCodes','workspaceFlags',source+';return initializeWorkspaceLanguage;')(dom.window.document,dom.window,dom.window.location,dom.window.MutationObserver,getLanguage,setLanguage,portalLanguages,workspaceTranslation,workspaceLanguageCodes,workspaceFlags);
+init({db:{rpc:async(name,value)=>{saved.push({name,value});return {data:null}}},notice:message=>{throw Error(message)}});
+assert.equal(dom.window.document.querySelectorAll('[role=menuitemradio]').length,5);
+dom.window.document.querySelector('[data-language=en]').click();await Promise.resolve();await Promise.resolve();
+assert.equal(language,'en');assert.equal(dom.window.document.querySelector('h1').textContent,'My account.');assert.equal(dom.window.document.querySelector('strong').textContent,'Mijn account');assert.equal(saved[0].value.p_language,'en');
+dom.window.document.querySelector('[data-language=ar]').click();await Promise.resolve();await Promise.resolve();
+assert.equal(dom.window.document.documentElement.dir,'rtl');assert.equal(dom.window.document.querySelector('h1').textContent,'حسابي.');assert.equal(saved[1].value.p_language,'ar');
+dom.window.close();
+console.log('PASS: all workspace copy in five languages, identical Nexora flags, dropdown persists preference, live translation, protected business data and Arabic RTL.');
