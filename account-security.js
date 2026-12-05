@@ -1,6 +1,6 @@
 import {config} from './portal-config.js';
 import {getLanguage,setLanguage} from './portal-language.js?v=20261205-languagefix1';
-import {securityCopy} from './account-security-copy.js?v=20261029-multi1';
+import {securityCopy} from './account-security-copy.js?v=20261205-staff-mfa2';
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
 const db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const root=document.getElementById('security-root'),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
@@ -15,7 +15,7 @@ async function verify(factorId,code){const challenge=await db.auth.mfa.challenge
 function recovery(){const details=make('details'),summary=make('summary',t.recovery);details.append(summary,make('p',t.recoveryText));return details}
 async function enroll(){
  // This function runs only after the human account holder clicks Set up/Add.
- const state=check(await db.rpc('my_portal_security'));if(!state.active||!state.admin||state.enrolled&&!state.allowed)throw Error('MFA required');
+ const state=check(await db.rpc('my_portal_security'));if(!state.active||state.enrolled&&!state.allowed)throw Error('MFA required');
  const nameInput=root.querySelector('#device-name');const friendlyName=nameInput?.value.trim().slice(0,60)||'Authenticator '+new Date().toISOString().slice(0,19);
  setup=check(await db.auth.mfa.enroll({factorType:'totp',friendlyName,issuer:config.url.includes('inndqvdryjiupfzkzsdl')?'Nexora International':'VIP Capital'}));
  showSetup();
@@ -39,10 +39,10 @@ async function render(){
  const content=make('div');content.id='security-content';root.append(content);
  if(!state.allowed&&verified.length){
   content.append(make('p',t.verifyIntro));const label=make('label',t.choose),select=make('select');select.id='mfa-factor';label.htmlFor=select.id;for(const f of verified){const option=make('option',f.friendly_name||t.choose);option.value=f.id;select.append(option)}content.append(label,select,appCodeForm(async code=>{if(await verify(select.value,code)){await render();status.textContent=t.enabled}}));
- }else if(state.admin&&!verified.length){content.append(make('p',t.required),button(t.setup,enroll));}
+ }else if(!verified.length){content.append(make('p',state.required?t.required:t.notRequired),button(t.setup,enroll));if(state.allowed)content.append(actions(button(t.continue,async()=>{location.replace(destination())})));}
  else if(state.allowed){
   content.append(actions(button(t.continue,async()=>{location.replace(destination())})));
-  if(state.admin){content.append(make('h2',t.manage),make('p',t.backup));
+  if(state.admin||state.required){content.append(make('h2',t.manage),make('p',t.backup));
    for(const f of verified){const row=make('div');row.className='factor';row.append(make('strong',f.friendly_name||t.choose));if(verified.length>1)row.append(button(t.remove,async()=>{if(!confirm(t.removeConfirm))return;const fresh=check(await db.auth.mfa.listFactors());if((fresh.totp||[]).filter(x=>x.status==='verified').length<2)throw Error('Keep one verified factor');check(await db.auth.mfa.unenroll({factorId:f.id}));check(await db.auth.refreshSession());await render()},true));content.append(row)}
    const label=make('label',t.name),name=make('input');name.id='device-name';name.maxLength=60;name.autocomplete='off';label.htmlFor=name.id;content.append(label,name,button(t.add,enroll));
   }else content.append(make('p',t.notRequired));
