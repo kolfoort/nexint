@@ -1,0 +1,6 @@
+import fs from 'node:fs/promises';import vm from 'node:vm';import assert from 'node:assert/strict';
+let language='nl';const context={getLanguage:()=>language};vm.createContext(context);const src=(await fs.readFile('inbox-copy.js','utf8')).replace(/^import .*$/gm,'').replace(/export const /g,'const ');vm.runInContext(src+'\nglobalThis.labels=C;globalThis.text=inboxText;',context);
+for(const [key,values] of Object.entries(context.labels)){assert.equal(values.length,5,key);for(const value of values)assert.ok(typeof value==='string'&&value.trim(),key)}
+const expected={nl:['Korter','Langer','Directer'],en:['Shorter','Longer','More direct'],de:['K\u00fcrzer','Ausf\u00fchrlicher','Direkter'],es:['M\u00e1s breve','M\u00e1s detallado','M\u00e1s directo']};
+for(const code of ['nl','en','de','es','ar']){language=code;for(const key of ['rewriteTitle','instructionLabel','instructionPlaceholder','rewriteNeedsText','rewriteConnection','shorter','longer','businessTone','moreDirect','cmdLonger'])assert.notEqual(context.text(key),key,code+':'+key);if(expected[code])assert.deepEqual(['shorter','longer','moreDirect'].map(k=>context.text(k)),expected[code]);else assert.match(context.text('rewriteConnection'),/[\u0600-\u06ff]/)}
+console.log('PASS five inbox languages: all labels populated; write, rewrite, empty-draft instructions and connection feedback localized.');

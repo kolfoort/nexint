@@ -69,7 +69,7 @@ async function sendApproved(jobId:string,actor:string){
 }
 Deno.serve(async req=>{
  const origin=req.headers.get('origin'),allowed=['https://nexint.eu','https://www.nexint.eu'];
- const headers={'Access-Control-Allow-Origin':origin&&allowed.includes(origin)?origin:allowed[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
+ const headers={'Access-Control-Allow-Origin':origin&&allowed.includes(origin)?origin:allowed[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
  const reply=(status:number,body:unknown)=>Response.json(body,{status,headers});
  if(origin&&!allowed.includes(origin))return reply(403,{error:'Origin not allowed'});if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return reply(405,{error:'POST required'});
  let b:any;try{const text=await req.text();if(text.length>22000)return reply(413,{error:'Too large'});b=JSON.parse(text)}catch{return reply(400,{error:'Invalid request'})}
