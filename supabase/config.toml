@@ -16,3 +16,7 @@ verify_jwt = false
 [functions.signing-confirmation]
 # Gateway retains its legacy JWT check; user JWT is verified separately in the handler.
 verify_jwt = true
+
+[functions.escrow-sandbox]
+# Handler validates actual user JWT, MFA and admin role; never uses live Escrow API.
+verify_jwt = true

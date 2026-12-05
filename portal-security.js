@@ -1,5 +1,6 @@
 import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
 import {securityCopy} from './account-security-copy.js?v=20261029-multi1';
+import {mountWorkspaceLink} from './workspace-nav.js';
 const watched=new WeakSet();
 export function securityDestination(){
  const destination=location.pathname+location.search+location.hash;
@@ -19,5 +20,5 @@ export async function ensurePortalSecurity(db){
   db.auth.onAuthStateChange(event=>{if(['TOKEN_REFRESHED','MFA_CHALLENGE_VERIFIED'].includes(event))setTimeout(recheck,0)});
   document.addEventListener('visibilitychange',recheck);window.addEventListener('pageshow',event=>{if(event.persisted)recheck()});
  }
- return true;
+ mountWorkspaceLink();return true;
 }

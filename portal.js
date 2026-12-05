@@ -265,12 +265,12 @@ async function start() {
   if(!['login','recovery','password'].includes(page)&&!await ensurePortalSecurity(db))return;
   if(page==='login') {
     $('login-form').hidden=false;
-    if(session) { if(!await ensurePortalSecurity(db))return;location.replace('documents.html?v=20261020-profile2'); return; }
+    if(session) { if(!await ensurePortalSecurity(db))return;location.replace('workspace.html'); return; }
     $('login-form').addEventListener('submit',event=>{event.preventDefault();action($('login-button'),async()=>{
       const result=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
       if(result.error){message('Sign-in unsuccessful. Check your email and password, or contact Nexora.');return;}
       if(!await ensurePortalSecurity(db))return;
-      location.replace('documents.html?v=20261020-profile2');
+      location.replace('workspace.html');
     });});
   } else if(page==='recovery') {
     $('recovery-form').hidden=false;
@@ -290,7 +290,7 @@ async function start() {
     $('password-form').hidden=false;
     $('password-form').addEventListener('submit',event=>{event.preventDefault();action($('save-password'),async()=>{
       if($('password').value!==$('confirm').value){message('The passwords do not match.');return;}
-      check(await db.auth.updateUser({password:$('password').value})); location.replace('documents.html?v=20261020-profile2');
+      check(await db.auth.updateUser({password:$('password').value})); location.replace('workspace.html');
     });});
   } else if(await authorize()) {
     if($('refresh-submissions')) $('refresh-submissions').addEventListener('click',()=>action($('refresh-submissions'),loadSubmissions));
