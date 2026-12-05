@@ -88,5 +88,6 @@ await user(null,'aal1','service_role');const incoming=await rpc('inbox_import',[
 
 for(const greeting of ['Dear Mr. Scuteri,','Geachte heer,','Sehr geehrte Damen und Herren,','Estimado señor,','السيد المحترم،']){const html=inboxBodyHTML(greeting+'\n\nBody text');assert.ok(html.startsWith('<strong style="font-family:Arial,Helvetica,sans-serif;font-weight:700;color:rgb(0,32,64)">'));assert.ok(html.endsWith('</strong><br><br>Body text'));}assert.ok(!inboxBodyHTML('<img src=x onerror=alert(1)>\nBody').includes('<img'));console.log('PASS corporate salutation: Arial bold RGB(0,32,64), five languages, escaped HTML and unchanged body text.');
 assert.ok(!inboxMail({...payload,template_version:4}).html.includes('color:rgb(0,32,64)'));
+assert.ok(inboxAIRequest({body:'Grtz Ondernemer'},'fixture').input[0].content.includes('Dear Ondernemer'));assert.ok(inboxRewriteRequest({instruction:'Shorter',source:{body:'Grtz Ondernemer'},working_draft:working},'fixture').input[0].content.includes('actual sender signature'));
 await db.close();
 console.log('PASS inbox: exact approval, JP-only/MFA, client/admin/trader isolation, raw-table and worker denial, deduplication, stale drafts, immutable delivery, no uncertain retry, AI race rejection, safe footer-free template, full signature and prompt separation. No email sent.');
