@@ -1,4 +1,4 @@
-import {mountFinance} from './finance-workspace.js?v=20261205-nexora-billing1';
+import {mountFinance} from './finance-workspace.js?v=20261205-payments1';
 import {moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
 import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261205-admin2';
 import {config} from './portal-config.js';
