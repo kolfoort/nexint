@@ -1,4 +1,4 @@
-import {mountInboxSummary} from './inbox-workspace.js?v=20261205-inbox1';
+import {mountInboxSummary} from './inbox-workspace.js?v=20261205-inbox2';
 import {mountOperational} from './operational-workspace.js?v=20261205-finance-round1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {attentionItems,dealFinanceSummary} from './crm-operations.js?v=20261205-operations1';

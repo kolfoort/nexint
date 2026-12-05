@@ -1,9 +1,9 @@
-import {mountInbox} from './inbox-workspace.js?v=20261205-inbox1';
+import {mountInbox} from './inbox-workspace.js?v=20261205-inbox2';
 import {mountOperational} from './operational-workspace.js?v=20261205-finance-round1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {mountOperations} from './operations-workspace.js?v=20261205-hr-layout1';
 import {mountHR} from './hr-workspace.js?v=20261205-finance-round1';
-import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261205-inbox1';
+import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261205-inbox2';
 import {crmText} from './crm-copy.js?v=20261205-crm-journey1';
 import {mountFinance} from './finance-workspace.js?v=20261205-finance-round2';
 import {moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
