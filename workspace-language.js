@@ -11,7 +11,7 @@ export function applyWorkspaceLanguage(){
   originals.set(n,{source,rendered});if(n.data!==rendered)n.data=rendered;
  }
  for(const e of document.querySelectorAll('[aria-label]:not([data-workspace-language] *)')){if(e.closest('[data-workspace-language]'))continue;const previous=attributes.get(e),value=e.getAttribute('aria-label'),source=previous&&value===previous.rendered?previous.source:value,rendered=workspaceTranslation(source,lang);attributes.set(e,{source,rendered});if(value!==rendered)e.setAttribute('aria-label',rendered)}
- document.querySelectorAll('iframe.module-frame').forEach(frame=>{
+ document.querySelectorAll('iframe.module-frame,iframe.central-billing-frame').forEach(frame=>{
   const heading=document.querySelector('.module-toolbar h1');if(heading)frame.title=heading.textContent;
   frame.contentWindow?.postMessage({type:'nexora-workspace:language',language:lang},location.origin);
  });
