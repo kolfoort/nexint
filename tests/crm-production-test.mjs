@@ -32,4 +32,23 @@ await db.exec(await fs.readFile('supabase/migrations/20261205211000_operations.s
 await user(admin);assert.deepEqual((await rpc('crm_deal_finance',[deal.id])).concepts,[]);assert.equal((await rpc('operations_health')).notifications.pending,0);await user(legal);await denied(()=>rpc('crm_deal_finance',[deal.id]));await denied(()=>rpc('operations_health'));await user(client);await denied(()=>rpc('crm_deal_finance',[deal.id]));
 
 await user(admin);const fid=id(90);await db.query('insert into public.portal_finance_concepts(id,recipient,kind,data,net,total,archived,revision) values($1,$2,$3,$4,100,121,false,1)',[fid,client,'sale',{reference:'Linked fixture',currency:'EUR',direction:'incoming'}]);await rpc('crm_link_source',[deal.id,deal.revision,'finance',fid]);await db.query('insert into public.admin_billing_external_sources values($1,$2,1)',['nexint:'+fid,admin]);await db.query('insert into public.admin_billing_workspaces values($1,$2)',[admin,{invoices:[{id:1,number:'TEST-1',currency:'EUR',status:'issued',snapshot:{subtotal_cents:10000,total_cents:12100,due_date:'2026-12-01'}}]}]);const report=await rpc('crm_deal_finance',[deal.id]);assert.equal(report.concepts.length,1);assert.equal(report.invoices[0].number,'TEST-1');await user(finance);assert.equal((await rpc('crm_deal_finance',[deal.id])).invoices.length,0);await user(admin);await denied(()=>rpc('crm_link_source',[converted.id,converted.revision,'finance',fid]));
+const broker=id(7);
+await db.query('insert into public.portal_members values($1,$2,true,false,false)',[broker,'broker@example.invalid']);
+await db.query('insert into public.portal_company_members values($1,$2)',[broker,brokercompany]);
+await user(broker);assert.deepEqual(await rpc('crm_external_state'),[]);
+for(const name of ['crm_state','operations_health'])await denied(()=>rpc(name));
+await denied(()=>rpc('crm_save',[null,null,'deal',company,null,fields,null]));
+await denied(()=>rpc('crm_set_deal_access',[deal.id,broker,true,true]));
+await user(admin);await rpc('crm_set_deal_access',[deal.id,broker,true,true]);
+await user(broker);const brokerView=await rpc('crm_external_state');assert.equal(brokerView.length,1);
+assert.deepEqual(Object.keys(brokerView[0]).sort(),['id','title','product','quantity','destination','stage','updated_at'].sort());
+await denied(()=>rpc('crm_sources',[deal.id]));await denied(()=>rpc('crm_deal_finance',[deal.id]));
+await user(broker,'aal1');await denied(()=>rpc('crm_external_state'));
+await user(broker);await db.query('update public.portal_members set active=false where user_id=$1',[broker]);await denied(()=>rpc('crm_external_state'));
+await db.query('update public.portal_members set active=true where user_id=$1',[broker]);
+await db.query("update public.portal_companies set access_state='blocked' where id=$1",[brokercompany]);assert.deepEqual(await rpc('crm_external_state'),[]);
+await db.query("update public.portal_companies set access_state='active' where id=$1",[brokercompany]);
+await user(client);assert.deepEqual(await rpc('crm_external_state'),[]);
+await user(admin);await rpc('crm_set_deal_access',[deal.id,broker,false,true]);await user(broker);assert.deepEqual(await rpc('crm_external_state'),[]);
+console.log('PASS: broker sharing, exact external fields, client isolation, denied finance/sources/admin writes, MFA, inactive account, blocked company and revocation.');
 await db.close();console.log('PASS: real schema RPCs, fresh MFA, assignments, department privacy, external allowlist/revocation, denied raw tables, optimistic concurrency, server allowlists, source idempotence and audit. All fixtures local.');
