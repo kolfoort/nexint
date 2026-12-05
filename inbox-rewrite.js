@@ -1,7 +1,7 @@
-import {inboxText as t} from './inbox-copy.js?v=20261206-mail3';
-import {inboxEscape as e} from './inbox-core.js?v=20261206-mail3';
+import {inboxText as t} from './inbox-copy.js?v=20261206-cc1';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-cc1';
 const check=r=>{if(r.error)throw r.error;return r.data};
-const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null));
+const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null))&&['cc','bcc'].every(k=>JSON.stringify(a[k]||[])===JSON.stringify(b[k]||[]));
 export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,onPending,notice,available=true,signal}){
  target._rewriteAbort?.abort();const abort=new AbortController();target._rewriteAbort=abort;let versions=[],busy=false,dialog=null;
  abort.signal.addEventListener('abort',()=>{dialog?.remove();dialog=null},{once:true});const stop=()=>{abort.abort()};signal?.addEventListener('abort',stop,{once:true});
@@ -26,7 +26,7 @@ export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,
   const preset=event.target.closest('[data-rewrite-preset]');if(preset){target.querySelector('textarea').value=t(preset.dataset.rewritePreset);target.querySelector('textarea').focus();return}
   const view=event.target.closest('[data-rewrite-view]');if(view){const v=versions.find(v=>v.id===view.dataset.rewriteView);if(v)show(v);return}
   if(!event.target.closest('[data-rewrite-action="generate"]')||busy||!available)return;
-  const instruction=target.querySelector('textarea').value.trim(),working=readWorking();if(!instruction){status(t('rewriteNeedsText'));return}
+  const instruction=target.querySelector('textarea').value.trim();let working;try{working=readWorking()}catch{status(t('failed'));return}if(!instruction){status(t('rewriteNeedsText'));return}
   busy=true;controls();onPending(true);status(t('generating'));
   try{const response=await edge('rewrite',{id:message.id,revision:message.revision,request_id:crypto.randomUUID(),instruction,working});if(abort.signal.aborted)return;await loadVersions();busy=false;controls();const version=versions.find(v=>v.id===response.rewrite);if(version){show(version);status(t('rewriteReady'))}else{onPending(false);status(t('rewriteFailed'))}}
   catch{onPending(false);status(t('rewriteFailed'));await loadVersions().catch(()=>{})}finally{busy=false;controls()}

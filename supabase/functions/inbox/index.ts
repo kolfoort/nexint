@@ -3,7 +3,7 @@ import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
 import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
-import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite} from '../../../inbox-core.js';
+import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc} from '../../../inbox-core.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}}),bucket='nexora-inbox';
 const smtpPassword=()=>Deno.env.get('NEXORA_SMTP_PASSWORD')||'';
@@ -17,6 +17,7 @@ async function ai(id:string){
  if(!r.ok)throw Error('AI request unavailable');const result=parseInboxAI(await r.json());
  await rpc('inbox_finish_ai',{p_id:id,p_lease:m.ai_lease,p_revision:m.revision,p_result:result});
 }
+function addresses(field:any){return (Array.isArray(field)?field:[field]).flatMap(x=>x?.value||[]).map((x:any)=>x.address?.toLowerCase()).filter(Boolean).slice(0,50)}
 async function sync(){
  const cfg=await rpc('inbox_service_context');if(!cfg.sync_enabled)throw Error('Mailbox intake is disabled');
  const client=imap();let phase='connect',lock:any=null,count=0,validity=cfg.uid_validity,highest=cfg.last_uid||0;
@@ -35,6 +36,7 @@ async function sync(){
    const from=m.from?.value?.[0],sender=from?.address?.toLowerCase();if(!sender||/[\r\n]/.test(sender))throw Error('Message sender needs manual review');
    phase='classify';const flags=intakeFlags({sender,replyTo:m.replyTo?.value?.[0]?.address,autoSubmitted:m.headers.get('auto-submitted'),precedence:m.headers.get('precedence'),subject:m.subject});
    phase='import';const id=await rpc('inbox_import',{p_uid_validity:validity,p_uid:uid,p_sender:sender,p_name:from?.name||'',p_reply:m.replyTo?.value?.[0]?.address||null,p_subject:String(m.subject||'').slice(0,1000),p_body:String(m.text||'').slice(0,300000),p_message_id:m.messageId||null,p_received:(m.date||new Date()).toISOString(),p_flags:flags});
+   await rpc('inbox_store_recipients',{p_id:id,p_to:addresses(m.to),p_cc:addresses(m.cc)});
    for(const a of m.attachments||[]){
     if(a.size>15000000)throw Error('Attachment requires manual review');
     const bytes=new Uint8Array(a.content),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -44,6 +46,7 @@ async function sync(){
    }
    highest=uid;phase='checkpoint';await rpc('inbox_sync_finished',{p_validity:validity,p_uid:highest});count++;
   }
+  phase='recipient_headers';for(const item of await rpc('inbox_recipient_backfill',{p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
   await rpc('inbox_sync_finished',{p_validity:validity,p_uid:highest});
  }catch(error){let recorded=true;try{await rpc('inbox_sync_finished',{p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
  finally{lock?.release();try{await client.logout()}catch{client.close()}}
@@ -55,9 +58,10 @@ async function sendApproved(jobId:string,actor:string){
  try{
   const content=inboxMail(j.payload);
   const composer=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'});
-  const built=await composer.sendMail({from:'NEXA | AI Assistant | Nexora International <'+INBOX_MAILBOX+'>',to:j.payload.to,...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},disableFileAccess:true,disableUrlAccess:true});
+  const built=await composer.sendMail({from:'NEXA | AI Assistant | Nexora International <'+INBOX_MAILBOX+'>',to:j.payload.to,cc:j.payload.cc||[],bcc:j.payload.bcc||[],...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},disableFileAccess:true,disableUrlAccess:true});
+  const recipients=inboxEnvelope(j.payload),wire=Buffer.from(inboxWithoutBcc(Buffer.from(built.message).toString('latin1')),'latin1');
   const transport=nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:INBOX_MAILBOX,pass:smtpPassword()},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}});
-  try{const sent=await transport.sendMail({envelope:{from:INBOX_MAILBOX,to:[j.payload.to]},raw:built.message});if(!sent.accepted?.length)throw Error('SMTP acceptance not confirmed');accepted=true}finally{transport.close()}
+  try{const sent=await transport.sendMail({envelope:{from:INBOX_MAILBOX,to:recipients},raw:wire});if(sent.accepted?.length!==recipients.length||sent.rejected?.length)throw Error('Not all SMTP recipients accepted; do not retry automatically');accepted=true}finally{transport.close()}
   // Failure to save Sent must NEVER trigger a second SMTP transmission.
   const client=imap();try{await client.connect();const boxes=await client.list(),sent=boxes.find((x:any)=>x.specialUse==='\\Sent');if(sent){await client.append(sent.path,Buffer.from(built.message),['\\Seen']);copy=true}}catch{/* Visible in audit; do not retry SMTP. */}finally{try{await client.logout()}catch{client.close()}}
   await rpc('inbox_finish_send',{p_id:j.id,p_lease:j.lease,p_sent:true,p_copy:copy});return {sent:true,sent_copy_saved:copy};
