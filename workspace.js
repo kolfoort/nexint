@@ -4,7 +4,7 @@ import {mountOperations} from './operations-workspace.js?v=20261205-hr-layout1';
 import {mountHR} from './hr-workspace.js?v=20261205-finance-round1';
 import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261205-finance-round1';
 import {crmText} from './crm-copy.js?v=20261205-crm-journey1';
-import {mountFinance} from './finance-workspace.js?v=20261205-finance-round1';
+import {mountFinance} from './finance-workspace.js?v=20261205-finance-round2';
 import {moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
 import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261205-hr-layout1';
 import {config} from './portal-config.js';
