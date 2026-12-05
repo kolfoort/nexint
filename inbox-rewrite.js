@@ -1,5 +1,5 @@
-import {inboxText as t} from './inbox-copy.js?v=20261206-nexa3';
-import {inboxEscape as e} from './inbox-core.js?v=20261206-nexa3';
+import {inboxText as t} from './inbox-copy.js?v=20261206-mail3';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-mail3';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null));
 export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,onPending,notice,available=true,signal}){

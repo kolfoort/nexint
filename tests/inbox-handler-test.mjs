@@ -2,7 +2,7 @@ import vm from 'node:vm';import fs from 'node:fs/promises';import assert from 'n
 import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite} from '../inbox-core.js';
 let handler,owner=true,sending=false,approved=false,claimed=false,failSMTP=false,transmissions=0,finished=[],rewriteState='queued',rewriteFinished=[],providerCalls=0,providerFail=false;
 const actor='1df95ca6-aae3-495b-831d-4fec872e0ba9',job='00000000-0000-0000-0000-000000000001';
-const payload={from:INBOX_MAILBOX,to:'fixture@example.invalid',subject:'Approved subject',body:'Approved body, never request body.',language:'en',ai_assisted:true,template_version:2};
+const payload={from:INBOX_MAILBOX,to:'fixture@example.invalid',subject:'Approved subject',body:'Approved body, never request body.',language:'en',ai_assisted:true,template_version:3};
 const server={auth:{getUser:async()=>({data:{user:{id:owner?actor:'other'}},error:null})},rpc:async(name,args)=>{
  if(name==='inbox_service_context')return{data:{approver:actor,send_enabled:sending,sync_enabled:false}};
  if(name==='inbox_claim_rewrite'){rewriteState='processing';return{data:{id:job,lease:'rewrite-lease',source:{subject:'Source',body:'Untrusted email'},instruction:'Shorter',working_draft:{subject:'Current',body:'Unsaved text',language:'en'}}}};if(name==='inbox_finish_rewrite'){rewriteFinished.push(args);rewriteState=args.p_error?'failed':'ready';return{data:null}};if(name==='inbox_claim_worker')return{data:false};
