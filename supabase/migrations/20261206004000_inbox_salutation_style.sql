@@ -1,0 +1,14 @@
+-- Freeze the corporate salutation style for newly approved replies.
+create or replace function public.inbox_approve_send(p_id uuid,p_revision integer,p_confirm boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
+declare m public.portal_inbox_messages;j public.portal_inbox_outbox;content jsonb;job uuid:=gen_random_uuid();
+begin
+ if not portal_private.inbox_owner() or p_confirm is distinct from true then raise exception 'Only JP can explicitly approve this exact reply';end if;
+ if not exists(select 1 from public.portal_inbox_settings where send_enabled) then raise exception 'Draft-only mode: sending disabled';end if;
+ select * into m from public.portal_inbox_messages where id=p_id for update;
+ if not found or m.revision<>p_revision or m.status<>'awaiting_approval' or nullif(trim(m.draft_body),'') is null then raise exception 'Save and review this exact draft before approval';end if;
+ content:=jsonb_build_object('from','info@nexint.eu','to',m.draft_to,'subject',m.draft_subject,'body',m.draft_body,'language',m.draft_language,'ai_assisted',m.ai_assisted,'in_reply_to',case when m.message_id ~ '^<[^<>[:space:]]{1,240}>$' then m.message_id else null end,'cc',m.draft_cc,'bcc',m.draft_bcc,'template_version',5);
+ insert into public.portal_inbox_outbox(id,message_id,approved_revision,approved_by,payload,digest,smtp_message_id) values(job,p_id,m.revision,auth.uid(),content,encode(sha256(convert_to(content::text,'UTF8')),'hex'),'<inbox-'||job||'@nexint.eu>') returning * into j;
+ update public.portal_inbox_messages set status='sending',revision=revision+1,ai_lease=null,updated_at=now() where id=p_id;
+ insert into portal_private.inbox_events(message_id,actor,event,details) values(p_id,auth.uid(),'exact_reply_approved',jsonb_build_object('revision',m.revision,'job',job,'digest',j.digest));
+ return jsonb_build_object('id',job);
+end;$$;

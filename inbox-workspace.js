@@ -1,6 +1,6 @@
-import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-cc2';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-cc2';
-import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-cc2';
+import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-salutation1';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-salutation1';
+import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-salutation1';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const s=check(await db.rpc('inbox_state'));const count=s.messages.filter(m=>['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a href="#crm/inbox">${t('next')}</a></div><div class="crm-panel-body"><p>${t('rule')}</p></div></section>`}catch{target.replaceChildren()}}
 export async function mountInbox(container,{db,member,notice}){
