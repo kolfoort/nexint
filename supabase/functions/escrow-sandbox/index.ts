@@ -1,10 +1,10 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
-import {ESCROW_SANDBOX_URL,sandboxPayload,providerSnapshot} from '../../../escrow-core.js';
+import {ESCROW_SANDBOX_URL,sandboxPayload,providerSnapshot,sandboxReadiness} from '../../../escrow-core.js';
 const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const db=createClient(url,key,{auth:{persistSession:false}});
 const email=Deno.env.get('ESCROW_SANDBOX_EMAIL')||'',apiKey=Deno.env.get('ESCROW_SANDBOX_API_KEY')||'';
 const allowed=(Deno.env.get('ESCROW_SANDBOX_ALLOWED_EMAILS')||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-const configured=Boolean(email&&apiKey&&allowed.length);
+const readiness=sandboxReadiness({email,apiKey,allowed}),configured=readiness.configured;
 async function provider(path:string,method='GET',body?:unknown){
  const r=await fetch(ESCROW_SANDBOX_URL+path,{method,headers:{Authorization:'Basic '+btoa(email+':'+apiKey),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000),redirect:'error'});
  if(!r.ok)throw Error('Provider request unavailable');return await r.json();
@@ -23,8 +23,9 @@ Deno.serve(async req=>{
  if(security.error||!security.data?.active||!security.data?.allowed)return reply(403,{error:'Active account with MFA required'});
  const staff=await caller.rpc('my_staff_context');if(staff.error||(!security.data.admin&&staff.data?.finance!==true))return reply(403,{error:'Assigned Finance access required'});
  let b;try{const raw=await req.text();if(raw.length>1500)return reply(413,{error:'Too large'});b=JSON.parse(raw)}catch{return reply(400,{error:'Invalid request'})}
- if(b.action==='health')return reply(200,{environment:'sandbox',configured,can_create:configured,can_release_funds:false});
+ if(b.action==='health')return reply(200,{...readiness,can_create:configured});
  if(!configured)return reply(503,{error:'Escrow.com sandbox API-toegang is nog niet geconfigureerd.'});
+ if(b.action==='verify'){try{const account=await provider('/customer/me');if(typeof account.email!=='string'||account.email.toLowerCase()!==email.toLowerCase())throw Error('Account mismatch');return reply(200,{environment:'sandbox',verified:true,can_release_funds:false})}catch{return reply(502,{error:'Sandbox API-account kon niet worden bevestigd. Controleer de serverconfiguratie.'})}}
  if(!['create','sync'].includes(b.action)||typeof b.id!=='string'||!/^[0-9a-f-]{36}$/i.test(b.id)||!Number.isInteger(b.revision))return reply(400,{error:'Invalid sandbox request'});
  const result=await caller.from('portal_escrow_sandbox').select('*').eq('id',b.id).single();const e=result.data;
  if(result.error||!e)return reply(404,{error:'Sandbox record unavailable'});

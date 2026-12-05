@@ -13,3 +13,5 @@ export function standardFee(amount){
  const bands=[[5000,.026,50],[50000,.024,130],[200000,.019,1200],[500000,.015,3800],[1000000,.012,7500],[3000000,.01,12000],[5000000,.0095,30000],[10000000,.009,47500]];
  const b=bands.find(x=>amount<=x[0]);return b?Math.round(Math.max(amount*b[1],b[2])*100)/100:null;
 }
+export function sandboxReadiness({email='',apiKey='',allowed=[]}={}){const valid=s=>typeof s==='string'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);const unique=[...new Set(allowed.map(s=>s.trim().toLowerCase()).filter(valid))];const checks={account:valid(email),api_key:Boolean(apiKey.trim()),test_parties:unique.length>=2&&unique.includes(email.trim().toLowerCase())};return {configured:Object.values(checks).every(Boolean),checks,environment:'sandbox',can_release_funds:false}}
+export function sandboxJourney(){return ['draft','agreed','funded','shipped','inspection','completed']}

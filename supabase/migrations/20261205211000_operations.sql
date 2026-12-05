@@ -1,0 +1,18 @@
+begin;
+-- One financial concept belongs to one deal; it must not inflate two deal margins.
+create unique index portal_crm_finance_source_unique on public.portal_crm_items((data->>'source_id')) where kind='source_link' and data->>'source_type'='finance' and not archived;
+create function public.crm_deal_finance(p_deal uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare d public.portal_crm_items;begin
+ select * into d from public.portal_crm_items where id=p_deal and kind='deal' and not archived;
+ if not found or not portal_private.crm_item_allowed(d.company_id,'finance','deal') then raise exception 'Assigned Finance access with MFA required';end if;
+ return jsonb_build_object('concepts',coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'kind',f.kind,'direction',f.data->>'direction','reference',f.data->>'reference','currency',f.data->>'currency','net',f.net,'total',f.total)) from public.portal_crm_items l join public.portal_finance_concepts f on f.id=(l.data->>'source_id')::uuid where l.kind='source_link' and l.deal_id=p_deal and l.data->>'source_type'='finance' and not l.archived and not f.archived),'[]'::jsonb),
+ 'invoices',case when portal_private.is_admin() then coalesce((select jsonb_agg(jsonb_build_object('source_id',f.id,'invoice_id',i->>'id','number',i->>'number','status',i->>'status','currency',i->>'currency','net_cents',i->'snapshot'->>'subtotal_cents','total_cents',i->'snapshot'->>'total_cents','due',i->'snapshot'->>'due_date')) from public.portal_crm_items l join public.portal_finance_concepts f on f.id=(l.data->>'source_id')::uuid join public.admin_billing_external_sources x on x.source='nexint:'||f.id::text and x.owner=auth.uid() join public.admin_billing_workspaces w on w.owner=x.owner cross join lateral jsonb_array_elements(w.data->'invoices')i where l.kind='source_link' and l.deal_id=p_deal and l.data->>'source_type'='finance' and not l.archived and i->>'id'=x.invoice_id::text),'[]'::jsonb) else '[]'::jsonb end);
+end;$$;
+create function public.operations_health() returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not portal_private.is_active() or not portal_private.is_admin() or not portal_private.session_mfa_allowed() then raise exception 'Management with MFA required';end if;
+ return jsonb_build_object('checked_at',now(),'notifications',jsonb_build_object('pending',(select count(*) from public.portal_document_notifications where sent_at is null and skipped_at is null),'failed',(select count(*) from public.portal_document_notifications where sent_at is null and skipped_at is null and (attempts>=5 or last_error is not null)),'submitted',(select count(*) from public.portal_document_notifications where sent_at is not null),'skipped',(select count(*) from public.portal_document_notifications where skipped_at is not null)),'quote_mail',jsonb_build_object('pending',(select count(*) from public.portal_quote_emails where sent_at is null),'exhausted',(select count(*) from public.portal_quote_emails where sent_at is null and attempts>=5)),'hr',jsonb_build_object('employees',(select count(*) from public.portal_hr_employees where not archived),'documents',(select count(*) from public.portal_hr_documents)),'escrow',jsonb_build_object('draft',(select count(*) from public.portal_escrow_sandbox where state='draft'),'uncertain',(select count(*) from public.portal_escrow_sandbox where state in('uncertain','submitting'))));
+end;$$;
+revoke all on function public.crm_deal_finance(uuid),public.operations_health() from public,anon,service_role;
+grant execute on function public.crm_deal_finance(uuid),public.operations_health() to authenticated;
+commit;

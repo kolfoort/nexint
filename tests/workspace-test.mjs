@@ -16,11 +16,11 @@ for(const admin of [true,false]){
  Object.assign(dom.window,{fixtureDb:db,config:{url:'https://example.supabase.co',publishableKey:'public'},ensurePortalSecurity:async()=>true,initializeAccountLanguage:async()=>{},agreementSources,statusLabels,needsAction,agreementRow,selectView,mountCRM:async()=>{},mountCRMExternal:async()=>{},crmText:k=>({manage:'Beheer',relations:'Relaties'}[k]||k),mountStaffManagement:async()=>{},mountStaffDesk:async()=>{},mountEscrow:async()=>{},mountFinance:async()=>{},signOutCentralBilling:async()=>{},initializeWorkspaceLanguage:()=>({apply(){},receive(){}}),installModuleNavigation,mountWorkspaceModule,moduleFromHash});
  const invoke=dom.window.eval('(async function(){'+source+'})');await invoke();
  assert.equal(dom.window.document.getElementById('identity').textContent,'me@example.invalid');
- assert.equal(dom.window.document.querySelectorAll('nav a').length,admin?7:8);
+ assert.equal(dom.window.document.querySelectorAll('nav a').length,admin?5:8);
  assert.equal(dom.window.document.getElementById('status').textContent,'');
  assert.equal(dom.window.document.querySelectorAll('script').length,1);
  const names=[...dom.window.document.querySelectorAll('nav a')].map(a=>a.textContent);
- assert.equal(names.includes('Beheer'),admin);assert.equal(names.includes('Relaties'),admin);
+ assert.equal(names.includes('Beheer'),admin);assert.equal(names.includes('CRM'),admin);assert.equal(names.includes('HR'),admin);
  dom.window.location.hash='#agreements';dom.window.dispatchEvent(new dom.window.Event('hashchange'));
  assert.match(dom.window.document.getElementById('view').textContent,/Afspraken & ondertekening/);
  assert.ok(dom.window.document.getElementById('view').textContent.includes('<script>unsafe</script>'));
