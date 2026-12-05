@@ -1,4 +1,4 @@
-import {billingLanguages,billingText} from './copy.js?v=20261205-finance-ui1';
+import {billingLanguages,billingText} from './copy.js?v=20261205-finance-round1';
 let language='nl';
 try{language=(window.parent!==window?window.parent.nexoraWorkspaceLanguage:null)||localStorage.getItem('nexora-portal-language')||'nl'}catch{}
 if(!billingLanguages.includes(language))language='en';

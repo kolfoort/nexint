@@ -1,5 +1,5 @@
-import {mountOperational} from './operational-workspace.js?v=20261205-complete2';
-import {operationText as ot} from './operational-copy.js?v=20261205-complete2';
+import {mountOperational} from './operational-workspace.js?v=20261205-finance-round1';
+import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {attentionItems,dealFinanceSummary} from './crm-operations.js?v=20261205-operations1';
 import {crmText as t,crmStage,crmStages} from './crm-copy.js?v=20261205-crm-journey1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),check=r=>{if(r.error)throw r.error;return r.data},uuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s||'');
