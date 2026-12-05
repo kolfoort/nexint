@@ -93,7 +93,7 @@ end;$$;
 create function public.inbox_configure(p_sync boolean,p_send boolean,p_confirm boolean default false) returns void language plpgsql security definer set search_path='' as $$
 begin
  if not portal_private.inbox_owner() or p_confirm is distinct from true then raise exception 'Explicit JP confirmation with MFA required';end if;
- update public.portal_inbox_settings set sync_enabled=p_sync,send_enabled=p_send,updated_at=now();
+ update public.portal_inbox_settings set sync_enabled=p_sync,send_enabled=p_send,updated_at=now() where id=true;
  insert into portal_private.inbox_events(actor,event,details) values(auth.uid(),'mode_changed',jsonb_build_object('sync',p_sync,'approved_sending',p_send));
 end;$$;
 create function public.inbox_approve_send(p_id uuid,p_revision integer,p_confirm boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -118,7 +118,7 @@ declare result uuid;begin
  if result is null then select id into result from public.portal_inbox_messages where uid_validity=p_uid_validity and imap_uid=p_uid;else insert into portal_private.inbox_events(message_id,event) values(result,'received_info_mailbox');end if;
  return result;
 end;$$;
-create function public.inbox_sync_finished(p_validity text,p_uid bigint,p_error text default null) returns void language plpgsql security definer set search_path='' as $$begin update public.portal_inbox_settings set uid_validity=p_validity,last_uid=case when uid_validity=p_validity then greatest(last_uid,p_uid) else p_uid end,last_sync_at=now(),last_error=case when p_error is null then null else 'Mailbox sync needs attention' end;end;$$;
+create function public.inbox_sync_finished(p_validity text,p_uid bigint,p_error text default null) returns void language plpgsql security definer set search_path='' as $$begin update public.portal_inbox_settings set uid_validity=p_validity,last_uid=case when uid_validity=p_validity then greatest(last_uid,p_uid) else p_uid end,last_sync_at=now(),last_error=case when p_error is null then null else 'Mailbox sync needs attention' end where id=true;end;$$;
 create function public.inbox_store_attachment(p_message uuid,p_name text,p_mime text,p_bytes integer,p_path text,p_hash text) returns void language plpgsql security definer set search_path='' as $$begin
  if p_path not like p_message::text||'/%' or p_hash !~ '^[a-f0-9]{64}$' then raise exception 'Invalid attachment';end if;
  insert into public.portal_inbox_attachments(message_id,name,mime_type,bytes,object_path,sha256) values(p_message,left(p_name,200),left(p_mime,120),p_bytes,p_path,p_hash) on conflict(message_id,sha256,name) do nothing;
