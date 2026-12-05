@@ -1,9 +1,9 @@
-import {getLanguage,setLanguage,portalLanguages} from './portal-language.js?v=20261029-whatsapp1';
+import {getLanguage,setLanguage,portalLanguages} from './portal-language.js?v=20261205-languagefix1';
 import {workspaceTranslation,workspaceLanguageCodes} from './workspace-i18n.js?v=20261205-admin2';
 import {workspaceFlags} from './workspace-flags.js?v=20261205-admin2';
 const originals=new WeakMap(),attributes=new WeakMap();
 export function applyWorkspaceLanguage(){
- const lang=getLanguage();document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ const lang=getLanguage();window.nexoraWorkspaceLanguage=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  const walker=document.createTreeWalker(document.body,document.defaultView.NodeFilter.SHOW_TEXT);let n;
  while(n=walker.nextNode()){
   if(!n.parentElement||n.parentElement.closest('script,style,noscript,textarea,input,pre,[data-workspace-raw],[data-workspace-language],#identity'))continue;
@@ -32,5 +32,5 @@ export function initializeWorkspaceLanguage({db,notice}){
  window.addEventListener('nexora-language-change',()=>{update();applyWorkspaceLanguage()});update();
  let pending=false;const observer=new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;applyWorkspaceLanguage()})});observer.observe(document.getElementById('view'),{subtree:true,childList:true,characterData:true});
  const statusObserver=new MutationObserver(()=>applyWorkspaceLanguage());statusObserver.observe(document.getElementById('status'),{childList:true,characterData:true,subtree:true});
- applyWorkspaceLanguage();return {apply:applyWorkspaceLanguage,receive:code=>{if(workspaceLanguageCodes.includes(code)&&getLanguage()!==code)setLanguage(code)}};
+ applyWorkspaceLanguage();return {apply:applyWorkspaceLanguage,receive:()=>applyWorkspaceLanguage()};
 }

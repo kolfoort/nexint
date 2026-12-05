@@ -1,4 +1,4 @@
-import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {mountMultiMCNDAList} from './mcnda-multi-list.js?v=20261111-visibility2';
 import {loadClientRequests} from './client-requests.js?v=20261028-clientnav1';
 import {mountMCNDAApprovals} from './mcnda-approval.js?v=20261029-whatsapp1';

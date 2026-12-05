@@ -1,4 +1,4 @@
-import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config} from './portal-config.js';
 import {standardFee} from './escrow-core.js';
 const raw=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;e.dataset.workspaceRaw='';return e};

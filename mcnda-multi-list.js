@@ -1,4 +1,4 @@
-import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const copy={
  en:{heading:'Your MCNDA & JVA',open:'Open agreement',none:'No current shared agreement is available.',released:'Ready for your signature',review:'For review only',waiting:'Awaiting completion',completed:'Completed',action:'Agreement awaiting your action',profile:'Profile version'},
  es:{heading:'Sus acuerdos MCNDA y JVA',open:'Abrir acuerdo',none:'No hay ningún acuerdo compartido vigente.',released:'Listo para su firma',review:'Solo para revisión',waiting:'Pendiente de finalización',completed:'Completado',action:'Acuerdo pendiente de su acción',profile:'Versión del perfil'},

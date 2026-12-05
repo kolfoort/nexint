@@ -1,5 +1,5 @@
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
-import {initializeAccountLanguage,setLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {initializeAccountLanguage,setLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {prepareDocumentPreview,setDocumentAccess} from './document-sharing.js?v=20261022-viewrights1';
 import {pdfBadge,previewButton,closePdfPreview} from './pdf-preview.js?v=20261022-viewrights1';
 import {loadAssignedDocuments} from './shared-documents.js?v=20261022-viewrights1';

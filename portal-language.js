@@ -2,8 +2,10 @@ import {catalog,fragments} from './portal-language-catalog.js?v=20261029-whatsap
 export const portalLanguages=[['en','English'],['nl','Nederlands'],['de','Deutsch'],['es','Español'],['ar','العربية']];
 const supported=new Set(portalLanguages.map(x=>x[0])),storageKey='nexora-portal-language';
 const authPage=/\/(?:client-login|request-access|forgot-password|set-password|account-security|mcnda-agreements)\.html$/.test(location.pathname),websiteLanguageKey=storageKey+'-website';
+function workspaceLanguage(){try{if(window.self!==window.top&&parent.location.origin===location.origin&&parent.location.pathname==='/workspace.html'&&supported.has(parent.nexoraWorkspaceLanguage))return parent.nexoraWorkspaceLanguage}catch{}return null}
 let current=null;try{const explicit=new URL(location.href).searchParams.get('lang');let referring=null;if(document.referrer){const ref=new URL(document.referrer);if(ref.origin===location.origin){const path=ref.pathname.match(/^\/(nl|de|es|ar)(?:\/|-)/);referring=ref.searchParams.get('lang')||path?.[1]||(/\/(?:client-login|request-access|forgot-password|set-password|account-security|mcnda-agreements)\.html$/.test(ref.pathname)?null:'en')}}const p=explicit||(authPage?(referring||localStorage.getItem(websiteLanguageKey)):null)||localStorage.getItem(storageKey);if(supported.has(p))current=p}catch{}
-export const getLanguage=()=>current||'en';
+current=workspaceLanguage()||current;
+export const getLanguage=()=>workspaceLanguage()||current||'en';
 export function translate(text,language=getLanguage()){
  if(language==='en')return text;
  if(catalog[text]?.[language])return catalog[text][language];
@@ -41,7 +43,7 @@ export function applyPortalLanguage(){
   for(const key of ['placeholder','aria-label','title','alt'])if(el.hasAttribute(key)){const previous=records[key],value=el.getAttribute(key),source=previous&&value===previous.rendered?previous.source:value,rendered=translate(source);records[key]={source,rendered};if(value!==rendered)el.setAttribute(key,rendered)}
  }
 }
-export function setLanguage(language){if(!supported.has(language))throw Error('Select a supported language');current=language;if(authPage){const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(null,'',url)}try{localStorage.setItem(storageKey,language);if(authPage)localStorage.setItem(websiteLanguageKey,language)}catch{}applyPortalLanguage();window.dispatchEvent(new CustomEvent('nexora-language-change',{detail:language}))}
+export function setLanguage(language){language=workspaceLanguage()||language;if(!supported.has(language))throw Error('Select a supported language');current=language;if(authPage){const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(null,'',url)}try{localStorage.setItem(storageKey,language);if(authPage)localStorage.setItem(websiteLanguageKey,language)}catch{}applyPortalLanguage();window.dispatchEvent(new CustomEvent('nexora-language-change',{detail:language}))}
 export function languageSelect(value='',id='portal-language'){const select=document.createElement('select');select.id=id;select.required=true;select.name='language';const empty=new Option('Select a language','');empty.disabled=true;select.add(empty);for(const [code,label]of portalLanguages){const option=new Option(label,code);option.dataset.i18nSkip='';select.add(option);}select.value=supported.has(value)?value:'';return select}
 export async function initializeAccountLanguage(db,{required=true}={}){
  const result=await db.rpc('my_portal_language');if(result.error)throw result.error;

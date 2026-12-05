@@ -11,7 +11,7 @@
  }
  try{if(parent.location.origin!==location.origin||parent.location.pathname!=='/workspace.html')return}catch{return}
  document.documentElement.classList.add('workspace-embedded');document.documentElement.dataset.workspacePage=location.pathname.slice(1).replace('.html','');
- import('/workspace-embedded-language.js?v=20261205-admin2');
+ import('/workspace-embedded-language.js?v=20261205-languagefix1');
  const css=document.createElement('link');css.rel='stylesheet';css.href='/workspace-embedded.css?v=20261205-admin2';document.head.append(css);
  const send=(type,path)=>parent.postMessage({type:'nexora-workspace:'+type,path},location.origin);
  const ready=()=>send('ready',eligible(location.href));
@@ -28,7 +28,7 @@
  window.addEventListener('hashchange',ready);window.addEventListener('popstate',ready);
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='nexora-workspace:language'||!['nl','en','de','es','ar'].includes(event.data.language))return;
-  import('/portal-language.js?v=20261029-whatsapp1').then(m=>{if(m.getLanguage()!==event.data.language)m.setLanguage(event.data.language)});
+  import('/portal-language.js?v=20261205-languagefix1').then(m=>{if(m.getLanguage()!==event.data.language)m.setLanguage(event.data.language)});
  });
  window.addEventListener('nexora-language-change',()=>parent.postMessage({type:'nexora-workspace:language',language:document.documentElement.lang},location.origin));
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

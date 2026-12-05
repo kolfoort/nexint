@@ -1,7 +1,7 @@
 import {mountAgreementCopyActions} from './agreement-copy-actions.js?v=20261029-copies1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {confirmAgreement,hashPDF} from './signing-confirmation.js?v=20261029-whatsapp1';
-import {initializeAccountLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {initializeAccountLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config as portalConfig} from './portal-config.js';
 import {initSigningImages} from './signing-images.js?v=20261022-live2';
 import {products} from './spa-products.js?v=20261023-offers1';

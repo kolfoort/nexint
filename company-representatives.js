@@ -1,6 +1,6 @@
 import {config} from './portal-config.js';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
-import {initializeAccountLanguage,getLanguage,languageSelect} from './portal-language.js?v=20261029-whatsapp1';
+import {initializeAccountLanguage,getLanguage,languageSelect} from './portal-language.js?v=20261205-languagefix1';
 import {C} from './company-representatives-copy.js?v=20261029-feedback2';
 let db,context,current,editing=null,activeTab='profile';const $=s=>document.querySelector(s),t=i=>(C[getLanguage()]||C.en)[i];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};const check=r=>{if(r.error)throw r.error;return r.data};const status=s=>{$('#reps-status').textContent=s||''};

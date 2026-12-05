@@ -6,7 +6,7 @@ import {agreementKind,readContractFile} from './uploaded-contract.js?v=20261105-
 import {signingAssetChoice} from './mcnda-signing-assets.js?v=20261029-admin-assets1';
 import {config} from './portal-config.js';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
-import {initializeAccountLanguage,getLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {initializeAccountLanguage,getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {confirmSigning,hashPDF} from './signing-confirmation.js?v=20261029-admin-assets1';
 import {createStandardMCNDA,MCNDA_STANDARD} from './mcnda-standard-pdf.js?v=20261030-logo1';
 import {C,parisPolicy,eurParisPolicy} from './mcnda-multi-copy.js?v=20261029-eur5';

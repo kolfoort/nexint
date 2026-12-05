@@ -1,4 +1,4 @@
-import {getLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {hashPDF} from './signing-confirmation.js?v=20261029-admin-assets1';
 const copy={en:['Email signed PDF to me','Download signed PDF','Your PDF copy is queued for','Download requested.'],nl:['Ondertekende PDF naar mij e-mailen','Ondertekende PDF downloaden','Uw PDF-kopie staat klaar voor verzending naar','Download aangevraagd.'],de:['Unterzeichnete PDF an mich senden','Unterzeichnete PDF herunterladen','Ihre PDF-Kopie wird gesendet an','Download angefordert.'],es:['Enviarme el PDF firmado','Descargar el PDF firmado','Su copia del PDF está en cola para','Descarga solicitada.'],ar:['إرسال ملف PDF الموقّع إلى بريدي','تنزيل ملف PDF الموقّع','تمت جدولة إرسال نسخة PDF إلى','تم طلب التنزيل.']};
 export function mountAgreementCopyActions({db,kind,id,container,message}){

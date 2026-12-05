@@ -1,11 +1,11 @@
 import {moduleFromHash} from './workspace-routes.js?v=20261205-shell2';
-import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261205-admin2';
+import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261205-languagefix1';
 import {config} from './portal-config.js';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
-import {initializeAccountLanguage} from './portal-language.js?v=20261029-whatsapp1';
+import {initializeAccountLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {agreementSources,statusLabels,needsAction,agreementRow,selectView} from './workspace-model.js?v=20261205-admin2';
-import {mountEscrow} from './escrow-workspace.js?v=20261205-admin2';
-import {initializeWorkspaceLanguage} from './workspace-language.js?v=20261205-admin2';
+import {mountEscrow} from './escrow-workspace.js?v=20261205-languagefix1';
+import {initializeWorkspaceLanguage} from './workspace-language.js?v=20261205-languagefix1';
 import {installModuleNavigation,mountWorkspaceModule} from './workspace-frame.js?v=20261205-admin2';
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;if(['strong','pre'].includes(tag))e.dataset.workspaceRaw='';return e};
 let language,db,member,agreements=[],requests=[],uploads=[],failures=[];
