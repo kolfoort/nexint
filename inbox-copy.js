@@ -1,5 +1,7 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+legalCopy:["Legal meenemen in CC", "Copy Legal", "Legal in CC", "Copiar a Legal", "\u0646\u0633\u062e\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0624\u0648\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064a\u0629"],
+jpkCopy:["JPK meenemen in CC", "Copy JPK", "JPK in CC", "Copiar a JPK", "\u0646\u0633\u062e\u0629 \u0625\u0644\u0649 JPK"],
 replySender:["Beantwoorden", "Reply to sender", "Antworten", "Responder al remitente", "\u0627\u0644\u0631\u062f \u0639\u0644\u0649 \u0627\u0644\u0645\u0631\u0633\u0644"],
 replyAll:["Allen beantwoorden", "Reply all", "Allen antworten", "Responder a todos", "\u0627\u0644\u0631\u062f \u0639\u0644\u0649 \u0627\u0644\u062c\u0645\u064a\u0639"],
 recipientHint:["E-mailadressen, gescheiden door komma\u2019s", "Email addresses, separated by commas", "E-Mail-Adressen, durch Kommas getrennt", "Direcciones separadas por comas", "\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0628\u0631\u064a\u062f \u0645\u0641\u0635\u0648\u0644\u0629 \u0628\u0641\u0648\u0627\u0635\u0644"],

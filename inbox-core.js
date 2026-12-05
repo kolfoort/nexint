@@ -1,4 +1,4 @@
-import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-cc1';
+import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-cc2';
 export const INBOX_MAILBOX='info@nexint.eu';
 export const INBOX_TEMPLATE_VERSION=4;
 export const inboxEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
