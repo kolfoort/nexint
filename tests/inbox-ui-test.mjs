@@ -30,7 +30,7 @@ const personalDB={...db,rpc:async(name,args)=>{
  return db.rpc(name,args);
 }};health={mail_configured:false,ai_configured:true,send_enabled:false};
 await w.mountInbox(root,{db:personalDB,member:{user_id:'jp-fixture'},notice(){}});
-assert.deepEqual(Array.from(root.querySelector('#inbox-mailbox').options).map(x=>x.value),['jp@kolfoort.com','jpk@nexint.eu']);root.querySelector('[data-message]').click();await tick();assert.ok(root.querySelector('iframe').srcdoc.includes('kolfoort-signature-logo'));assert.equal(root.querySelector('[data-inbox=send]').disabled,true);
+assert.deepEqual(Array.from(root.querySelector('#inbox-mailbox').options).map(x=>x.value),['jp@kolfoort.com','jpk@nexint.eu']);root.querySelector('[data-message]').click();await tick();assert.ok(root.querySelector('iframe').srcdoc.includes('kolfoort-signature-logo'));assert.ok(root.querySelector('iframe').srcdoc.includes('src="data:image/png;base64,'));assert.ok(!root.querySelector('iframe').srcdoc.includes('cid:jp-handwritten')); assert.equal(root.querySelector('[data-inbox=send]').disabled,true);
 let mailboxSelect=root.querySelector('#inbox-mailbox');mailboxSelect.value='jpk@nexint.eu';mailboxSelect.dispatchEvent(new w.Event('change',{bubbles:true}));await tick();assert.equal(root.querySelector('iframe'),null);root.querySelector('[data-message]').click();await tick();assert.ok(root.querySelector('iframe').srcdoc.includes('NEXA'));assert.equal(calls.filter(c=>c.action==='health').at(-1).mailbox,'jpk@nexint.eu');assert.equal(calls.filter(c=>c.action==='send').length,1);
 console.log('PASS personal inbox UI: account-scoped mailbox choices, safe switch clears old dossier, brand-specific preview, missing credentials blocks intake and send.');
 w.close();
