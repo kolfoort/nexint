@@ -5,6 +5,7 @@ import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
 import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxProfile,inboxSignatureImage,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
 import {relationExtractionRequest,parseRelationExtraction,relationInvitation,maskRelationLinks,restoreRelationLinks} from '../../../inbox-onboarding.js';
+import {inboxParsedText} from '../../../inbox-text.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}}),bucket='nexora-inbox';
 const smtpPassword=(mailbox=INBOX_MAILBOX)=>Deno.env.get(inboxProfile(mailbox).smtpSecret)||'';
@@ -47,7 +48,7 @@ async function sync(mailbox=INBOX_MAILBOX){
    phase='parse';const m=await simpleParser(raw.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:300000});
    const from=m.from?.value?.[0],sender=from?.address?.toLowerCase();if(!sender||/[\r\n]/.test(sender))throw Error('Message sender needs manual review');
    phase='classify';const flags=intakeFlags({mailbox,sender,replyTo:m.replyTo?.value?.[0]?.address,autoSubmitted:m.headers.get('auto-submitted'),precedence:m.headers.get('precedence'),subject:m.subject});
-   phase='import';const id=await rpc('inbox_import_mailbox',{p_mailbox:mailbox,p_uid_validity:validity,p_uid:uid,p_sender:sender,p_name:from?.name||'',p_reply:m.replyTo?.value?.[0]?.address||null,p_subject:String(m.subject||'').slice(0,1000),p_body:String(m.text||'').slice(0,300000),p_message_id:m.messageId||null,p_received:(m.date||new Date()).toISOString(),p_flags:flags});
+   phase='import';const id=await rpc('inbox_import_mailbox',{p_mailbox:mailbox,p_uid_validity:validity,p_uid:uid,p_sender:sender,p_name:from?.name||'',p_reply:m.replyTo?.value?.[0]?.address||null,p_subject:String(m.subject||'').slice(0,1000),p_body:await inboxParsedText(m,simpleParser),p_message_id:m.messageId||null,p_received:(m.date||new Date()).toISOString(),p_flags:flags});
    await rpc('inbox_store_recipients',{p_id:id,p_to:addresses(m.to),p_cc:addresses(m.cc)});
    await rpc('inbox_store_thread',{p_id:id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]});
    for(const a of m.attachments||[]){
@@ -60,6 +61,12 @@ async function sync(mailbox=INBOX_MAILBOX){
    highest=uid;phase='checkpoint';await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});count++;
   }
   phase='recipient_headers';for(const item of await rpc('inbox_mailbox_recipient_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
+  phase='body_repair';for(const item of await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})){
+   const raw=await client.fetchOne(String(item.imap_uid),{source:true},{uid:true});if(!raw?.source)continue;
+   const parsed=await simpleParser(raw.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:1000000});
+   if(parsed.from?.value?.[0]?.address?.toLowerCase()!==item.sender||parsed.subject!==item.subject||item.message_id&&parsed.messageId!==item.message_id)throw Error('Stored message identity does not match IMAP source');
+   const text=await inboxParsedText(parsed,simpleParser);if(text)await rpc('inbox_store_repaired_body',{p_id:item.id,p_body:text});
+  }
   phase='thread_headers';for(const item of await rpc('inbox_thread_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['References','In-Reply-To']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_thread',{p_id:item.id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]})}}
   await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});
  }catch(error){let recorded=true;try{await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
