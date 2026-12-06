@@ -37,9 +37,10 @@ async function sync(mailbox=INBOX_MAILBOX){
  try{
   await client.connect();phase='mailbox_open';lock=await client.getMailboxLock('INBOX',{readOnly:true});validity=String(client.mailbox.uidValidity);
   const same=validity===cfg.uid_validity,after=same?Number(cfg.last_uid):0;highest=after;
-  phase='search';const ids=(await client.search(after?{uid:(after+1)+':*'}:{since:new Date(Date.now()-7*86400000)},{uid:true})||[]).filter((n:number)=>n>after).sort((a:number,b:number)=>a-b);
-  // Initial import is recent mail only; all future batches advance in UID order.
-  const selected=(after?ids:ids.slice(-25)).slice(0,10);
+  phase='search';const known=new Set((await rpc('inbox_imported_uids',{p_mailbox:mailbox,p_validity:validity})).map(Number));
+  const ids=(await client.search({all:true},{uid:true})||[]).filter((n:number)=>!known.has(Number(n))).sort((a:number,b:number)=>b-a);
+  // Reconcile missing INBOX messages in bounded batches, including older mail.
+  const selected=ids.slice(0,10);
   const existingBucket=await server.storage.getBucket(bucket);if(existingBucket.error){const made=await server.storage.createBucket(bucket,{public:false,fileSizeLimit:15000000});if(made.error)throw Error('Private attachment storage unavailable')}
   for(const rawUid of selected){
    const uid=Number(rawUid);if(!Number.isSafeInteger(uid)||uid<1)throw Error('Invalid IMAP UID');phase='fetch';
@@ -58,7 +59,7 @@ async function sync(mailbox=INBOX_MAILBOX){
     phase='attachment_upload';const stored=await server.storage.from(bucket).upload(path,bytes,{contentType:a.contentType||'application/octet-stream',upsert:true});if(stored.error)throw Error('Attachment storage unavailable');
     phase='attachment_index';await rpc('inbox_store_attachment',{p_message:id,p_name:name,p_mime:a.contentType||'application/octet-stream',p_bytes:bytes.byteLength,p_path:path,p_hash:hash});
    }
-   highest=uid;phase='checkpoint';await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});count++;
+   highest=Math.max(highest,uid);phase='checkpoint';await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});count++;
   }
   phase='recipient_headers';for(const item of await rpc('inbox_mailbox_recipient_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
   phase='body_repair';for(const item of await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})){
@@ -133,7 +134,7 @@ Deno.serve(async req=>{
  if(security.error||!security.data?.active||!security.data?.allowed)return reply(403,{error:'Active account with MFA required'});
  const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox}),owner=cfg.approver===user.id&&security.data.admin;
  try{
-  if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'Last 7 days, maximum 25 messages; inbox only'})}
+  if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'All INBOX messages reconciled in batches of 10; inbox only'})}
   if(b.action==='attachment'){
    const path=checked(await caller.rpc('inbox_attachment_path',{p_attachment:b.id}));const file=await server.storage.from(bucket).createSignedUrl(path,60,{download:true});return reply(200,{url:checked(file).signedUrl});
   }
