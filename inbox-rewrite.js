@@ -1,6 +1,6 @@
-import {mountInboxTranslation} from './inbox-translation.js?v=20261206-desk1';
-import {inboxText as t} from './inbox-copy.js?v=20261206-desk1';
-import {inboxEscape as e} from './inbox-core.js?v=20261206-desk1';
+import {mountInboxTranslation} from './inbox-translation.js?v=20261206-onboarding1';
+import {inboxText as t} from './inbox-copy.js?v=20261206-onboarding1';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-onboarding1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null))&&['cc','bcc'].every(k=>JSON.stringify(a[k]||[])===JSON.stringify(b[k]||[]));
 export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,onPending,notice,available=true,signal}){

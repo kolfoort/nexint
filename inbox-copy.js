@@ -1,5 +1,7 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+createRelation:["Relatie uit e-mail", "Relation from email", "Kontakt aus E-Mail", "Relación desde correo", "جهة اتصال من البريد"],
+
 followThreeDays:["Opvolgen over 3 werkdagen", "Follow up in 3 business days", "In 3 Werktagen nachfassen", "Seguimiento en 3 días hábiles", "المتابعة بعد ٣ أيام عمل"],
 
 searchOptions:["Zoekfilters", "Search filters", "Suchfilter", "Filtros de búsqueda", "مرشحات البحث"],

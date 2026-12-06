@@ -1,5 +1,5 @@
-import {inboxText as t} from './inbox-copy.js?v=20261206-desk1';
-import {inboxEscape as e,inboxAddresses} from './inbox-core.js?v=20261206-desk1';
+import {inboxText as t} from './inbox-copy.js?v=20261206-onboarding1';
+import {inboxEscape as e,inboxAddresses} from './inbox-core.js?v=20261206-onboarding1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 const field=(key,label,value='',type='text')=>`<label>${t(label)}<input name="${key}" type="${type}" value="${e(value)}" maxlength="150"></label>`;
