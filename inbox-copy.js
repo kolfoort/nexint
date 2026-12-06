@@ -26,7 +26,7 @@ summarizeDocumentInstruction:["Vat dit document helder samen: afzender, doel, be
 riskDocumentInstruction:["Controleer dit document op onduidelijkheden, tegenstrijdigheden, ontbrekende gegevens, termijnen en verplichtingen die aandacht vragen. Citeer de bron. Stel vervolgvragen voor zonder zelf commerciële of juridische besluiten te nemen.", "Check this document for unclear or contradictory statements, missing details, deadlines and obligations requiring attention. Cite the source. Suggest follow-up questions without making commercial or legal decisions.", "Prüfen Sie unklare oder widersprüchliche Aussagen, fehlende Angaben, Fristen und Verpflichtungen. Zitieren Sie die Quelle. Schlagen Sie Rückfragen vor, ohne geschäftliche oder rechtliche Entscheidungen zu treffen.", "Revisa ambigüedades, contradicciones, datos faltantes, plazos y obligaciones que requieren atención. Cita la fuente. Propón preguntas sin tomar decisiones comerciales o jurídicas.", "راجع الغموض والتناقضات والبيانات الناقصة والمواعيد والالتزامات التي تستدعي الانتباه. استشهد بالمصدر واقترح أسئلة متابعة دون اتخاذ قرارات تجارية أو قانونية."],
 
 received:["Alle ontvangen e-mails","All received emails","Alle empfangenen E-Mails","Todos los correos recibidos","جميع رسائل البريد المستلمة"],
-createRelation:["Relatie uit e-mail", "Relation from email", "Kontakt aus E-Mail", "Relación desde correo", "جهة اتصال من البريد"],
+createRelation:["Importeren naar CRM", "Import to CRM", "In CRM importieren", "Importar a CRM", "استيراد إلى CRM"],
 
 followThreeDays:["Opvolgen over 3 werkdagen", "Follow up in 3 business days", "In 3 Werktagen nachfassen", "Seguimiento en 3 días hábiles", "المتابعة بعد ٣ أيام عمل"],
 
