@@ -23,7 +23,7 @@ After entering credentials, the mailbox owner selects each mailbox and explicitl
 3. Apply `20261206013100_mailbox_brand_template.sql` to freeze sender, brand and template 6 at approval.
 4. Verify Pages assets. Personal intake and send stay disabled until owner configuration.
 
-Kolfoort replies use the retained Kolfoort signature, contact information and bilingual confidentiality notice, signed by Kolfoort AI Assistant, Office of J.P. Kolfoort. Nexora replies retain NEXA and Nexora branding. Drafting never represents JP personally or sends automatically.
+Kolfoort replies use the retained Kolfoort signature, contact information and bilingual confidentiality notice, signed by Jan Peter Kolfoort, Director. Nexora replies retain NEXA and Nexora branding. Kolfoort drafts are written for Jan Peter Kolfoort in the first person and require his explicit approval before sending.
 
 Validation: `node tests/inbox-mailboxes-test.mjs`, `node tests/inbox-test.mjs`, `node tests/inbox-ui-test.mjs`, `node tests/inbox-handler-test.mjs`, `node tests/inbox-translation-ui-test.mjs`, `node tests/inbox-languages-test.mjs`. Handler tests use fake transports and send no email.
 
