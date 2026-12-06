@@ -1,5 +1,5 @@
 import {openInboxRelation} from './inbox-relation.js?v=20261206-onboarding1';
-import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261206-layout2';
+import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261206-assessment-fold1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261206-onboarding1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-onboarding1';
 import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-layout2';
