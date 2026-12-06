@@ -28,3 +28,5 @@ Kolfoort replies use the retained Kolfoort signature, contact information and bi
 Validation: `node tests/inbox-mailboxes-test.mjs`, `node tests/inbox-test.mjs`, `node tests/inbox-ui-test.mjs`, `node tests/inbox-handler-test.mjs`, `node tests/inbox-translation-ui-test.mjs`, `node tests/inbox-languages-test.mjs`. Handler tests use fake transports and send no email.
 
 The JP handwritten signature is read from private commission_assets only for the Kolfoort mailbox owner. Approval freezes its exact PNG with the payload digest. SMTP embeds it inline through CID, at 160px wide with original proportions. The private image is never published in the repository or as a public web asset.
+
+All inbox selectors, including the mailbox switcher outside a form, must use the shared Nexora select styling: Arial, navy #002040, full control height, generous padding, white background, gold keyboard focus, responsive width. Never depend solely on form-scoped selectors.
