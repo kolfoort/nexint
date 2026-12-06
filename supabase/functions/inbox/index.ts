@@ -3,7 +3,7 @@ import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
 import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
-import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxProfile,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
+import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxProfile,inboxSignatureImage,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}}),bucket='nexora-inbox';
 const smtpPassword=(mailbox=INBOX_MAILBOX)=>Deno.env.get(inboxProfile(mailbox).smtpSecret)||'';
@@ -58,7 +58,7 @@ async function sendApproved(jobId:string,actor:string){
  try{
   const content=inboxMail(j.payload),profile=inboxProfile(j.payload.from);
   const composer=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'});
-  const built=await composer.sendMail({from:profile.name+' <'+j.payload.from+'>',to:j.payload.to,cc:j.payload.cc||[],bcc:j.payload.bcc||[],...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},disableFileAccess:true,disableUrlAccess:true});
+  const built=await composer.sendMail({from:profile.name+' <'+j.payload.from+'>',to:j.payload.to,cc:j.payload.cc||[],bcc:j.payload.bcc||[],...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},attachments:profile.brand==='kolfoort'?[{filename:'jp-handtekening.png',content:Buffer.from(inboxSignatureImage(j.payload)!,'base64'),contentType:'image/png',contentDisposition:'inline',cid:'jp-handwritten@kolfoort.com'}]:[],disableFileAccess:true,disableUrlAccess:true});
   const recipients=inboxEnvelope(j.payload),wire=Buffer.from(inboxWithoutBcc(Buffer.from(built.message).toString('latin1')),'latin1');
   const transport=nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:j.payload.from,pass:smtpPassword(j.payload.from)},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}});
   try{const sent=await transport.sendMail({envelope:{from:j.payload.from,to:recipients},raw:wire});if(sent.accepted?.length!==recipients.length||sent.rejected?.length)throw Error('Not all SMTP recipients accepted; do not retry automatically');accepted=true}finally{transport.close()}

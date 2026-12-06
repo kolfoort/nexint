@@ -26,3 +26,5 @@ After entering credentials, the mailbox owner selects each mailbox and explicitl
 Kolfoort replies use the retained Kolfoort signature, contact information and bilingual confidentiality notice, signed by Kolfoort AI Assistant, Office of J.P. Kolfoort. Nexora replies retain NEXA and Nexora branding. Drafting never represents JP personally or sends automatically.
 
 Validation: `node tests/inbox-mailboxes-test.mjs`, `node tests/inbox-test.mjs`, `node tests/inbox-ui-test.mjs`, `node tests/inbox-handler-test.mjs`, `node tests/inbox-translation-ui-test.mjs`, `node tests/inbox-languages-test.mjs`. Handler tests use fake transports and send no email.
+
+The JP handwritten signature is read from private commission_assets only for the Kolfoort mailbox owner. Approval freezes its exact PNG with the payload digest. SMTP embeds it inline through CID, at 160px wide with original proportions. The private image is never published in the repository or as a public web asset.

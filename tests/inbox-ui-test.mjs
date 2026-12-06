@@ -24,7 +24,7 @@ w.t=key=>'NL:'+key;w.document.documentElement.lang='nl';w.dispatchEvent(new w.Cu
 
 // A personal owner receives only the two allowed mailbox choices; no info fallback.
 const personalDB={...db,rpc:async(name,args)=>{
- if(name==='inbox_mailboxes')return{data:[{address:'jp@kolfoort.com',brand:'kolfoort',owner:true},{address:'jpk@nexint.eu',brand:'nexora',owner:true}]};
+ if(name==='inbox_mailbox_signature')return{data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='};if(name==='inbox_mailboxes')return{data:[{address:'jp@kolfoort.com',brand:'kolfoort',owner:true},{address:'jpk@nexint.eu',brand:'nexora',owner:true}]};
  if(name==='inbox_mailbox_state')return{data:{...state(),mailbox:args.p_mailbox,messages:[{...message,mailbox:args.p_mailbox}]}};
  if(name==='inbox_message')return{data:{message:{...message,mailbox:root.querySelector('#inbox-mailbox').value},attachments:[],history:[]}};
  return db.rpc(name,args);

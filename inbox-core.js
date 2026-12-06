@@ -1,5 +1,5 @@
-import {kolfoortSignatureHTML,kolfoortSignatureText} from './kolfoort-mail-signature.js?v=20261206-mailboxes1';
-import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-mailboxes1';
+import {kolfoortSignatureHTML,kolfoortSignatureText} from './kolfoort-mail-signature.js?v=20261206-mailboxes2';
+import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-mailboxes2';
 export const INBOX_MAILBOX='info@nexint.eu';
 export const INBOX_TEMPLATE_VERSION=6;
 export const inboxMailboxProfiles={
@@ -13,9 +13,15 @@ export const inboxEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 export const inboxLanguages=['nl','en','de','es','ar'];
 export function inboxBodyContent(value){return String(value??'').replace(/\n[ \t]*(?:Nexora International Team|Nexora International|The Nexora Team|Het Nexora-team|Nexora Team|Team Nexora International)[ \t]*$/i,'').trim()}
 export function inboxBodyHTML(value,color='rgb(0,32,64)'){const lines=inboxBodyContent(value).split('\n');const first=lines.findIndex(line=>line.trim());return lines.map((line,index)=>index===first?'<strong style="font-family:Arial,Helvetica,sans-serif;font-weight:700;color:'+color+'">'+inboxEscape(line)+'</strong>':inboxEscape(line)).join('<br>')}
-export function inboxMail(payload){
+export function inboxSignatureImage(payload){
+ if(payload.from!=='jp@kolfoort.com')return null;
+ const png=String(payload.signature_png||'').replace(/^data:image\/png;base64,/, '').replace(/\s/g,'');
+ if(png.length<16||png.length>2000000||!/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(png))throw Error('Saved JP signature required');
+ return png;
+}
+export function inboxMail(payload,options={}){
  if(!Object.hasOwn(inboxMailboxProfiles,payload.from)||![4,5,INBOX_TEMPLATE_VERSION].includes(payload.template_version)||(payload.template_version<6&&payload.from!==INBOX_MAILBOX)||!inboxLanguages.includes(payload.language)||!String(payload.to).match(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/)||/[\r\n]/.test(payload.subject)||!payload.body?.trim())throw Error('Invalid approved envelope');
- inboxEnvelope(payload);const profile=inboxProfile(payload.from);if(payload.template_version>=6&&payload.brand!==profile.brand)throw Error('Approved brand mismatch');const kolfoort=profile.brand==='kolfoort',accent=kolfoort?'#F26522':'#c9a227',color=kolfoort?'#151515':'#002040',background=kolfoort?'#F4F1EB':'#f3f6f9',logo=kolfoort?'https://nexint.eu/assets/email/kolfoort-signature-logo.png':'https://nexint.eu/nexora-email-logo.png',signatureHTML=kolfoort?kolfoortSignatureHTML:inboxSignatureHTML,signatureText=kolfoort?kolfoortSignatureText:inboxSignatureText;const content=inboxBodyContent(payload.body),e=inboxEscape,dir=payload.language==='ar'?'rtl':'ltr';
+ inboxEnvelope(payload);inboxSignatureImage(payload);const profile=inboxProfile(payload.from);if(payload.template_version>=6&&payload.brand!==profile.brand)throw Error('Approved brand mismatch');const kolfoort=profile.brand==='kolfoort',accent=kolfoort?'#F26522':'#c9a227',color=kolfoort?'#151515':'#002040',background=kolfoort?'#F4F1EB':'#f3f6f9',logo=kolfoort?'https://nexint.eu/assets/email/kolfoort-signature-logo.png':'https://nexint.eu/nexora-email-logo.png',signatureHTML=kolfoort?kolfoortSignatureHTML.replace('<!--JP_HANDWRITTEN_SIGNATURE-->','<img src="'+(options.preview?'data:image/png;base64,'+inboxSignatureImage(payload):'cid:jp-handwritten@kolfoort.com')+'" alt="J.P. Kolfoort" width="160" height="53" style="display:block;width:160px;max-width:100%;height:auto;margin:0 0 10px;border:0">'):inboxSignatureHTML,signatureText=kolfoort?kolfoortSignatureText:inboxSignatureText;const content=inboxBodyContent(payload.body),e=inboxEscape,dir=payload.language==='ar'?'rtl':'ltr';
  const html=`<!doctype html><html lang="${payload.language}" dir="${dir}"><body style="margin:0;background:${background};font-family:Arial,sans-serif;color:${color}"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding:28px 12px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;margin:auto;background:white;border:1px solid #dce4ec;border-top:4px solid ${accent}"><tr><td style="padding:28px 32px;border-bottom:1px solid #e4e9ef"><img src="${logo}" alt="${kolfoort?'Kolfoort.com':'Nexora International'}" width="220" style="display:block;width:220px;max-width:100%;height:auto"></td></tr><tr><td style="padding:32px;font-size:15px;line-height:1.75">${payload.template_version>=5?inboxBodyHTML(content,kolfoort?'#151515':'rgb(0,32,64)'):e(content).replace(/\n/g,'<br>')}<div style="margin-top:26px;padding-top:18px;border-top:2px solid ${accent}" dir="ltr">${signatureHTML}</div></td></tr></table></td></tr></table></body></html>`;
  return {subject:payload.subject,text:content+'\n\n'+signatureText,html};
 }
