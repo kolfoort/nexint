@@ -1,7 +1,7 @@
-import {mountInboxTranslation} from './inbox-translation.js?v=20261206-jpk-personal1';
-import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-jpk-personal1';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-jpk-personal1';
-import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-jpk-personal1';
+import {mountInboxTranslation} from './inbox-translation.js?v=20261206-signature-clean1';
+import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-signature-clean1';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-signature-clean1';
+import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-signature-clean1';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const boxes=check(await db.rpc('inbox_mailboxes'));const states=await Promise.all(boxes.map(b=>db.rpc('inbox_mailbox_state',{p_mailbox:b.address}).then(check)));const count=states.flatMap(s=>s.messages).filter(m=>['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a href="#crm/inbox">${t('next')}</a></div><div class="crm-panel-body"><p>${t('rule')}</p></div></section>`}catch{target.replaceChildren()}}
 export async function mountInbox(container,{db,member,notice}){
