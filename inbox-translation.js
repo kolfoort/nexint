@@ -1,6 +1,6 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
-import {inboxText as t} from './inbox-copy.js?v=20261206-translation1';
-import {inboxEscape as e} from './inbox-core.js?v=20261206-translation1';
+import {inboxText as t} from './inbox-copy.js?v=20261206-mailboxes1';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-mailboxes1';
 const names={nl:'Nederlands',en:'English',de:'Deutsch',es:'Español',ar:'العربية'};
 export function mountInboxTranslation(target,{edge,id,kind,readText=()=>null,signal}){
  target._translationAbort?.abort();const abort=new AbortController();target._translationAbort=abort;const language=getLanguage();let busy=false,snapshot=null,poll=null,attempts=0;

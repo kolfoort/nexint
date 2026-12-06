@@ -1,5 +1,6 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+mailbox:["Mailbox","Mailbox","Postfach","Buzón","صندوق البريد"],
 sourceTranslation:["Vertaling voor jou", "Translation for you", "\u00dcbersetzung f\u00fcr dich", "Traducci\u00f3n para ti", "\u062a\u0631\u062c\u0645\u0629 \u0644\u0643"],
 replyTranslation:["Vertaling van het antwoord", "Reply translation", "\u00dcbersetzung der Antwort", "Traducci\u00f3n de la respuesta", "\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u0631\u062f"],
 convertReply:["Antwoord blijft in afzendertaal", "Reply stays in sender language", "Antwort bleibt in der Absendersprache", "La respuesta conserva el idioma del remitente", "\u064a\u0628\u0642\u0649 \u0627\u0644\u0631\u062f \u0628\u0644\u063a\u0629 \u0627\u0644\u0645\u0631\u0633\u0644"],
