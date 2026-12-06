@@ -34,3 +34,10 @@
 .inbox-root [hidden]{display:none!important}.inbox-root .crm-head>div:first-child{display:grid;grid-template-columns:minmax(160px,1fr) minmax(240px,380px);column-gap:24px;align-items:center}.inbox-root .crm-head .eyebrow,.inbox-root .crm-head h1,.inbox-root .inbox-sync-status{grid-column:1}.inbox-root .crm-head .inbox-mailbox-label{grid-column:2;grid-row:1/span 3;margin:0;width:100%}.inbox-root .crm-head h1{font-size:27px}.inbox-root .inbox-sync-status{margin:4px 0}.inbox-root .inbox-readiness:empty{display:none}
 @media(max-width:900px){.inbox-root .crm-head>div:first-child{display:block}.inbox-root .crm-head .inbox-mailbox-label{margin-top:12px}}
 .inbox-advanced{font:12px/1.6 Arial;color:#526b83}.inbox-advanced summary{cursor:pointer;font-weight:700}.inbox-advanced label{display:block;margin:10px 0 0}.inbox-advanced input[type=checkbox]{display:inline;width:16px;min-height:16px;accent-color:#002040}
+
+/* Match mailbox and actions at the bottom edge of the header. */
+.inbox-root .crm-head{align-items:flex-end}
+.inbox-root .crm-head .inbox-mailbox-label{align-self:end}
+.inbox-root .crm-head .crm-actions{align-self:flex-end;margin:0;gap:10px}
+.inbox-root .crm-head .crm-actions button{box-sizing:border-box;min-height:54px;display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;white-space:nowrap}
+@media(max-width:900px){.inbox-root .crm-head{flex-wrap:wrap}.inbox-root .crm-head>div:first-child{flex-basis:100%}.inbox-root .crm-head .crm-actions{align-self:auto;justify-content:flex-start;margin:0}}
