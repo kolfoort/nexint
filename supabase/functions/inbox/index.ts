@@ -3,7 +3,7 @@ import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
 import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
-import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc} from '../../../inbox-core.js';
+import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}}),bucket='nexora-inbox';
 const smtpPassword=()=>Deno.env.get('NEXORA_SMTP_PASSWORD')||'';
@@ -90,6 +90,18 @@ Deno.serve(async req=>{
   if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox:INBOX_MAILBOX,mail_configured:!!smtpPassword(),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'Last 7 days, maximum 25 messages; inbox only'})}
   if(b.action==='attachment'){
    const path=checked(await caller.rpc('inbox_attachment_path',{p_attachment:b.id}));const file=await server.storage.from(bucket).createSignedUrl(path,60,{download:true});return reply(200,{url:checked(file).signedUrl});
+  }
+  if(b.action==='translate'){
+   if(typeof b.id!=='string'||!['source','reply'].includes(b.kind)||!['nl','en','de','es','ar'].includes(b.language))return reply(400,{error:'Translation context required'});
+   const record=checked(await caller.rpc('inbox_prepare_translation',{p_message:b.id,p_kind:b.kind,p_language:b.language,p_working:b.working||null,p_retry:b.retry===true}));
+   if(record.state==='ready')return reply(200,{...record,sent:false});
+   if(record.state!=='claimed')return reply(200,{state:record.state,sent:false});
+   try{
+    const key=Deno.env.get('OPENAI_API_KEY');if(!key)throw Error('AI unavailable');
+    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(inboxTranslationRequest(record,Deno.env.get('NEXORA_INBOX_AI_MODEL')||'gpt-6.2-sol')),signal:AbortSignal.timeout(45000),redirect:'error'});
+    if(!response.ok)throw Error('Translation unavailable');const result=parseInboxTranslation(await response.json());
+    await rpc('inbox_finish_translation',{p_id:record.id,p_lease:record.lease,p_result:result});return reply(200,{state:'ready',result,sent:false});
+   }catch{await rpc('inbox_finish_translation',{p_id:record.id,p_lease:record.lease,p_result:null,p_error:true});return reply(502,{error:'Translation unavailable. Original and reply unchanged. Nothing sent.'})}
   }
   if(!owner)return reply(403,{error:'Only JP can process intake or approve replies'});
   if(b.action==='rewrite'){
