@@ -1,6 +1,6 @@
-import {jpNexoraSignatureHTML,jpNexoraSignatureText} from './jp-nexora-mail-signature.js?v=20261206-signature-clean1';
-import {kolfoortSignatureHTML,kolfoortSignatureText} from './kolfoort-mail-signature.js?v=20261206-signature-clean1';
-import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-signature-clean1';
+import {jpNexoraSignatureHTML,jpNexoraSignatureText} from './jp-nexora-mail-signature.js?v=20261206-nexora-clean1';
+import {kolfoortSignatureHTML,kolfoortSignatureText} from './kolfoort-mail-signature.js?v=20261206-nexora-clean1';
+import {inboxSignatureHTML,inboxSignatureText} from './inbox-signature.js?v=20261206-nexora-clean1';
 export const INBOX_MAILBOX='info@nexint.eu';
 export const INBOX_TEMPLATE_VERSION=6;
 export const inboxMailboxProfiles={
