@@ -1,6 +1,6 @@
-import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-warmer1';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-warmer1';
-import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-warmer1';
+import {mountInboxRewrite} from './inbox-rewrite.js?v=20261206-inbox-language1';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261206-inbox-language1';
+import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261206-inbox-language1';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const s=check(await db.rpc('inbox_state'));const count=s.messages.filter(m=>['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a href="#crm/inbox">${t('next')}</a></div><div class="crm-panel-body"><p>${t('rule')}</p></div></section>`}catch{target.replaceChildren()}}
 export async function mountInbox(container,{db,member,notice}){
@@ -30,5 +30,14 @@ export async function mountInbox(container,{db,member,notice}){
  root.addEventListener('input',event=>{if(event.target.id==='inbox-search'){query=event.target.value;const cursor=event.target.selectionStart;root.querySelector('.inbox-list').outerHTML=list();const n=root.querySelector('#inbox-search');n.focus();n.setSelectionRange(cursor,cursor)}else if(event.target.closest('#inbox-draft')&&!event.target.closest('[data-inbox-rewrite]')){if(event.target.name==='cc'){let addresses=[];try{addresses=inboxAddresses(event.target.value)}catch{}root.querySelectorAll('[data-copy-address]').forEach(box=>box.checked=addresses.includes(box.dataset.copyAddress))}dirty=true;root.querySelector('#inbox-dirty').hidden=false;const send=root.querySelector('[data-inbox="send"]');if(send)send.disabled=true;preview()}},{signal:abort.signal});
  root.addEventListener('change',event=>{if(event.target.matches('[data-copy-address]')){const cc=root.querySelector('[name=cc]');let addresses;try{addresses=inboxAddresses(cc.value)}catch{event.target.checked=false;notice(t('failed'));return}const address=event.target.dataset.copyAddress;addresses=addresses.filter(x=>x!==address);if(event.target.checked)addresses.push(address);cc.value=addresses.join(', ');cc.dispatchEvent(new Event('input',{bubbles:true}));return}if(event.target.id==='inbox-filter'){filter=event.target.value;root.querySelector('.inbox-list').outerHTML=list()}},{signal:abort.signal});
  root.addEventListener('submit',async event=>{if(event.target.id!=='inbox-draft')return;event.preventDefault();if(busy)return;const form=event.target;if(!form.reportValidity())return;busy=true;try{const m=detail.message,data=new FormData(form);check(await db.rpc('inbox_save_reply',{p_id:m.id,p_revision:m.revision,p_to:data.get('to'),p_cc:inboxAddresses(data.get('cc')),p_bcc:inboxAddresses(data.get('bcc')),p_subject:data.get('subject'),p_body:data.get('body'),p_language:data.get('language'),p_assigned:state.owner?data.get('assigned')||null:m.assigned_to}));await load();notice(t('saved'))}catch{notice(t('failed'))}finally{busy=false;render()}},{signal:abort.signal});
+ window.addEventListener('nexora-language-change',()=>{
+  if(!state||abort.signal.aborted)return;
+  const form=root.querySelector('#inbox-draft'),fields=form?Object.fromEntries(['to','cc','bcc','subject','body','language','assigned'].map(name=>[name,form.elements[name].value])):null;
+  const instruction=root.querySelector('.rewrite-instruction')?.value,wasDirty=dirty;
+  render();
+  const next=root.querySelector('#inbox-draft');if(fields&&next){for(const [name,value] of Object.entries(fields))next.elements[name].value=value;next.querySelectorAll('[data-copy-address]').forEach(box=>{try{box.checked=inboxAddresses(next.elements.cc.value).includes(box.dataset.copyAddress)}catch{box.checked=false}})}
+  if(instruction!==undefined&&root.querySelector('.rewrite-instruction'))root.querySelector('.rewrite-instruction').value=instruction;
+  dirty=wasDirty;const note=root.querySelector('#inbox-dirty');if(note)note.hidden=!dirty;const send=root.querySelector('[data-inbox="send"]');if(send)send.disabled=dirty||busy||!health.send_enabled||detail.message.status!=='awaiting_approval';preview();
+ },{signal:abort.signal});
  try{await load(location.hash.split('/')[2])}catch{root.innerHTML=`<div class="crm-head"><div><span class="eyebrow">NEXORA CRM</span><h1>${t('inbox')}</h1><p>${t('offline')}</p></div></div><div class="inbox-policy">${t('rule')}</div>`}
 }

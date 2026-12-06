@@ -1,5 +1,5 @@
-import {mountInboxSummary} from './inbox-workspace.js?v=20261206-warmer1';
-import {mountOperational} from './operational-workspace.js?v=20261206-warmer1';
+import {mountInboxSummary} from './inbox-workspace.js?v=20261206-inbox-language1';
+import {mountOperational} from './operational-workspace.js?v=20261206-inbox-language1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {attentionItems,dealFinanceSummary} from './crm-operations.js?v=20261205-operations1';
 import {crmText as t,crmStage,crmStages} from './crm-copy.js?v=20261205-crm-journey1';
