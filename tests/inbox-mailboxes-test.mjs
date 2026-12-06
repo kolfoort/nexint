@@ -71,4 +71,13 @@ await db.exec('reset role');await db.exec("insert into portal_private.inbox_work
 const kolfoort=inboxMail(frozen.payload);assert.ok(kolfoort.html.includes('cid:jp-handwritten@kolfoort.com'));assert.ok(inboxMail(frozen.payload,{preview:true}).html.includes('data:image/png;base64,'));assert.ok(kolfoort.html.includes('width="160" height="53"'));assert.ok(kolfoort.html.includes('kolfoort-signature-logo.png'));assert.ok(kolfoort.html.includes('F26522')||kolfoort.html.includes('f26522'));assert.ok(kolfoort.text.includes('jp@kolfoort.com'));assert.ok(!kolfoort.text.includes('Herengracht'));assert.ok(kolfoort.text.includes('CONFIDENTIALITY'));assert.ok(kolfoort.html.includes('font-weight:700'));
 assert.throws(()=>inboxMail({...frozen.payload,brand:'nexora'}));assert.throws(()=>inboxMail({...frozen.payload,template_version:5}));
 const nexora=inboxMail({...frozen.payload,from:'jpk@nexint.eu',brand:'nexora'});assert.ok(nexora.text.includes('Jan Peter Kolfoort'));assert.ok(!nexora.text.includes('NEXA'));assert.ok(nexora.text.includes('jpk@nexint.eu'));assert.ok(nexora.html.includes('#002040'));assert.ok(!nexora.html.includes('kolfoort-signature-logo'));
-console.log('PASS owned mailboxes: owner-only/MFA, info/personal/admin/staff/client isolation, raw-table denial, scoped UID/checkpoint/candidates, self CC exclusion, no personal sharing, explicit frozen sender/brand approval, scoped one-use workers, legacy templates and distinct signatures. No email sent.');await db.close();
+console.log('PASS owned mailboxes: owner-only/MFA, info/personal/admin/staff/client isolation, raw-table denial, scoped UID/checkpoint/candidates, self CC exclusion, no personal sharing, explicit frozen sender/brand approval, scoped one-use workers, legacy templates and distinct signatures. No email sent.');
+await db.exec('reset role');await db.exec(await fs.readFile('supabase/migrations/20261206020500_remove_inbox_ai_daily_limits.sql','utf8'));
+await db.query("insert into portal_private.inbox_events(actor,event) select $1::uuid,e from generate_series(1,100),unnest(array['ai_draft_started','ai_rewrite_started','private_translation_started']) e",[jp]);
+await user(jp);const manual=ids['jpk@nexint.eu'],manualMessage=(await rpc('inbox_message',[manual])).message;
+const working={to:'buyer@example.invalid',subject:'Reply',body:'Current text',language:'en',assigned:null,cc:[],bcc:[]};
+assert.equal((await rpc('inbox_request_rewrite',['bbbbbbbb-0000-0000-0000-000000000001',manual,manualMessage.revision,'Make this more concise',working])).state,'queued');
+assert.equal((await rpc('inbox_prepare_translation',[manual,'source','nl',null,false])).state,'claimed');
+await user(null,'aal1','service_role');assert.ok((await rpc('inbox_claim_ai',[manual])).ai_lease);
+console.log('PASS quota regression: 100 prior auto-draft/rewrite/translation events do not block owner actions; ownership, MFA and approval remain enforced.');
+await db.close();
