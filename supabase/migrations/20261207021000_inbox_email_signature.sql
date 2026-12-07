@@ -1,0 +1,21 @@
+-- Keep the full-resolution signing asset intact; use an optimized copy for email.
+create table if not exists portal_private.inbox_mail_assets(name text primary key check(name='signature'),png_base64 text not null);
+revoke all on portal_private.inbox_mail_assets from public,anon,authenticated,service_role;
+-- Populate the optimized PNG through the controlled asset maintenance process.
+CREATE OR REPLACE FUNCTION public.inbox_approve_send(p_id uuid, p_revision integer, p_confirm boolean DEFAULT false)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$declare signature text;m public.portal_inbox_messages;j public.portal_inbox_outbox;content jsonb;job uuid:=gen_random_uuid();begin
+ if not portal_private.inbox_owns_message(p_id) or p_confirm is distinct from true then raise exception 'Only this mailbox owner can explicitly approve this exact reply';end if;
+ select * into m from public.portal_inbox_messages where id=p_id for update;
+ if not found or m.revision<>p_revision or m.status<>'awaiting_approval' or nullif(trim(m.draft_body),'') is null then raise exception 'Save and review this exact draft before approval';end if;
+ if not portal_private.inbox_mailbox_send(m.mailbox) then raise exception 'Draft-only mode: sending disabled';end if;
+ if m.mailbox in('jp@kolfoort.com','jpk@nexint.eu') then select coalesce((select png_base64 from portal_private.inbox_mail_assets where name='signature'),(select png_base64 from public.commission_assets where name='signature')) into signature;if signature is null then raise exception 'Saved JP signature required';end if;end if;
+ content:=jsonb_build_object('from',m.mailbox,'to',m.draft_to,'subject',m.draft_subject,'body',m.draft_body,'language',m.draft_language,'ai_assisted',m.ai_assisted,'cc',m.draft_cc,'bcc',m.draft_bcc,'in_reply_to',case when m.message_id ~ '^<[^<>[:space:]]{1,240}>$' then m.message_id else null end,'template_version',6,'brand',case when m.mailbox='jp@kolfoort.com' then 'kolfoort' else 'nexora' end);
+ content:=content||jsonb_build_object('signature_png',signature,'attachments',coalesce((select jsonb_agg(to_jsonb(f)-'created_at') from public.portal_inbox_outgoing_files f where message_id=p_id),'[]'::jsonb));
+ insert into public.portal_inbox_outbox(id,message_id,approved_revision,approved_by,payload,digest,smtp_message_id) values(job,p_id,m.revision,auth.uid(),content,encode(sha256(convert_to(content::text,'UTF8')),'hex'),'<inbox-'||job||'@'||split_part(m.mailbox,'@',2)||'>') returning * into j;
+ update public.portal_inbox_messages set status='sending',revision=revision+1,ai_lease=null,updated_at=now() where id=p_id;
+ insert into portal_private.inbox_events(message_id,actor,event,details) values(p_id,auth.uid(),'exact_reply_approved',jsonb_build_object('revision',m.revision,'job',job,'digest',j.digest,'mailbox',m.mailbox));return jsonb_build_object('id',job);
+end;$function$;
