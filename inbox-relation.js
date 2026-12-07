@@ -1,7 +1,7 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {onboardingText} from './onboarding-copy.js?v=20261206-onboarding1';
 import {relationFields} from './inbox-onboarding.js?v=20261206-onboarding1';
-import {inboxEscape as e} from './inbox-core.js?v=20261206-onboarding1';
+import {inboxEscape as e} from './inbox-core.js?v=20261207-multiple-to1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 export async function openInboxRelation({db,edge,message,onPrepared,notice}){
  const t=k=>onboardingText(k,getLanguage()),dialog=document.createElement('dialog');dialog.className='inbox-rewrite-dialog inbox-relation-dialog';let relation=null,busy=false,dirty=false;
