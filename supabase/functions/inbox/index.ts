@@ -229,5 +229,5 @@ Deno.serve(async req=>{
    const job=checked(await caller.rpc('inbox_approve_send',{p_id:b.id,p_revision:b.revision,p_confirm:true}));return reply(200,await sendApproved(job.id,user.id));
   }
   return reply(400,{error:'Unknown action'});
- }catch{return reply(409,{error:b.action==='send'?'Sending not confirmed. Refresh the dossier and inspect delivery status before retrying.':'Action unavailable. Check configuration and refresh. No email was sent.'})}
+ }catch(e){return reply(409,{stage:(e as any)?.stage||'handler',code:(e as any)?.code||'UNCLASSIFIED',error:b.action==='send'?'Sending not confirmed. Refresh the dossier and inspect delivery status before retrying.':'Action unavailable. Check configuration and refresh. No email was sent.'})}
 });
