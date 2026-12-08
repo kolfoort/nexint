@@ -1,7 +1,7 @@
 import {mountCorrespondence,correspondenceText} from './crm-correspondence.js?v=20261208-correspondence1';
 import {onboardingText as onboardingText} from './onboarding-copy.js?v=20261206-onboarding1';
 import {getLanguage as onboardingLanguage} from './portal-language.js?v=20261205-languagefix1';
-import {mountInboxSummary} from './inbox-workspace.js?v=20261208-mail-crm-split1';
+import {mountInboxSummary} from './inbox-workspace.js?v=20261208-presence1';
 import {mountOperational} from './operational-workspace.js?v=20261206-translation1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {attentionItems,dealFinanceSummary} from './crm-operations.js?v=20261205-operations1';

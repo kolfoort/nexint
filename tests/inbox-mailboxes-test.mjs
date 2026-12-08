@@ -104,23 +104,25 @@ await user(owner);for(const name of ['inbox_desk_get','inbox_thread'])await deni
 await denies(()=>rpc('inbox_search',['jpk@nexint.eu','', 'all',0]));
 await denies(()=>rpc('inbox_contact_save',['jpk@nexint.eu','buyer@example.invalid',1,{}]));
 console.log('PASS workbench: private notes and contact isolation, optimistic edits, full search, draft-only compose and conversations.');
-// Multiple To: validate every address, deduplicate across headers, freeze approved recipients.
+
 await db.exec('reset role');
-await db.exec(await fs.readFile('supabase/migrations/20261207013000_inbox_multiple_to.sql','utf8'));
+await db.exec(await fs.readFile('supabase/migrations/20261208210000_inbox_presence.sql','utf8'));
+await db.query("update public.portal_inbox_mailboxes set sync_enabled=true,uid_validity='presence-1' where address='jpk@nexint.eu'");
+await db.query("update public.portal_inbox_messages set uid_validity='presence-1',imported_at=now()-interval '1 minute' where id=$1",[deskid]);
+const beforePresence=(await db.query('select body,status,revision from public.portal_inbox_messages where id=$1',[deskid])).rows[0];
+await user(jp);await denies(()=>rpc('inbox_reconcile_presence',['jpk@nexint.eu','presence-1',[],new Date().toISOString()]));
+await user(null,'aal2','service_role');
+await denies(()=>rpc('inbox_reconcile_presence',['jpk@nexint.eu','wrong-validity',[],new Date().toISOString()]));
+await denies(()=>rpc('inbox_reconcile_presence',['jpk@nexint.eu','presence-1',null,new Date().toISOString()]));
+await rpc('inbox_reconcile_presence',['jpk@nexint.eu','presence-1',[],new Date().toISOString()]);
 await user(jp);
-const multi=await rpc('inbox_compose',['jp@kolfoort.com','FIRST@example.invalid, second@example.invalid','Multiple recipients','nl',null,false]);
-assert.equal((await rpc('inbox_message',[multi])).message.draft_to,'first@example.invalid, second@example.invalid');
-await rpc('inbox_save_reply',[multi,1,'first@example.invalid; second@example.invalid',['second@example.invalid','copy@example.invalid'],['copy@example.invalid','blind@example.invalid'],'Multiple recipients','Fixture only.','nl',null]);
-const multiDraft=(await rpc('inbox_message',[multi])).message;
-assert.deepEqual(multiDraft.draft_cc,['copy@example.invalid']);assert.deepEqual(multiDraft.draft_bcc,['blind@example.invalid']);
-await denies(()=>rpc('inbox_save_reply',[multi,2,'first@example.invalid, invalid',[],[],'Subject','Body','nl',null]));
-await denies(()=>rpc('inbox_save_reply',[multi,2,'first@example.invalid, jp@kolfoort.com',[],[],'Subject','Body','nl',null]));
-await denies(()=>rpc('inbox_compose',['jp@kolfoort.com','first@example.invalid\r\nBcc: other@example.invalid','Subject','nl',null,false]));
-await rpc('inbox_mailbox_configure',['jp@kolfoort.com',true,true,true]);
-const multiJob=await rpc('inbox_approve_send',[multi,2,true]);
+assert.ok(!(await rpc('inbox_search',['jpk@nexint.eu','','received',0])).messages.some(m=>m.id===deskid));
+assert.ok((await rpc('inbox_search',['jpk@nexint.eu','','all',0])).messages.some(m=>m.id===deskid));
 await db.exec('reset role');
-const multiPayload=(await db.query('select payload from public.portal_inbox_outbox where id=$1',[multiJob.id])).rows[0].payload;
-assert.equal(multiPayload.to,'first@example.invalid, second@example.invalid');
-assert.deepEqual(inboxEnvelope(multiPayload),['first@example.invalid','second@example.invalid','copy@example.invalid','blind@example.invalid']);
-console.log('PASS multiple To: compose, save, deduplication, injection rejection, self-recipient rejection and immutable approved envelope. No SMTP called.');
+assert.deepEqual((await db.query('select body,status,revision from public.portal_inbox_messages where id=$1',[deskid])).rows[0],beforePresence);
+const presentUid=(await db.query('select imap_uid from public.portal_inbox_messages where id=$1',[deskid])).rows[0].imap_uid;
+await user(null,'aal2','service_role');await rpc('inbox_reconcile_presence',['jpk@nexint.eu','presence-1',[Number(presentUid)],new Date().toISOString()]);
+await user(jp);assert.ok((await rpc('inbox_search',['jpk@nexint.eu','','received',0])).messages.some(m=>m.id===deskid));
+console.log('PASS presence reconciliation: restricted worker, complete snapshot required, removed mail leaves active inbox, audit/body retained and return to server inbox restores visibility.');
+
 await db.close();

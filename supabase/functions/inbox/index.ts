@@ -39,7 +39,10 @@ async function sync(mailbox=INBOX_MAILBOX){
   await client.connect();phase='mailbox_open';lock=await client.getMailboxLock('INBOX',{readOnly:true});validity=String(client.mailbox.uidValidity);
   const same=validity===cfg.uid_validity,after=same?Number(cfg.last_uid):0;highest=after;
   phase='search';const known=new Set((await rpc('inbox_imported_uids',{p_mailbox:mailbox,p_validity:validity})).map(Number));
-  const ids=(await client.search({all:true},{uid:true})||[]).filter((n:number)=>!known.has(Number(n))).sort((a:number,b:number)=>b-a);
+  const snapshotAt=new Date().toISOString(),present=await client.search({deleted:false},{uid:true});
+  // A failed SEARCH is not an empty inbox. Never reconcile an incomplete result.
+  if(!Array.isArray(present)||present.some((n:number)=>!Number.isSafeInteger(n)||n<1))throw Error('Complete INBOX snapshot unavailable');
+  const ids=present.filter((n:number)=>!known.has(Number(n))).sort((a:number,b:number)=>b-a);
   // Reconcile missing INBOX messages in bounded batches, including older mail.
   const selected=ids.slice(0,10);
   const existingBucket=await server.storage.getBucket(bucket);if(existingBucket.error){const made=await server.storage.createBucket(bucket,{public:false,fileSizeLimit:15000000});if(made.error)throw Error('Private attachment storage unavailable')}
@@ -71,6 +74,7 @@ async function sync(mailbox=INBOX_MAILBOX){
   }
   phase='thread_headers';for(const item of await rpc('inbox_thread_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['References','In-Reply-To']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_thread',{p_id:item.id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]})}}
   await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});
+  phase='presence_reconcile';await rpc('inbox_reconcile_presence',{p_mailbox:mailbox,p_validity:validity,p_uids:present,p_snapshot_at:snapshotAt});
  }catch(error){let recorded=true;try{await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
  finally{lock?.release();try{await client.logout()}catch{client.close()}}
  let drafts=0;if(Deno.env.get('OPENAI_API_KEY'))for(const id of await rpc('inbox_mailbox_ai_candidates',{p_mailbox:mailbox})){try{await ai(id);drafts++}catch{/* No source content or provider errors in logs. Draft remains unapproved. */}}
