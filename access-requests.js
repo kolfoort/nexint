@@ -1,3 +1,4 @@
+import {livePortalRows} from './portal-record-visibility.js?v=20261208-registrations1';
 import {mountIdentity} from './individual-profile.js?v=20261029-whatsapp1';
 import {languageSelect,setLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config} from './portal-config.js';
@@ -28,7 +29,7 @@ if(form)form.addEventListener('submit',async event=>{
 export async function bindAccessAdmin({db,check,message,onInvited}){
  const list=document.getElementById('access-request-list'),refresh=document.getElementById('refresh-access');
  async function load(){
-  const rows=check(await db.from('portal_access_requests').select('id,details,message,status,created_at,reviewed_at,invite_started_at,invitation_error,admin_notified,applicant_notified').order('created_at',{ascending:false}).limit(100));list.replaceChildren();
+  const rows=livePortalRows(check(await db.from('portal_access_requests').select('id,details,message,status,created_at,reviewed_at,invite_started_at,invitation_error,admin_notified,applicant_notified').order('created_at',{ascending:false}).limit(100)));list.replaceChildren();
   if(!rows.length){list.append(el('p','No access requests yet. New applications will appear here.'));return;}
   const active=el('div'),history=el('details'),historyList=el('div');history.className='request-history';const completed=rows.filter(r=>['invited','declined'].includes(r.status));const summary=el('summary','View request history ('+completed.length+')');history.append(summary,historyList);
   if(rows.every(r=>['invited','declined'].includes(r.status)))active.append(el('p','No access requests need attention. Existing clients can be managed under Company profiles.'));
