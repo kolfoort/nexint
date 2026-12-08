@@ -1,11 +1,11 @@
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
-import {mountInbox} from './inbox-workspace.js?v=20261208-hub-clean1';
+import {mountInbox} from './inbox-workspace.js?v=20261208-relationships1';
 import {mountOperational} from './operational-workspace.js?v=20261208-hub-clean1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {mountOperations} from './operations-workspace.js?v=20261206-mailboxes2';
 import {mountHR} from './hr-workspace.js?v=20261208-hub-clean1';
-import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261208-registrations1';
-import {crmText} from './crm-copy.js?v=20261208-registrations1';
+import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261208-relationships1';
+import {crmText} from './crm-copy.js?v=20261208-relationships1';
 import {mountFinance} from './finance-workspace.js?v=20261208-hub-clean1';
 import {moduleFromHash} from './workspace-routes.js?v=20261208-crm-documents1';
 import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261206-mailboxes2';
