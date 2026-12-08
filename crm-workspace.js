@@ -5,7 +5,7 @@ import {mountInboxSummary} from './inbox-workspace.js?v=20261208-clean-inbox1';
 import {mountOperational} from './operational-workspace.js?v=20261206-translation1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {attentionItems,dealFinanceSummary} from './crm-operations.js?v=20261205-operations1';
-import {crmText as t,crmStage,crmStages} from './crm-copy.js?v=20261205-crm-journey1';
+import {crmText as t,crmStage,crmStages} from './crm-copy.js?v=20261208-settings1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),check=r=>{if(r.error)throw r.error;return r.data},uuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s||'');
 const badge=(s,cls='')=>`<span class="crm-badge ${cls}">${esc(s)}</span>`,link=(s,url,cls='button secondary')=>`<a class="${cls}" href="${esc(url)}">${esc(s)}</a>`,button=(s,action,id='',cls='secondary')=>`<button class="${cls}" type="button" data-crm-action="${action}" data-id="${esc(id)}">${esc(s)}</button>`;
 const panel=(title,body,action='')=>`<section class="crm-panel"><div class="crm-panel-head"><h2>${esc(title)}</h2>${action}</div>${body}</section>`,body=s=>`<div class="crm-panel-body">${s}</div>`,empty=()=>`<div class="crm-empty">${t('empty')}</div>`;

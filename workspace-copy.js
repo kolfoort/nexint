@@ -1,7 +1,7 @@
 // Workspace copy only. Contract bodies, account data and provider responses are never translated.
 export const workspaceCopy=[
  ['Beheerder','Administrator','Administrator','Administrador','المسؤول'],
- ['NEXORA BEHEER','NEXORA ADMINISTRATION','NEXORA VERWALTUNG','ADMINISTRACIÓN NEXORA','إدارة NEXORA'],
+ ['NEXORA INSTELLINGEN','NEXORA SETTINGS','NEXORA EINSTELLUNGEN','CONFIGURACIÓN NEXORA','إعدادات NEXORA'],
  ['Accounts, medewerkers en documenten op één plek.','Accounts, employees and documents in one place.','Konten, Mitarbeiter und Dokumente an einem Ort.','Cuentas, empleados y documentos en un solo lugar.','الحسابات والموظفون والمستندات في مكان واحد.'],
  ['Account & beveiliging','Account & security','Konto & Sicherheit','Cuenta y seguridad','الحساب والأمان'],
  ['Account & beveiliging.','Account & security.','Konto & Sicherheit.','Cuenta y seguridad.','الحساب والأمان.'],
@@ -100,7 +100,7 @@ export const workspaceCopy=[
  ['Afspraken','Agreements','Vereinbarungen','Acuerdos','الاتفاقيات'],
  ['Documenten','Documents','Dokumente','Documentos','المستندات'],
  ['Relaties','Relationships','Geschäftspartner','Relaciones','الشركاء'],
- ['Beheer','Administration','Verwaltung','Administración','الإدارة'],
+ ['Instellingen','Settings','Einstellungen','Configuración','الإعدادات'],
  ['Mijn account','My account','Mein Konto','Mi cuenta','حسابي'],
  ['Uitloggen','Sign out','Abmelden','Cerrar sesión','تسجيل الخروج'],
  ['Onderdeel','Item','Bereich','Elemento','البند'],
@@ -145,7 +145,7 @@ export const workspaceCopy=[
  ['Profielen, gekoppelde brokers, documenten en afspraken.','Profiles, linked brokers, documents and agreements.','Profile, zugeordnete Vermittler, Dokumente und Verträge.','Perfiles, intermediarios vinculados, documentos y acuerdos.','الملفات والوسطاء المرتبطون والمستندات والاتفاقيات.'],
  ['Vertegenwoordigers','Representatives','Vertreter','Representantes','الممثلون'],
  ['Controleer wie zelfstandig of gezamenlijk mag tekenen.','Check individual or joint signing authority.','Einzel- oder Gesamtvertretungsbefugnis prüfen.','Compruebe las facultades de firma individual o conjunta.','تحقق من صلاحية التوقيع الفردي أو المشترك.'],
- ['Beheer.','Administration.','Verwaltung.','Administración.','الإدارة.'],
+ ['Instellingen.','Settings.','Einstellungen.','Configuración.','الإعدادات.'],
  ['Toegangsaanvragen, accounts en documentbeheer. Bestaande MFA en toegangscontroles blijven actief.','Access requests, accounts and document management, protected by existing security controls.','Zugangsanfragen, Konten und Dokumentenverwaltung mit bestehenden Sicherheitskontrollen.','Solicitudes de acceso, cuentas y documentos con los controles de seguridad existentes.','طلبات الوصول والحسابات وإدارة المستندات مع ضوابط الأمان القائمة.'],
  ['Toegang & aanvragen','Access & requests','Zugang & Anfragen','Acceso y solicitudes','الوصول والطلبات'],
  ['Beoordeel registraties en beheer toegang via de bestaande beheeromgeving.','Review registrations and manage portal access.','Registrierungen prüfen und Portalzugang verwalten.','Revise registros y gestione el acceso al portal.','راجع التسجيلات وأدر الوصول إلى البوابة.'],
