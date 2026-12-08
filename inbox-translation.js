@@ -1,12 +1,12 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {inboxText as t} from './inbox-copy.js?v=20261206-onboarding1';
-import {inboxEscape as e} from './inbox-core.js?v=20261207-multiple-to1';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-onboarding1';
 const names={nl:'Nederlands',en:'English',de:'Deutsch',es:'Español',ar:'العربية'};
 export function mountInboxTranslation(target,{edge,id,kind,readText=()=>null,signal}){
  target._translationAbort?.abort();const abort=new AbortController();target._translationAbort=abort;const language=getLanguage();let busy=false,snapshot=null,poll=null,attempts=0;
  const stop=()=>{abort.abort();clearTimeout(poll)};signal?.addEventListener('abort',stop,{once:true});abort.signal.addEventListener('abort',()=>clearTimeout(poll),{once:true});
  const active=()=>!abort.signal.aborted&&target.isConnected;
- target.innerHTML=`<section class="inbox-translation" dir="${language==='ar'?'rtl':'ltr'}"><div class="translation-heading"><h4>${t(kind==='source'?'sourceTranslation':'replyTranslation')} · ${names[language]}</h4><button type="button" class="secondary" data-translate>${t('translateNow')}</button></div><p data-translation-status role="status" aria-live="polite"></p><div data-translation-output></div><small>${t('translationInternal')}</small></section>`;
+ target.innerHTML=`<details class="inbox-translation" dir="${language==='ar'?'rtl':'ltr'}"><summary>${t(kind==='source'?'sourceTranslation':'replyTranslation')} · ${names[language]}</summary><div class="translation-heading"><button type="button" class="secondary" data-translate>${t('translateNow')}</button></div><p data-translation-status role="status" aria-live="polite"></p><div data-translation-output></div><small>${t('translationInternal')}</small></details>`;
  const status=value=>{if(active())target.querySelector('[data-translation-status]').textContent=value};
  function current(){const text=readText();return text?{subject:text.subject.trim(),body:text.body.trim(),language:text.language}:null}
  function output(result){target.querySelector('[data-translation-output]').innerHTML=`<strong>${e(result.subject)}</strong>${result.summary?`<p><b>${t('summary')}</b><br>${e(result.summary)}</p>`:''}<pre>${e(result.body)}</pre>`}
