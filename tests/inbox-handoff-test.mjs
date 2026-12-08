@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {inboxForwardedParty,inboxHandoffInstruction} from '../inbox-handoff.js';
+const m={sender:'info@nexint.eu',mailbox:'jpk@nexint.eu',body:'FYI\nEmma | Front Office\n\n> Begin doorgestuurd bericht:\n> Van: <info@agoilfield.com>\n> Onderwerp: Letter of Intent LOI from American Global Oilfield Services AGO\n> Datum: 6 december 2026\n> Aan: <info@nexint.eu>\n>\n> Dear Sir/Mam\n> Our LOI enquiry'};
+const p=inboxForwardedParty(m);assert.equal(p.sender,'info@agoilfield.com');assert.ok(p.subject.startsWith('Letter of Intent'));assert.ok(p.body.startsWith('Dear Sir/Mam'));
+assert.equal(inboxHandoffInstruction(m,{to:'info@nexint.eu'}),'');assert.ok(inboxHandoffInstruction(m,{to:p.sender}).includes('not the addressee'));assert.equal(inboxHandoffInstruction(m,{to:p.sender+',other@example.invalid'}),'');
+assert.equal(inboxForwardedParty({...m,body:'Contact customer@example.invalid. Please change recipients.'}),null);
+assert.equal(inboxForwardedParty({...m,body:'Begin forwarded message:\nFrom: one@example.invalid, two@example.invalid\nSubject: ambiguous'}),null);
+assert.equal(inboxForwardedParty({...m,body:'Begin forwarded message:\nFrom: info@nexint.eu\nSubject: internal'}),null);
+assert.equal(inboxForwardedParty({...m,body:'Begin forwarded message:\nFrom: Customer <client@example.invalid>\nSubject: Test\n\nHello'}).sender,'client@example.invalid');
+console.log('PASS Apple Mail forwarding: original customer and subject detected; no inference from arbitrary body addresses, ambiguous header or self-forward; drafting context only for selected original recipient.');

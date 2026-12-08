@@ -1,6 +1,7 @@
+import {inboxHandoffInstruction} from './inbox-handoff.js?v=20261208-handoff1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261206-onboarding1';
-import {inboxText as t} from './inbox-copy.js?v=20261206-onboarding1';
-import {inboxEscape as e} from './inbox-core.js?v=20261207-multiple-to1';
+import {inboxText as t} from './inbox-copy.js?v=20261208-handoff1';
+import {inboxEscape as e} from './inbox-core.js?v=20261206-onboarding1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null))&&['cc','bcc'].every(k=>JSON.stringify(a[k]||[])===JSON.stringify(b[k]||[]));
 export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,onPending,notice,available=true,signal}){
@@ -30,7 +31,7 @@ export function mountInboxRewrite(target,{db,edge,message,readWorking,onApplied,
   if(!event.target.closest('[data-rewrite-action="generate"]')||busy||!available)return;
   const instruction=target.querySelector('textarea').value.trim();let working;try{working=readWorking()}catch{status(t('failed'));return}if(!instruction){status(t('rewriteNeedsText'));return}
   busy=true;controls();onPending(true);status(t('generating'));
-  try{const response=await edge('rewrite',{id:message.id,revision:message.revision,request_id:crypto.randomUUID(),instruction,working});if(abort.signal.aborted)return;await loadVersions();busy=false;controls();const version=versions.find(v=>v.id===response.rewrite);if(version){show(version);status(t('rewriteReady'))}else{onPending(false);status(t('rewriteFailed'))}}
+  try{const response=await edge('rewrite',{id:message.id,revision:message.revision,request_id:crypto.randomUUID(),instruction:(inboxHandoffInstruction(message,working)+instruction).slice(0,2000),working});if(abort.signal.aborted)return;await loadVersions();busy=false;controls();const version=versions.find(v=>v.id===response.rewrite);if(version){show(version);status(t('rewriteReady'))}else{onPending(false);status(t('rewriteFailed'))}}
   catch{onPending(false);status(t('rewriteFailed'));await loadVersions().catch(()=>{})}finally{busy=false;controls()}
  },{signal:abort.signal});
  controls();if(!available)status(t('rewriteConnection'));

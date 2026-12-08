@@ -1,5 +1,9 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+handoffTitle:["Doorgestuurde klantvraag herkend","Forwarded customer enquiry detected","Weitergeleitete Kundenanfrage erkannt","Consulta reenviada detectada","تم التعرف على استفسار عميل محوّل"],
+handoffAction:["Case oppakken","Take over case","Fall übernehmen","Asumir caso","تولي الحالة"],
+handoffHelp:["Controleer de oorspronkelijke klant en het onderwerp. Neem ze over om een nieuw antwoord aan de klant voor te stellen. Er wordt niets verzonden.","Check the original customer and subject. Take them over to propose a new reply to the customer. Nothing is sent.","Prüfen Sie Kunde und Betreff und übernehmen Sie den Fall für einen neuen Antwortvorschlag. Es wird nichts gesendet.","Revisa el cliente y el asunto originales para proponer una nueva respuesta. No se envía nada.","تحقق من العميل والموضوع الأصليين لاقتراح رد جديد. لن يتم إرسال شيء."],
+
 analysisQuestion:["Wat wil je laten beoordelen?","What would you like assessed?","Was möchten Sie prüfen lassen?","¿Qué quieres evaluar?","ما الذي تريد تقييمه؟"],
 workflow:["Werkvolgorde", "Workflow", "Arbeitsablauf", "Flujo de trabajo", "سير العمل"],
 readStep:["Mail en documenten beoordelen", "Review email and documents", "E-Mail und Dokumente prüfen", "Revisar correo y documentos", "مراجعة البريد والمستندات"],
