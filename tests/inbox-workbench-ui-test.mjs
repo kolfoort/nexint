@@ -2,7 +2,7 @@ import {inboxForwardedParty,inboxHandoffInstruction} from '../inbox-handoff.js';
 import {JSDOM} from 'jsdom';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
 import {inboxEscape,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll} from '../inbox-core.js';
 const dom=new JSDOM('<div id="root"></div>',{url:'https://nexint.eu/workspace.html#crm/inbox',runScripts:'outside-only'}),w=dom.window;
-Object.assign(w,{inboxForwardedParty,inboxHandoffInstruction,t:k=>k,e:inboxEscape,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxStatus:k=>k,mountInboxTranslation(){},mountInboxRewrite(){}});w.confirm=()=>true;
+w.eval((await fs.readFile('inbox-layout.js','utf8')).replace(/export /g,'')+'\nwindow.decorateInbox=decorateInbox;window.revealInbox=revealInbox;');Object.assign(w,{inboxForwardedParty,inboxHandoffInstruction,t:k=>k,e:inboxEscape,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxStatus:k=>k,mountInboxTranslation(){},mountInboxRewrite(){}});w.confirm=()=>true;
 const evaluate=async(file,extra)=>w.eval((await fs.readFile(file,'utf8')).replace(/^import .*$/gm,'').replace(/export (async )?function/g,(_,a)=>(a||'')+'function')+'\n'+extra);
 await evaluate('inbox-desk.js','window.mountInboxDesk=mountInboxDesk;window.inboxComposeDialog=inboxComposeDialog;window.inboxPreflight=inboxPreflight');
 await evaluate('inbox-workspace.js','window.mountInbox=mountInbox');

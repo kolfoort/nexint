@@ -1,5 +1,8 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+expandAll:["Alles uitklappen","Expand all","Alles aufklappen","Expandir todo","توسيع الكل"],
+collapseAll:["Alles inklappen","Collapse all","Alles einklappen","Contraer todo","طي الكل"],
+
 assessmentReply:["Maak een vriendelijk klantantwoord","Draft a friendly customer reply","Freundliche Kundenantwort entwerfen","Redactar una respuesta amable","صياغة رد ودود للعميل"],
 assessmentReplyHelp:["NEXA maakt een voorstel op basis van deze beoordeling. Daarna kun je toon, lengte en inhoud aanpassen. Er wordt niets verzonden.","NEXA proposes a reply based on this assessment. You can then change its tone, length and content. Nothing is sent.","NEXA erstellt einen Vorschlag aus dieser Bewertung. Ton, Länge und Inhalt bleiben anpassbar. Es wird nichts gesendet.","NEXA propone una respuesta basada en esta evaluación. Puedes ajustar tono, extensión y contenido. No se envía nada.","يقترح NEXA رداً بناءً على هذا التقييم. يمكنك تعديل النبرة والطول والمحتوى. لن يتم إرسال شيء."],
 
