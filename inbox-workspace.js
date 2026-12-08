@@ -1,5 +1,5 @@
 import {inboxForwardedParty} from './inbox-handoff.js?v=20261208-assessment-reply1';
-import {openInboxRelation} from './inbox-relation.js?v=20261206-onboarding1';
+import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
 import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261208-assessment-reply1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261208-assessment-reply1';
