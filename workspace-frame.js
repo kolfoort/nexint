@@ -1,4 +1,4 @@
-import {resolveWorkspaceModule,workspaceModuleHref,moduleFromHash} from './workspace-routes.js?v=20261208-documents-menu1';
+import {resolveWorkspaceModule,workspaceModuleHref,moduleFromHash} from './workspace-routes.js?v=20261208-crm-documents1';
 export function installModuleNavigation(container){
  container.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;

@@ -1,5 +1,6 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+documents:['Documenten','Documents','Dokumente','Documentos','المستندات'],
 expandAll:["Alles uitklappen","Expand all","Alles aufklappen","Expandir todo","توسيع الكل"],
 collapseAll:["Alles inklappen","Collapse all","Alles einklappen","Contraer todo","طي الكل"],
 

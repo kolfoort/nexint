@@ -22,7 +22,7 @@ export function resolveWorkspaceModule(value,base){
   if(u.origin!==origin||u.username||u.password||!definition)return null;
   // Never copy authentication callbacks or secrets into a workspace route.
   if([...u.searchParams.keys()].some(k=>/^(access_token|refresh_token|token|token_hash|code|apikey|password)$/i.test(k))||/(?:access_token|refresh_token)=/i.test(u.hash))return null;
-  return {...definition,...(name==='document-admin.html'&&u.searchParams.get('view')==='documents'?{label:'Documentenbibliotheek',section:'documents'}:{}),path:u.pathname+u.search+u.hash,name};
+  return {...definition,...(name==='document-admin.html'&&u.searchParams.get('view')==='documents'?{label:'Documentenbibliotheek',section:'crm/relations'}:{}),path:u.pathname+u.search+u.hash,name};
  }catch{return null}
 }
 export function workspaceModuleHref(value,base){const route=resolveWorkspaceModule(value,base);return route?'#module/'+encodeURIComponent(route.path):null}
