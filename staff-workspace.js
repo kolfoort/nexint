@@ -12,12 +12,12 @@ export async function mountStaffManagement(root,{db,member,notice}){
  const data=check(await db.rpc('staff_directory'));
  const refresh=async()=>{root.replaceChildren();await mountStaffManagement(root,{db,member,notice})};
  const run=async(button,work)=>{button.disabled=true;notice('');try{await work()}catch(e){notice(e.message||'Actie niet beschikbaar.')}finally{button.disabled=false}};
- const leadership=panel(lt('title'));
- for(const person of data.leadership||[]){
-  const row=node('section',undefined,'staff-row'),name=node('strong',person.name+' · '+person.email);name.dataset.workspaceRaw='';
+ const leadership=panel(lt('title')),leadershipGrid=node('div',undefined,'staff-leadership-grid');leadership.append(leadershipGrid);
+ for(const person of [...(data.leadership||[])].sort((a,b)=>(a.title==='CEO'?0:1)-(b.title==='CEO'?0:1))){
+  const row=node('section',undefined,'staff-leadership-card'),name=node('strong',person.name+' · '+person.email);name.dataset.workspaceRaw='';
   const role=person.actual_role==='management'?'Admin':person.actual_role==='director'?'Director':person.intended_role==='management'?'Admin':'Director';
-  row.append(name,node('p',person.title+' · '+role),node('p',lt(!person.account_exists?'planned':person.active?'active':'blocked'),'muted'),node('p',lt(person.intended_role==='management'?'admin':'director')),node('p',lt('mfa'),'muted'));
-  if(!person.account_exists){row.append(node('p',lt('pending'),'muted'));const prepare=node('button',lt('prepare'),'secondary');prepare.type='button';prepare.onclick=()=>{const form=root.querySelector('[data-staff-invitation]');if(!form)return;form.closest('details').open=true;form.elements.namedItem('name').value=person.name;form.elements.namedItem('email').value=person.email;const roleSelect=form.elements.namedItem('role');roleSelect.value=person.intended_role;roleSelect.dispatchEvent(new Event('change'));form.scrollIntoView?.({behavior:'smooth',block:'center'});form.elements.namedItem('email').focus()};row.append(prepare)}leadership.append(row);
+  row.append(name,node('p',person.title+' · '+role,'staff-leadership-role'),node('p',lt(!person.account_exists?'planned':person.active?'active':'blocked'),person.account_exists&&person.active?'staff-leadership-status':'staff-leadership-status is-planned'),node('p',lt(person.intended_role==='management'?'admin':'director')),node('p',lt('mfa'),'muted'));
+  if(!person.account_exists){row.append(node('p',lt('pending'),'muted'));const prepare=node('button',lt('prepare'),'secondary');prepare.type='button';prepare.onclick=()=>{const form=root.querySelector('[data-staff-invitation]');if(!form)return;form.closest('details').open=true;form.elements.namedItem('name').value=person.name;form.elements.namedItem('email').value=person.email;const roleSelect=form.elements.namedItem('role');roleSelect.value=person.intended_role;roleSelect.dispatchEvent(new Event('change'));form.scrollIntoView?.({behavior:'smooth',block:'center'});form.elements.namedItem('email').focus()};row.append(prepare)}leadershipGrid.append(row);
  }
  if((data.leadership||[]).length)root.append(leadership);
  const list=panel('Accounts & rechten');list.append(node('p','Platformaccounts, rollen en dossiertoegang. Personeelsdossiers beheer je onder HR.'));

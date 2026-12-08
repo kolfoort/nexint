@@ -9,7 +9,7 @@ import {mountCRM,mountCRMExternal} from './crm-workspace.js?v=20261209-director1
 import {crmText} from './crm-copy.js?v=20261208-relationships1';
 import {mountFinance} from './finance-workspace.js?v=20261208-hub-clean1';
 import {moduleFromHash} from './workspace-routes.js?v=20261208-crm-documents1';
-import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261209-director1';
+import {mountStaffManagement,mountStaffDesk} from './staff-workspace.js?v=20261209-director2';
 import {config} from './portal-config.js';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {initializeAccountLanguage} from './portal-language.js?v=20261205-languagefix1';
