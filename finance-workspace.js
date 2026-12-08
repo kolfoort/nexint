@@ -1,3 +1,4 @@
+import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {mountOperational} from './operational-workspace.js?v=20261205-finance-round2';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round2';
 import {financeExtra} from './finance-copy.js?v=20261205-operations2';
@@ -14,7 +15,7 @@ const safeCSV=s=>{let v=String(s??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '
 export async function mountFinance(container,{db,member,notice,tab='overview',sourceId=null}){
  const root=el('div');container.append(root);root.dataset.financeRoot='';root.dataset.workspaceRaw='';let rows=[],clients=[],sources=[],editing=null,archived=false,query='';
  const active=()=>rows.filter(r=>!r.archived),clientName=id=>clients.find(c=>c.user_id===id)?.company||clients.find(c=>c.user_id===id)?.email||id;
- async function load(){const context=check(await db.rpc('my_staff_context'));if(!member.is_admin&&context.role!=='finance')throw Error(t(53));clients=check(await db.rpc('staff_client_directory'));rows=check(await db.from('portal_finance_concepts').select('*').order('created_at',{ascending:false}));sources=check(await db.from('portal_quote_requests').select('id,recipient,reference').order('created_at',{ascending:false}));}
+ async function load(){const context=check(await db.rpc('my_staff_context'));if(!member.is_admin&&context.role!=='finance')throw Error(t(53));clients=check(await db.rpc('staff_client_directory'));rows=livePortalRows(check(await db.from('portal_finance_concepts').select('*').order('created_at',{ascending:false})));sources=check(await db.from('portal_quote_requests').select('id,recipient,reference').order('created_at',{ascending:false}));}
  async function act(fn){try{await fn();notice('')}catch(e){notice(e.message||String(e));}}
  function panel(title){const p=el('section',undefined,'panel');p.append(el('h2',title));return p}
  function button(text,fn,cls='secondary'){const b=el('button',text,cls);b.type='button';b.onclick=()=>act(async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}});return b}

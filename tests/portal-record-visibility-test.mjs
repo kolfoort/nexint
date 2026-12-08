@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {livePortalRows,livePortalState,isTestCompany,VIP_TEST_COMPANY} from '../portal-record-visibility.js';
+const fixtures=[{id:'a7100000-0028-4000-8000-000000000004',title:'TEST MAIL ROUTE'},{id:'real',title:'DRAFT EUROPEXIM',data:{title:'Test results received'}},{id:VIP_TEST_COMPANY,name:'VIP Capital'}];
+assert.deepEqual(livePortalRows(fixtures).map(r=>r.id),['real',VIP_TEST_COMPANY]);
+assert.equal(isTestCompany(fixtures[2]),true);
+assert.equal(livePortalRows([{id:'child',employee_id:'6ced2bf1-58e7-4512-a256-5020a086573d'}]).length,0);
+assert.equal(livePortalRows([{id:'real',body:'Test',subject:'Test'}]).length,1);
+assert.equal(livePortalState({quotes:fixtures,admin:true}).quotes.length,2);
+assert.equal(fixtures.length,3,'No source records modified');
+console.log('PASS explicit QA filtering, real drafts and emails preserved, VIP test customer retained, source arrays unchanged');

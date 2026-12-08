@@ -1,3 +1,4 @@
+import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {initializeAccountLanguage,setLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {prepareDocumentPreview,setDocumentAccess} from './document-sharing.js?v=20261022-viewrights1';
@@ -69,7 +70,7 @@ async function loadSubmissions() {
     if($('incoming-list')) $('incoming-list').replaceChildren(node('p','Client uploads are being prepared.'));
     return;
   }
-  submissions=check(result);
+  submissions=livePortalRows(check(result));
   documentProfiles=check(await db.from('portal_document_profiles').select('submission_id,company_id,company_version,company_status,details'));
   if(page==='documents') {
     $('client-upload-section').hidden=false;
@@ -184,7 +185,7 @@ async function loadAdmin() {
     db.from('portal_document_access').select('document_id,user_id,can_download')
   ]);
   if(current !== generation) return;
-  members=check(people); documents=check(docs); const access=check(grants);
+  members=check(people); documents=livePortalRows(check(docs)); const access=check(grants);
   $('member-list').replaceChildren(); $('admin-documents').replaceChildren();
   for(const person of members.filter(p=>!p.is_admin&&!p.is_staff)) {
     const row=node('div',undefined,'member');

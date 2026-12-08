@@ -1,3 +1,4 @@
+import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {mountAgreementCopyActions} from './agreement-copy-actions.js?v=20261029-copies1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {confirmAgreement,hashPDF} from './signing-confirmation.js?v=20261029-whatsapp1';
@@ -16,7 +17,7 @@ const checked=r=>{if(r.error)throw r.error;return r.data};
 function adapt(a){return {...a,code:a.transaction_code,client_sign:a.data.client_signature||{},seller_sign:a.data.seller_signature||{}}}
 async function api(path,data){
  if(path==='/api/profiles'){const links=checked(await db.from('portal_company_members').select('user_id,company_id'));const ids=[...new Set(links.map(x=>x.company_id))];const rows=ids.length?checked(await db.from('portal_companies').select('id,details,version,status').in('id',ids)):[];return links.map(l=>({...rows.find(c=>c.id===l.company_id),user_id:l.user_id})).filter(p=>p.id)}
- if(path==='/api/agreements'&&!data){let query=db.from('spa_agreements').select('*');const client=new URLSearchParams(location.search).get('client');if(me.role==='admin'&&client)query=query.eq('recipient',client);if(me.role==='client')query=query.eq('recipient',me.id);return checked(await query.order('created_at',{ascending:false})).map(adapt);}
+ if(path==='/api/agreements'&&!data){let query=db.from('spa_agreements').select('*');const client=new URLSearchParams(location.search).get('client');if(me.role==='admin'&&client)query=query.eq('recipient',client);if(me.role==='client')query=query.eq('recipient',me.id);return livePortalRows(checked(await query.order('created_at',{ascending:false}))).map(adapt);}
  if(path==='/api/agreements'&&data){const id=checked(await db.rpc('spa_action',{p_action:'create',p_payload:data}));return {id}}
  const id=path.split('/')[3];
  if(path.endsWith('/audit'))return checked(await db.from('spa_events').select('actor_email,event,created_at').eq('agreement_id',id).order('created_at')).map(r=>({actor:r.actor_email,event:r.event,at:r.created_at}));
