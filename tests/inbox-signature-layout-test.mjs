@@ -3,7 +3,7 @@ import {JSDOM} from 'jsdom';
 import {inboxMail,INBOX_TEMPLATE_VERSION} from '../inbox-core.js';
 import * as legacy from '../mail-signatures-v6.js';
 const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg==';
-assert.equal(INBOX_TEMPLATE_VERSION,7);
+assert.equal(INBOX_TEMPLATE_VERSION,8);
 for(const from of ['info@nexint.eu','jpk@nexint.eu','jp@kolfoort.com']){
  const payload={from,to:'test@example.invalid',subject:'Layout test',body:'Beste Test,\n\nBedankt voor je bericht.',language:'nl',brand:from.endsWith('kolfoort.com')?'kolfoort':'nexora',template_version:7,signature_png:png};
  const mail=inboxMail(payload),doc=new JSDOM(mail.html).window.document;
