@@ -21,3 +21,5 @@ html:root body .crm-stats>a.crm-stat:focus-visible{outline:2px solid #c9a227;out
 
 /* A paused relationship takes priority over approval and onboarding labels. */
 .crm-root .crm-badge.crm-paused{background:#fff0df;color:#974600;border:1px solid #e8ad66;font-weight:700}
+/* Status filter width; control appearance comes from the shared portal stylesheet. */
+html:root body .crm-root #crm-company-state{width:auto;min-width:210px;max-width:100%;margin:0}
