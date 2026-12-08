@@ -1,5 +1,6 @@
 // Workspace copy only. Contract bodies, account data and provider responses are never translated.
 export const workspaceCopy=[
+ ['Activiteitenlogboek','Audit log','Aktivitätsprotokoll','Registro de actividad','سجل النشاط'],
  ['Beheerder','Administrator','Administrator','Administrador','المسؤول'],
  ['NEXORA INSTELLINGEN','NEXORA SETTINGS','NEXORA EINSTELLUNGEN','CONFIGURACIÓN NEXORA','إعدادات NEXORA'],
  ['Accounts, medewerkers en documenten op één plek.','Accounts, employees and documents in one place.','Konten, Mitarbeiter und Dokumente an einem Ort.','Cuentas, empleados y documentos en un solo lugar.','الحسابات والموظفون والمستندات في مكان واحد.'],

@@ -1,5 +1,5 @@
 import {getLanguage,setLanguage,portalLanguages} from './portal-language.js?v=20261205-languagefix1';
-import {workspaceTranslation,workspaceLanguageCodes} from './workspace-i18n.js?v=20261208-settings1';
+import {workspaceTranslation,workspaceLanguageCodes} from './workspace-i18n.js?v=20261208-documents-menu1';
 import {workspaceFlags} from './workspace-flags.js?v=20261205-admin2';
 const originals=new WeakMap(),attributes=new WeakMap();
 export function applyWorkspaceLanguage(){
