@@ -18,3 +18,6 @@ html:root body .crm-stats>a.crm-stat:hover,html:root body .crm-stats>a.crm-stat:
 html:root body .crm-stats>a.crm-stat:hover>strong,html:root body .crm-stats>a.crm-stat:focus-visible>strong{background:#fff;color:#002040}
 html:root body .crm-stats>a.crm-stat:focus-visible{outline:2px solid #c9a227;outline-offset:3px}
 @media(max-width:1000px){html:root body .crm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){html:root body .crm-stats{grid-template-columns:1fr}html:root body .crm-stats>a.crm-stat{min-height:88px;padding:16px 18px;font-size:15px}}
+
+/* A paused relationship takes priority over approval and onboarding labels. */
+.crm-root .crm-badge.crm-paused{background:#fff0df;color:#974600;border:1px solid #e8ad66;font-weight:700}
