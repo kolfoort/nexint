@@ -138,7 +138,7 @@ Deno.serve(async req=>{
  const {data:{user},error}=await server.auth.getUser(jwt);if(error||!user)return reply(401,{error:'Sign in required'});
  const caller=createClient(url,anon,{global:{headers:{Authorization:'Bearer '+jwt}},auth:{persistSession:false}}),security=await caller.rpc('my_portal_security');
  if(security.error||!security.data?.active||!security.data?.allowed)return reply(403,{error:'Active account with MFA required'});
- const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox}),owner=cfg.approver===user.id&&security.data.admin;
+ const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox}),access=await caller.rpc('inbox_mailboxes'),owner=security.data.admin&&!access.error&&Array.isArray(access.data)&&access.data.some((item:any)=>item.address===mailbox&&item.owner===true);
  try{
   if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'All INBOX messages reconciled in batches of 10; inbox only'})}
   if(b.action==='attachment'){
