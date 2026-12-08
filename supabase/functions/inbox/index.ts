@@ -1,3 +1,4 @@
+import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
 import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
@@ -202,7 +203,7 @@ Deno.serve(async req=>{
    if(!response.ok)return reply(502,{error:'Assessment unavailable. Nothing sent.'});
    const data=await response.json(),result=data.output?.flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==='output_text').map((x:any)=>x.text).join('\n');
    if(data.status!=='completed'||typeof result!=='string'||!result.trim()||result.length>24000)return reply(502,{error:'Incomplete assessment'});
-   await rpc('inbox_analysis_save',{p_id:b.id,p_attachment:b.attachment,p_actor:user.id,p_result:{filename:attachment.name,text:result}});return reply(200,{result,sent:false});
+   await rpc('inbox_analysis_save',{p_id:b.id,p_attachment:b.attachment,p_actor:user.id,p_result:{filename:attachment.name,text:result}});const saved=checked(await caller.rpc('inbox_desk_get',{p_id:b.id}));const assessment=saved.analyses?.find((a:any)=>a.attachment_id===b.attachment&&a.result?.text===result);return reply(200,{result,analysis:assessment?.id,sent:false});
   }
   if(b.action==='rewrite'){
    const key=Deno.env.get('OPENAI_API_KEY');if(!key)return reply(503,{error:'AI not configured'});
@@ -212,7 +213,10 @@ Deno.serve(async req=>{
    if(requested.state!=='queued')return reply(409,{error:'Rewrite already processing or finished; check versions'});
    const record=await rpc('inbox_claim_rewrite',{p_id:requested.id,p_actor:user.id});
    try{
-    const response=await privateAI('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(await contactContext(b.id,inboxRewriteRequest(record,Deno.env.get('NEXORA_INBOX_AI_MODEL')||'gpt-6.2-sol'))),signal:AbortSignal.timeout(45000),redirect:'error'});
+    let request=inboxRewriteRequest(record,Deno.env.get('NEXORA_INBOX_AI_MODEL')||'gpt-6.2-sol');
+    const assessmentId=inboxAssessmentReference(record.instruction);
+    if(assessmentId){const desk=checked(await caller.rpc('inbox_desk_get',{p_id:b.id}));request=inboxAssessmentContext(request,desk.analyses?.find((a:any)=>a.id===assessmentId));}
+    const response=await privateAI('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(await contactContext(b.id,request)),signal:AbortSignal.timeout(45000),redirect:'error'});
     if(!response.ok)throw Error('provider');const result=parseInboxRewrite(await response.json());
     await rpc('inbox_finish_rewrite',{p_id:record.id,p_lease:record.lease,p_result:result});
     return reply(200,{rewrite:record.id,result,sent:false,applied:false});

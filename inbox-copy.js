@@ -1,5 +1,8 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+assessmentReply:["Maak een vriendelijk klantantwoord","Draft a friendly customer reply","Freundliche Kundenantwort entwerfen","Redactar una respuesta amable","صياغة رد ودود للعميل"],
+assessmentReplyHelp:["NEXA maakt een voorstel op basis van deze beoordeling. Daarna kun je toon, lengte en inhoud aanpassen. Er wordt niets verzonden.","NEXA proposes a reply based on this assessment. You can then change its tone, length and content. Nothing is sent.","NEXA erstellt einen Vorschlag aus dieser Bewertung. Ton, Länge und Inhalt bleiben anpassbar. Es wird nichts gesendet.","NEXA propone una respuesta basada en esta evaluación. Puedes ajustar tono, extensión y contenido. No se envía nada.","يقترح NEXA رداً بناءً على هذا التقييم. يمكنك تعديل النبرة والطول والمحتوى. لن يتم إرسال شيء."],
+
 handoffTitle:["Doorgestuurde klantvraag herkend","Forwarded customer enquiry detected","Weitergeleitete Kundenanfrage erkannt","Consulta reenviada detectada","تم التعرف على استفسار عميل محوّل"],
 handoffAction:["Case oppakken","Take over case","Fall übernehmen","Asumir caso","تولي الحالة"],
 handoffHelp:["Controleer de oorspronkelijke klant en het onderwerp. Neem ze over om een nieuw antwoord aan de klant voor te stellen. Er wordt niets verzonden.","Check the original customer and subject. Take them over to propose a new reply to the customer. Nothing is sent.","Prüfen Sie Kunde und Betreff und übernehmen Sie den Fall für einen neuen Antwortvorschlag. Es wird nichts gesendet.","Revisa el cliente y el asunto originales para proponer una nueva respuesta. No se envía nada.","تحقق من العميل والموضوع الأصليين لاقتراح رد جديد. لن يتم إرسال شيء."],

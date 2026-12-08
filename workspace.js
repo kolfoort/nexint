@@ -1,4 +1,4 @@
-import {mountInbox} from './inbox-workspace.js?v=20261208-handoff1';
+import {mountInbox} from './inbox-workspace.js?v=20261208-assessment-reply1';
 import {mountOperational} from './operational-workspace.js?v=20261206-mailboxes2';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {mountOperations} from './operations-workspace.js?v=20261206-mailboxes2';
