@@ -61,3 +61,5 @@ assert.equal((await post({...rewriteRequest,mailbox:sourceMailbox})).status,502)
 visibleAssessments=[{id:assessmentFixture,result:{filename:'LOI.pdf',text:'Please clarify the requested product group.'}}];rewriteState='queued';
 assert.equal((await post({...rewriteRequest,mailbox:sourceMailbox})).status,200);assert.equal(providerCalls,assessmentCalls+1);assert.equal(transmissions,assessmentSends);
 console.log('PASS assessment scope: missing or other-case assessment blocks provider; only selected saved assessment from authorized dossier enters rewrite; no SMTP.');
+
+const hubPreflight=await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:'https://hub.nexint.eu'}}));assert.equal(hubPreflight.status,204);assert.equal(hubPreflight.headers.get('Access-Control-Allow-Origin'),'https://hub.nexint.eu');const hostilePreflight=await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:'https://other.invalid'}}));assert.equal(hostilePreflight.status,403);console.log('PASS exact Hub origin accepted; unrelated origins rejected; existing handler authentication and frozen approval checks retained.');

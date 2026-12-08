@@ -4,9 +4,9 @@ const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVI
 const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function encode(b:Uint8Array){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)}
 Deno.serve(async req=>{
- const origin=req.headers.get('origin'),headers={'Access-Control-Allow-Origin':origin&&['https://nexint.eu','https://www.nexint.eu'].includes(origin)?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
+ const origin=req.headers.get('origin'),headers={'Access-Control-Allow-Origin':origin&&['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin)?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
  const response=(status:number,data:Record<string,unknown>)=>Response.json(data,{status,headers});
- if(origin&&!['https://nexint.eu','https://www.nexint.eu'].includes(origin))return response(403,{error:'Origin not allowed'});
+ if(origin&&!['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin))return response(403,{error:'Origin not allowed'});
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return response(405,{error:'POST required'});
  let body;try{const raw=await req.text();if(raw.length>500)return response(413,{error:'Too large'});body=JSON.parse(raw);if(typeof body.id!=='string'||!/^[0-9a-f-]{36}$/i.test(body.id))throw Error()}catch{return response(400,{error:'Invalid agreement'})}
  let actor:string,jobLease:string|null=null;

@@ -2,7 +2,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const server=createClient(url,secret,{auth:{persistSession:false}});
 Deno.serve(async req=>{
- const origin=req.headers.get('origin'),allowed=['https://nexint.eu','https://www.nexint.eu'];
+ const origin=req.headers.get('origin'),allowed=['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'];
  const headers={'Access-Control-Allow-Origin':origin&&allowed.includes(origin)?origin:allowed[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
  const reply=(status:number,body:unknown)=>Response.json(body,{status,headers});
  if(origin&&!allowed.includes(origin))return reply(403,{error:'Origin not allowed'});

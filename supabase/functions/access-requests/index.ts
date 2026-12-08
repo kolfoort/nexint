@@ -16,7 +16,7 @@ const escape=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const sha=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(b=>b.toString(16).padStart(2,'0')).join('');
 Deno.serve(async req=>{
  const origin=req.headers.get('origin');
- const allowed=!origin||['https://nexint.eu','https://www.nexint.eu'].includes(origin);
+ const allowed=!origin||['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin);
  const headers={'Access-Control-Allow-Origin':origin&&allowed?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'};
  const response=(status:number,message:string)=>Response.json({message},{status,headers});
  if(!allowed)return response(403,'Origin not allowed');

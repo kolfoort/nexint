@@ -12,9 +12,9 @@ const translations:Record<string,{title:string,body:string,warning:string,expire
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const sha=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async req=>{
- const origin=req.headers.get('origin'),headers={'Access-Control-Allow-Origin':origin&&['https://nexint.eu','https://www.nexint.eu'].includes(origin)?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
+ const origin=req.headers.get('origin'),headers={'Access-Control-Allow-Origin':origin&&['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin)?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
  const response=(status:number,body:Record<string,unknown>)=>Response.json(body,{status,headers});
- if(origin&&!['https://nexint.eu','https://www.nexint.eu'].includes(origin))return response(403,{error:'Origin not allowed'});
+ if(origin&&!['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin))return response(403,{error:'Origin not allowed'});
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='POST')return response(405,{error:'POST required'});
  const jwt=req.headers.get('x-portal-authorization')?.replace(/^Bearer /i,'');if(!jwt)return response(401,{error:'Sign in required'});

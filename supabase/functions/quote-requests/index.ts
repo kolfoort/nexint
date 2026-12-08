@@ -17,7 +17,7 @@ const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.dige
 const statuses:Record<string,string>={received:'Received',in_review:'Under review',information_required:'Additional information required',quoted:'Quote available',closed:'Closed'};
 const products=['Premium Gasoline RON 95/98','Ultra-Low Sulphur Diesel (ULSD)','Jetfuel','Group I Base Oils','Group II Base Oils','Group III Base Oils','(Heavy) Fuel Oil (Marine Fuels, Fuel Oil, HFO)','Hydrotreated Vegetable Oil (HVO)','Sustainable Aviation Fuel (SAF)','Naphtha','Automotive Grade Urea (AGU)','Bitumen','Calcium Ammonium Nitrate (CAN)','Urea 46%','Diammonium Phosphate (DAP)','Nitrogen Phosphorus Potassium (NPK)','Rock Phosphate','Sulphur','Bonny Light Crude Oil (BLCO)','Crude Oil from the GCC','SOMO Medium Crude','ULCC','VLCC','OBO','Suezmax','Aframax','LNG | LPG','Chemical | Product Tanker','MR Tanker','Oil Tanker'];
 Deno.serve(async req=>{
- const origin=req.headers.get('origin'),allowed=!origin||['https://nexint.eu','https://www.nexint.eu'].includes(origin);
+ const origin=req.headers.get('origin'),allowed=!origin||['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'].includes(origin);
  const headers={'Access-Control-Allow-Origin':origin&&allowed?origin:'https://nexint.eu','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'};
  const response=(code:number,data:unknown)=>Response.json(data,{status:code,headers});
  if(!allowed)return response(403,{message:'Origin not allowed'});

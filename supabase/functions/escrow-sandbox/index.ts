@@ -10,7 +10,7 @@ async function provider(path:string,method='GET',body?:unknown){
  if(!r.ok)throw Error('Provider request unavailable');return await r.json();
 }
 Deno.serve(async req=>{
- const origin=req.headers.get('origin'),origins=['https://nexint.eu','https://www.nexint.eu'];
+ const origin=req.headers.get('origin'),origins=['https://nexint.eu','https://www.nexint.eu','https://hub.nexint.eu'];
  const headers={'Access-Control-Allow-Origin':origin&&origins.includes(origin)?origin:origins[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-portal-authorization','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
  const reply=(status:number,body:unknown)=>Response.json(body,{status,headers});
  if(origin&&!origins.includes(origin))return reply(403,{error:'Origin not allowed'});

@@ -1,7 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
 
 const vipOrigin = 'https://nexint.eu';
-const origins = new Set([vipOrigin, 'https://www.nexint.eu']);
+const origins = new Set([vipOrigin, 'https://www.nexint.eu', 'https://hub.nexint.eu']);
 const countries = new Set('AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK XI'.split(' '));
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {auth:{persistSession:false}});
 
