@@ -1,3 +1,4 @@
+import {boundedMessageSource} from './inbox-source-limit.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
 import {ImapFlow} from 'npm:imapflow@2.12.2';
@@ -69,8 +70,8 @@ async function sync(mailbox=INBOX_MAILBOX){
   }
   phase='recipient_headers';for(const item of await rpc('inbox_mailbox_recipient_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
   phase='body_repair';for(const item of (await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})).slice(0,1)){
-   const raw=await client.fetchOne(String(item.imap_uid),{source:true},{uid:true});if(!raw?.source)continue;
-   const parsed=await simpleParser(raw.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:1000000});
+   const source=await boundedMessageSource(client,item.imap_uid);
+   const parsed=await simpleParser(source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:300000});
    if(parsed.from?.value?.[0]?.address?.toLowerCase()!==item.sender||parsed.subject!==item.subject||item.message_id&&parsed.messageId!==item.message_id)throw Error('Stored message identity does not match IMAP source');
    const text=await inboxParsedText(parsed,simpleParser);if(text)await rpc('inbox_store_repaired_body',{p_id:item.id,p_body:text});
   }
