@@ -284,3 +284,22 @@ footer{
 /* Align header controls to the same centered content column as the media page. */
 .header .nav{max-width:1200px;margin-inline:auto}
 @media(min-width:651px){.header .nav{padding-inline:24px}}
+
+/* Shared Nexora website shapes: all languages and public page types. */
+:root{--nexora-control-radius:12px;--nexora-panel-radius:18px}
+button,input[type="button"],input[type="submit"],input[type="reset"],
+.cta,.btn,.button,.hero-cta,.contact-button,.quote-button,
+a[role="button"],.language-toggle,.menu-toggle{
+ border-radius:var(--nexora-control-radius)!important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea{
+ border-radius:var(--nexora-control-radius);
+}
+.card,.service-card,.team-card,.panel,.form-panel,
+.dropdown-menu,.language-options,.cookie-banner,.cookie-dialog{
+ border-radius:var(--nexora-panel-radius);
+}
+.language-picker .language-options a{border-radius:8px}
+main img:not(.logo):not(.language-flag img),.media-grid img,.gallery img{
+ border-radius:var(--nexora-panel-radius);
+}
