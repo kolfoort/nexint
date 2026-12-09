@@ -1,0 +1,14 @@
+/* Canonical Nexora interface shapes. Shared by website, authentication and Hub modules. */
+:root{--nexora-control-radius:12px;--nexora-panel-radius:18px}
+button,input[type="button"],input[type="submit"],input[type="reset"],
+.cta,.btn,.button,a[role="button"],.language-toggle,.menu-toggle,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea{
+border-radius:var(--nexora-control-radius)!important;
+}
+.card,.panel,.portal-card,.auth-card,.auth-panel,.login-card,.login-panel,.request-panel,
+.service-card,.team-card,.form-panel,.crm-panel,.crm-stat,.crm-section-tabs,
+.inbox-detail,.inbox-compose,.inbox-assessment,.security-card,.workspace-card,
+.dropdown-menu,.language-options,.cookie-banner,.cookie-dialog{
+border-radius:var(--nexora-panel-radius)!important;
+}
+.language-picker .language-options a{border-radius:8px}
