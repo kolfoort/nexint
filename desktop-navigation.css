@@ -1,0 +1,15 @@
+
+/* Desktop navigation; compact navigation remains available on smaller screens. */
+.nav-dropdown-toggle > span[aria-hidden="true"]{display:none}
+@media(min-width:1101px){
+ .header:has(.nav){height:90px}
+ .header .nav{max-width:1600px;padding-inline:28px;gap:22px}
+ .header .nav .logo{width:160px}
+ .header .nav>.menu-toggle{display:none}
+ .header .nav>.navlinks,.header .nav>.navlinks.open{display:flex;position:static;transform:none;flex-direction:row;align-items:center;justify-content:center;flex:1;gap:18px;margin:0;padding:0;background:transparent;box-shadow:none;max-height:none;overflow:visible}
+ .header .nav>.navlinks>a,.header .nav>.navlinks .nav-dropdown-toggle{width:auto;white-space:nowrap;padding:14px 0;font-size:11px;letter-spacing:.07em}
+ .header .nav>.navlinks .dropdown-menu{position:absolute;top:100%;left:-18px;min-width:220px;padding:8px;box-shadow:0 12px 30px #00204022}
+ .header .nav>.client-account{margin-left:auto;min-width:0;max-width:180px;flex-shrink:0}
+ .header .nav>.client-account .cta{white-space:nowrap;font-size:11px;padding:12px 16px}
+ .header .nav>.language-picker{flex-shrink:0}
+}
