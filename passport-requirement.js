@@ -1,0 +1,19 @@
+import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
+const copy={
+en:{title:'Passport copy required before signing',body:'As a private individual, you must upload a copy of your passport signed by you in your profile before signing the MCNDA. A drawn MCNDA signature and an email code do not replace this upload. Your passport copy is private and is not shared with other counterparties.',link:'Upload passport copy in my profile',missing:'Upload your signed passport copy in your profile before continuing. Then return to this agreement and try again.',unavailable:'We could not check your passport upload. Please try again before signing.'},
+nl:{title:'Paspoortkopie verplicht vóór ondertekening',body:'Als privépersoon moet u vóór het ondertekenen van de MCNDA een door uzelf ondertekende paspoortkopie uploaden in uw profiel. Een getekende MCNDA-handtekening en een e-mailcode vervangen deze upload niet. Uw paspoortkopie blijft privé en wordt niet met andere tegenpartijen gedeeld.',link:'Paspoortkopie uploaden in mijn profiel',missing:'Upload eerst uw ondertekende paspoortkopie in uw profiel. Keer daarna terug naar deze overeenkomst en probeer opnieuw.',unavailable:'Uw paspoortupload kon niet worden gecontroleerd. Probeer opnieuw voordat u ondertekent.'},
+de:{title:'Reisepasskopie vor der Unterzeichnung erforderlich',body:'Als Privatperson müssen Sie vor der Unterzeichnung der MCNDA eine von Ihnen unterschriebene Reisepasskopie in Ihrem Profil hochladen. Eine gezeichnete MCNDA-Unterschrift und ein E-Mail-Code ersetzen diesen Upload nicht. Ihre Reisepasskopie bleibt vertraulich und wird nicht mit anderen Vertragsparteien geteilt.',link:'Reisepasskopie in meinem Profil hochladen',missing:'Laden Sie zuerst Ihre unterschriebene Reisepasskopie im Profil hoch. Kehren Sie anschließend zu dieser Vereinbarung zurück.',unavailable:'Ihr Reisepassupload konnte nicht geprüft werden. Versuchen Sie es vor der Unterzeichnung erneut.'},
+es:{title:'Copia del pasaporte obligatoria antes de firmar',body:'Como persona física, debe subir a su perfil una copia de su pasaporte firmada por usted antes de firmar la MCNDA. La firma dibujada y el código por correo no sustituyen esta carga. La copia es privada y no se comparte con otras contrapartes.',link:'Subir copia del pasaporte en mi perfil',missing:'Suba primero la copia firmada de su pasaporte en su perfil. Después vuelva al acuerdo e inténtelo de nuevo.',unavailable:'No se pudo comprobar la carga del pasaporte. Inténtelo de nuevo antes de firmar.'},
+ar:{title:'نسخة جواز السفر مطلوبة قبل التوقيع',body:'بصفتك فردًا، يجب تحميل نسخة من جواز سفرك موقعة منك في ملفك قبل توقيع MCNDA. التوقيع المرسوم ورمز البريد الإلكتروني لا يحلان محل هذا التحميل. تظل النسخة خاصة ولا تُشارك مع الأطراف الأخرى.',link:'تحميل نسخة جواز السفر في ملفي',missing:'حمّل أولًا نسخة جواز السفر الموقعة في ملفك ثم عد إلى الاتفاقية وحاول مجددًا.',unavailable:'تعذر التحقق من تحميل جواز السفر. حاول مجددًا قبل التوقيع.'}};
+export const passportCopy=()=>copy[getLanguage()]||copy.en;
+export async function assertPassportReady(db,userId){
+ const {data,error}=await db.rpc('individual_identity',{p_user_id:userId,p_request_id:null});
+ if(error)throw Error(passportCopy().unavailable);
+ if(!data?.passport_number||!data?.copy_path)throw Error(passportCopy().missing);
+}
+export function passportNotice(){
+ const t=passportCopy(),box=document.createElement('aside');box.dataset.i18nSkip='';box.setAttribute('role','note');
+ box.style.cssText='border:1px solid #c9a227;border-left:4px solid #c9a227;border-radius:10px;background:#fffbef;padding:18px;margin:18px 0;color:#002040';
+ const heading=document.createElement('strong'),body=document.createElement('p'),link=document.createElement('a');
+ heading.textContent=t.title;body.textContent=t.body;link.textContent=t.link;link.href='company-profile.html#passport-upload';link.className='button secondary';box.append(heading,body,link);return box;
+}
