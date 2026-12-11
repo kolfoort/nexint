@@ -1,0 +1,9 @@
+import {config} from '/portal-config.js';
+const endpoint='https://inndqvdryjiupfzkzsdl.supabase.co/functions/v1/somo';
+const form=document.getElementById('login'),status=document.getElementById('status');
+const copy={nl:['Beveiligde toegang controleren…','Toegang niet beschikbaar. Controleer je code of probeer opnieuw.'],en:['Checking secure access…','Access unavailable. Check your code or try again.'],de:['Geschützten Zugang prüfen…','Zugang nicht verfügbar. Code prüfen oder erneut versuchen.']};
+const lang=['nl','en','de'].includes(localStorage.getItem('somo-language'))?localStorage.getItem('somo-language'):'en';
+async function request(action,token,extra={}){const r=await fetch(endpoint,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.functionKey,apikey:config.functionKey,...(token?{'x-somo-session':token}:{})},body:JSON.stringify({action,...extra})});const data=await r.json();if(!r.ok)throw Error(copy[lang][1]);return data;}
+async function open(token){status.textContent=copy[lang][0];const data=await request('bundle',token);if(typeof data.code!=='string')throw Error(copy[lang][1]);const url=URL.createObjectURL(new Blob([data.code],{type:'text/javascript'}));try{await import(url);}finally{URL.revokeObjectURL(url);}}
+form.onsubmit=async e=>{e.preventDefault();e.submitter.disabled=true;try{const result=await request('exchange',null,{code:document.getElementById('code').value});sessionStorage.setItem('somo-session',result.token);document.getElementById('code').value='';await open(result.token);}catch{status.textContent=copy[lang][1];}finally{e.submitter.disabled=false;}};
+const token=sessionStorage.getItem('somo-session');if(token)open(token).catch(()=>{sessionStorage.removeItem('somo-session');status.textContent=copy[lang][1];});
