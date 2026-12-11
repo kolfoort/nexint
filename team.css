@@ -86,3 +86,14 @@
 .portrait-window:has(img[src$="team-08.png"]){--portrait-width:156.332%;--portrait-left:-23.268%;--portrait-top:-3.785%}
 .portrait-window:has(img[src$="emma-westbrook-v2.png"]){--portrait-width:153.056%;--portrait-left:-26.450%;--portrait-top:-9.312%}
 .portrait-window:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 74%,#001c37 100%);pointer-events:none}
+
+/* Team details follow the VIP interaction: reveal over the portrait. */
+.nex-team-page .nex-team-grid .nex-team-card[aria-label],.nex-team-page .nex-team-grid #teddy{display:block;position:relative;aspect-ratio:3 / 4;min-height:360px;cursor:pointer}
+.nex-team-page .portrait-window{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.nex-team-page .nex-team-grid .nex-team-caption{position:absolute;left:0;right:0;bottom:0;padding:24px 20px;gap:8px;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;z-index:2;background:linear-gradient(0deg,#001c37 0%,#001c37e8 65%,transparent 100%);text-shadow:0 2px 16px #0006;pointer-events:none}
+.nex-team-page .nex-team-grid .nex-team-card:hover .nex-team-caption,.nex-team-page .nex-team-grid .nex-team-card:focus-within .nex-team-caption,.nex-team-page .nex-team-grid .nex-team-card.active .nex-team-caption{opacity:1;transform:none;pointer-events:auto}
+.nex-team-page .nex-team-grid .nex-team-role,.nex-team-page .nex-team-grid .nex-team-quote{min-height:0}
+.nex-team-page .nex-team-grid .nex-team-quote{margin:0 0 6px}
+.nex-team-page .nex-team-grid .nex-team-contact{margin-top:5px}
+@media(max-width:1050px),(hover:none){.nex-team-page .nex-team-grid .nex-team-caption{opacity:1;transform:none;pointer-events:auto}}
+@media(max-width:650px){.nex-team-page .nex-team-grid .nex-team-card[aria-label]{aspect-ratio:3 / 4;min-height:420px;max-height:none}}
