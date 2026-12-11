@@ -1,4 +1,4 @@
-import './hub-mobile.js?v=20261211-iphone1';
+import './hub-mobile.js?v=20261211-iphone2';
 import {accountRoleLabel} from './staff-role-labels.js?v=20261209-director1';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {mountInbox} from './inbox-workspace.js?v=20261208-relationships1';
