@@ -13,6 +13,8 @@ import {prepareDocumentPreview,setDocumentAccess} from './document-sharing.js?v=
 import {pdfBadge,previewButton,closePdfPreview} from './pdf-preview.js?v=20261022-viewrights1';
 import {companyFields} from './company-profile.js?v=20261029-reps1';
 import {config} from './portal-config.js';
+// A client dossier embedded in the workspace keeps the shell navigation only.
+if(window.self!==window.top){document.documentElement.classList.add('workspace-embedded');document.documentElement.dataset.workspacePage='client-files';const style=document.createElement('link');style.rel='stylesheet';style.href='https://nexint.eu/workspace-embedded.css?v=20261211-dossier1';document.head.append(style);const local=document.createElement('style');local.textContent='.workspace-embedded #workspace-nav,.workspace-embedded .intro{display:none!important}.workspace-embedded[data-selected-client] .file-choice{display:none!important}';document.head.append(local);if(new URLSearchParams(location.search).has('client'))document.documentElement.dataset.selectedClient='true';}
 const $=id=>document.getElementById(id),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const check=r=>{if(r.error)throw r.error;return r.data};let db,people=[],selected,version=0,companyNameByUser=new Map();
 function message(t){$('status').textContent=t;$('status').hidden=!t}function email(id){return people.find(p=>p.user_id===id)?.email||'Account unavailable'}
 function accountLabel(id){const name=companyNameByUser.get(id);return name?name+' ('+email(id)+')':email(id)}
