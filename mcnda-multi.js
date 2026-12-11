@@ -1,4 +1,4 @@
-import {createSingleRepNo1M,SINGLE_REP_NO1M} from './mcnda-one-rep-no1m.js?v=20261209-no1m1';
+import {createSingleRepNo1M,SINGLE_REP_NO1M} from './mcnda-one-rep-no1m.js?v=20261211-asset-origin1';
 let representativeCompanies=[];
 // Display the uploaded document revision; keep workflow revision unchanged for OTP/concurrency.
 function documentRevision(v){return v?.snapshot?.document?.filename?.match(/-R(\d+)(?:-|\.)/i)?.[1]||v?.revision;}
