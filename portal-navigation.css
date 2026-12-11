@@ -26,3 +26,10 @@ html:root body select:not([multiple]):not(:disabled):hover{border-color:#c9a227!
 html:root body select:not([multiple]):focus-visible{outline:2px solid #c9a227!important;outline-offset:3px!important;border-color:#c9a227!important}
 html:root body select:disabled{cursor:default!important;opacity:.55}
 html:root[dir="rtl"] body select:not([multiple]){background-position:left 16px center!important;padding-right:18px!important;padding-left:48px!important}
+
+/* Phone-sized tabs stay inside the screen and follow the same rounded controls. */
+@media(max-width:760px){
+html:root body :is(.crm-tabs,.management-tabs,.file-tabs,.billing-subnav,[role="tablist"]):not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:8px!important;border-radius:14px!important}
+html:root body :is(.crm-tabs,.management-tabs,.file-tabs,.billing-subnav,[role="tablist"])>:is(a,button,[role="tab"]):not([hidden]){min-width:0!important;min-height:44px!important;width:100%;padding:10px 8px!important;font:700 13px/1.35 Arial,Helvetica,sans-serif!important;border-radius:10px!important}
+html:root body select:not([multiple]):not([size]),html:root body select[size="1"]:not([multiple]){border-radius:12px!important;font-size:16px!important;max-width:100%;text-overflow:ellipsis}
+}

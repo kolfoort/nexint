@@ -18,3 +18,5 @@ html.workspace-embedded{overflow-x:clip;-webkit-text-size-adjust:100%}
 .workspace-embedded .file-choice{width:100%;min-width:0}.workspace-embedded .file-choice select{text-overflow:ellipsis}
 .workspace-embedded dialog{width:calc(100vw - 20px);max-width:100%;padding:12px}
 }
+
+html.workspace-embedded body [hidden]{display:none!important}

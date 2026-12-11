@@ -5,7 +5,8 @@ export function createPortalAuthStorage(persistent,temporary){
  return {
   getItem(key){
    try{
-    const saved=persistent.getItem(key);if(saved!==null){temporary.setItem(key,saved);return saved;}
+    if(!persistent.getItem(marker(key))){const active=temporary.getItem(key);if(active!==null){persistent.setItem(key,active);persistent.setItem(marker(key),'1');return active;}}
+    const saved=persistent.getItem(key);if(saved!==null){persistent.setItem(marker(key),'1');temporary.setItem(key,saved);return saved;}
     if(persistent.getItem(marker(key)))return null;
     const previous=temporary.getItem(key);
     if(previous!==null)persistent.setItem(key,previous);
