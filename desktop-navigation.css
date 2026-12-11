@@ -32,3 +32,16 @@ main img:not(.logo):not(.language-flag img),main video,main iframe{border-radius
 }
 
 @media(max-width:1100px){.header .nav>.client-account .cta,.header .nav>.language-picker .language-toggle,body>header:has(#main-nav) .header-actions>.client-portal,body>header:has(#main-nav) .language-toggle{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:38px;min-height:38px;padding-block:0;line-height:1}}
+
+/* Equal side columns keep the menu at the true centre of the header. */
+@media(min-width:1101px){
+ .header .nav{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:16px;position:relative}
+ .header .nav>a:first-child{grid-column:1;grid-row:1;justify-self:start}
+ .header .nav>.navlinks,.header .nav>.navlinks.open{grid-column:2;grid-row:1;justify-content:center;gap:18px;min-width:0}
+ .header .nav>.client-account{grid-column:3;grid-row:1;margin:0 94px 0 0;justify-self:end}
+ .header .nav>.language-picker{grid-column:3;grid-row:1;justify-self:end}
+ body>header:has(#main-nav){display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:16px}
+ body>header:has(#main-nav)>.brand{grid-column:1;grid-row:1;justify-self:start}
+ body>header:has(#main-nav)>#main-nav,body>header:has(#main-nav)>#main-nav.is-open{grid-column:2;grid-row:1;justify-content:center;gap:14px;min-width:0}
+ body>header:has(#main-nav)>.header-actions{grid-column:3;grid-row:1;margin:0;justify-self:end}
+}
