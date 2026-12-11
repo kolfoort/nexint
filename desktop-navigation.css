@@ -13,3 +13,13 @@
  .header .nav>.client-account .cta{white-space:nowrap;font-size:11px;padding:12px 16px}
  .header .nav>.language-picker{flex-shrink:0}
 }
+
+/* Consistent rounded public interface across both brands. */
+button,input[type="submit"],input[type="button"],a[role="button"],
+.cta,.btn,.button,.outline,.hero-cta,.contact-button,.quote-button,.nex-team-link,.client-portal,.client-login,.language-toggle,.menu-toggle{border-radius:12px!important}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea{border-radius:12px!important}
+.card,.panel,.service,.service-card,.path-card,.strategy-panel,.team-card,.team-photo-card,.portrait,.form-panel,
+.dropdown-menu,.vip-management-options,.language-options,.cookie-banner,.cookie-dialog,.media-teaser,.media-teaser-image,.media-card,.gallery-item{border-radius:18px!important}
+.service,.service-card,.path-card,.team-card,.team-photo-card,.portrait,.strategy-panel,.media-teaser-image,.media-card,.gallery-item{overflow:hidden}
+main img:not(.logo):not(.language-flag img),main video,main iframe{border-radius:18px}
+.language-options a,.dropdown-menu a,.vip-management-options a{border-radius:8px}
