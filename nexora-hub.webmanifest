@@ -1,0 +1,25 @@
+{
+  "id": "https://nexint.eu/workspace.html",
+  "name": "Nexora Hub",
+  "short_name": "Nexora Hub",
+  "description": "Secure Nexora workspace",
+  "start_url": "https://nexint.eu/workspace.html",
+  "scope": "https://nexint.eu/",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#002040",
+  "icons": [
+    {
+      "src": "https://nexint.eu/assets/app/nexora-hub-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://nexint.eu/assets/app/nexora-hub-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
