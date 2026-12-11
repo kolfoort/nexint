@@ -1,8 +1,9 @@
+import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import {config} from './portal-config.js';
 import {getLanguage,setLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {securityCopy} from './account-security-copy.js?v=20261205-staff-mfa2';
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
-const db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const root=document.getElementById('security-root'),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 let t=securityCopy[getLanguage()]||securityCopy.en,status,busy=false,setup=null;
 const check=r=>{if(r.error)throw r.error;return r.data};

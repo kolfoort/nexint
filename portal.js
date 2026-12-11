@@ -1,3 +1,4 @@
+import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {initializeAccountLanguage,setLanguage} from './portal-language.js?v=20261205-languagefix1';
@@ -258,7 +259,7 @@ async function start() {
   // An explicit guard prevents accidentally linking the Black Pearl project.
   if(config.url.includes('bibzafctpkekixsevqfx')) throw new Error('Nexora requires its own Supabase project.');
   const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2.102.0');
-  db=createClient(config.url,config.publishableKey,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
   db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){resetPrivateView();if(page!=='login')location.replace('client-login.html');}});
   const {session}=check(await db.auth.getSession());
   if(['en','nl','de','es','ar'].includes(session?.user?.user_metadata?.language))setLanguage(session.user.user_metadata.language);

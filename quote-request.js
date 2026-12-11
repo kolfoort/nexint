@@ -1,9 +1,10 @@
+import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {languageSelect,setLanguage,getLanguage,initializeAccountLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config} from '/portal-config.js';
 const $=s=>document.querySelector(s),form=$('#request'),kind=document.documentElement.dataset.requestKind||'product',marine=kind==='marine';
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
-const db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+const db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 let requestKey=crypto.randomUUID(),user=null,profile=null;
 const langWrap=document.createElement('div'),langLabel=document.createElement('label'),language=languageSelect('','quote-language');langLabel.htmlFor=language.id;langLabel.textContent='Portal & email language';langWrap.append(langLabel,language);form.prepend(langWrap);language.onchange=()=>setLanguage(language.value);
 

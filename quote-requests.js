@@ -1,8 +1,9 @@
+import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import {ensurePortalSecurity} from './portal-security.js?v=20261029-whatsapp1';
 import {initializeAccountLanguage} from './portal-language.js?v=20261205-languagefix1';
 import {config} from '/portal-config.js';
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
-const db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+const db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id),node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 const statuses={received:'Received',in_review:'Under review',information_required:'Additional information required',quoted:'Quote available',closed:'Closed'};
 let member=null;

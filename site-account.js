@@ -1,3 +1,4 @@
+import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import {config} from './portal-config.js';
 
 const root=document.querySelector('[data-client-account]');
@@ -16,7 +17,7 @@ if(root && config.url && config.publishableKey && !config.url.includes('bibzafct
   async function start() {
     const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');
     // Use the same tab-scoped session as the portal. This preserves separate admin/client test tabs.
-    const db=createClient(config.url,config.publishableKey,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'implicit'}});
+    const db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'implicit'}});
     let revision=0;
     async function refresh() {
       const current=++revision;
