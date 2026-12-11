@@ -4,7 +4,7 @@ function meta(name,content){let n=document.head.querySelector(`meta[name="${name
 meta('viewport','width=device-width, initial-scale=1, viewport-fit=cover');
 meta('theme-color','#002040');meta('apple-mobile-web-app-capable','yes');
 meta('apple-mobile-web-app-title','Nexora Hub');meta('apple-mobile-web-app-status-bar-style','default');
-function headLink(rel,href){let n=document.head.querySelector(`link[rel="${rel}"]`);if(!n){n=document.createElement('link');n.rel=rel;document.head.append(n)}n.href=href;return n;}
+function headLink(rel,href){const selector=rel==='stylesheet'?'link[data-hub-mobile-style]':`link[rel="${rel}"]`;let n=document.head.querySelector(selector);if(!n){n=document.createElement('link');n.rel=rel;if(rel==='stylesheet')n.dataset.hubMobileStyle='';document.head.append(n)}n.href=href;return n;}
 headLink('stylesheet',asset('hub-mobile.css?v=20261211-iphone1'));
 headLink('apple-touch-icon',asset('assets/app/nexora-hub-192.png'));
 const manifest=headLink('manifest',asset(location.hostname==='hub.nexint.eu'?'nexora-hub-subdomain.webmanifest':'nexora-hub.webmanifest'));manifest.crossOrigin='anonymous';
