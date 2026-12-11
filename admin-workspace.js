@@ -1,4 +1,4 @@
-import {initAccessWorkspace} from './access-workspace.js?v=20261205-access1';
+import {initAccessWorkspace} from './access-workspace.js?v=20261211-portal-access1';
 import {initDocumentManagement} from './document-management.js?v=20261205-docs1';
 export function initAdminWorkspace(){
  const root=document.getElementById('protected'),view=new URLSearchParams(location.search).get('view')==='documents'?'documents':'overview';
