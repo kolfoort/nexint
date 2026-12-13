@@ -6,8 +6,8 @@ meta('theme-color','#002040');meta('apple-mobile-web-app-capable','yes');
 meta('apple-mobile-web-app-title','Nexora Hub');meta('apple-mobile-web-app-status-bar-style','default');
 function headLink(rel,href){const selector=rel==='stylesheet'?'link[data-hub-mobile-style]':`link[rel="${rel}"]`;let n=document.head.querySelector(selector);if(!n){n=document.createElement('link');n.rel=rel;if(rel==='stylesheet')n.dataset.hubMobileStyle='';document.head.append(n)}n.href=href;return n;}
 headLink('stylesheet',asset('hub-mobile.css?v=20261211-iphone1'));
-headLink('apple-touch-icon',asset('assets/app/nexora-hub-192.png'));
-const manifest=headLink('manifest',asset(location.hostname==='hub.nexint.eu'?'nexora-hub-subdomain.webmanifest':'nexora-hub.webmanifest'));manifest.crossOrigin='anonymous';
+headLink('apple-touch-icon',asset('assets/app/nexora-hub-modern-180.png'));
+const manifest=headLink('manifest',asset(location.hostname==='hub.nexint.eu'?'nexora-hub-subdomain.webmanifest?v=20261213-app1':'nexora-hub.webmanifest?v=20261213-app1'));manifest.crossOrigin='anonymous';
 const lang=()=>document.documentElement.lang.split('-')[0];
 const copy={en:['Menu','Close menu','Install Nexora Hub','On your iPhone, open this page in Safari. Tap …, then Share, then Add to Home Screen. Turn on Open as Web App and tap Add. Sign in with your existing account when requested.','Close'],nl:['Menu','Menu sluiten','Nexora Hub installeren','Open deze pagina op je iPhone in Safari. Tik op …, dan op Deel en vervolgens Zet op beginscherm. Schakel Open als webapp in en tik op Voeg toe. Log zo nodig in met je bestaande account.','Sluiten'],de:['Menü','Menü schließen','Nexora Hub installieren','Öffnen Sie diese Seite auf dem iPhone in Safari. Tippen Sie auf …, Teilen und Zum Home-Bildschirm. Aktivieren Sie Als Web-App öffnen und tippen Sie auf Hinzufügen. Melden Sie sich bei Bedarf mit Ihrem bestehenden Konto an.','Schließen']};
 const t=i=>(copy[lang()]||copy.en)[i];
