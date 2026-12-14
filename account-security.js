@@ -35,7 +35,7 @@ async function render(){
  root.append(make('h1',t.title),make('p',t.intro));status=make('p');status.setAttribute('role','status');root.append(status);
  const {data,error}=await db.auth.getSession();if(error)throw error;
  if(!data.session){const a=make('a',t.login);a.href='client-login.html';root.append(a,recovery());return;}
- const state=check(await db.rpc('my_portal_security'));if(!state.active){status.textContent=t.inactive;root.append(actions(button(t.logout,async()=>{check(await db.auth.signOut());location.replace('client-login.html')})));return;}
+ const state=check(await db.rpc('my_portal_security'));if(!state.active){status.textContent=t.inactive;root.append(actions(button(t.logout,async()=>{check(await db.auth.signOut({scope:'local'}));location.replace('client-login.html')})));return;}
  const all=check(await db.auth.mfa.listFactors()),verified=(all.totp||[]).filter(f=>f.status==='verified');
  const content=make('div');content.id='security-content';root.append(content);
  if(!state.allowed&&verified.length){
@@ -50,7 +50,7 @@ async function render(){
  }
  // Unfinished enrollments can be removed by the account holder; never remove verified factors automatically.
  for(const f of all.all||[])if(f.status==='unverified'&&f.factor_type==='totp'){const row=make('div');row.className='factor';row.append(make('span',f.friendly_name||t.setup),button(t.cancel,async()=>{if(!confirm(t.cancelConfirm))return;check(await db.auth.mfa.unenroll({factorId:f.id}));await render()},true));content.append(row)}
- root.append(recovery(),actions(button(t.logout,async()=>{check(await db.auth.signOut());location.replace('client-login.html')},true)));
+ root.append(recovery(),actions(button(t.logout,async()=>{check(await db.auth.signOut({scope:'local'}));location.replace('client-login.html')},true)));
 }
 const session=await db.auth.getSession();const preferred=session.data.session?.user?.user_metadata?.language;if(['en','nl','de','es','ar'].includes(preferred))setLanguage(preferred);
 render().catch(()=>{root.replaceChildren(make('h1',t.title),make('p',t.error));const a=make('a',t.login);a.href='client-login.html';root.append(a)});

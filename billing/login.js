@@ -1,7 +1,7 @@
 import {verifyAuthenticator} from './verify-authenticator.js?v=mfa-choice-20261203';
-import {loginAccess} from './login-access.js?v=mfa-choice-20261203';
+import {loginAccess} from './login-access.js?v=20261214-session1';
 import {config} from './portal-config.js';
-import {portalStorage} from './portal-session.js?v=20261203';
+import {portalAuthStorage as portalStorage} from '../portal-auth-storage.js?v=20261211-remember1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.102.0';
 const db=createClient(config.url,config.publishableKey,{auth:{storage:portalStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let factorId;
@@ -24,5 +24,5 @@ $('mfa').onsubmit=e=>{e.preventDefault();run($('mfa'),async()=>{
  await verifyAuthenticator(db,$('factor').value,code);
  await finish();
 })};
-$('cancel').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('cancel').onclick=async()=>{await db.auth.signOut({scope:'local'});location.reload()};
 finish().catch(error=>{$('error').textContent=error.message;$('error').hidden=false});

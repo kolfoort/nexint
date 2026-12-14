@@ -5,7 +5,7 @@ export async function loginAccess(db){
  if(!session)return {step:'login'};
  const security=checked(await db.rpc('my_portal_security'));
  if(!security?.active||!security.admin){
-  checked(await db.auth.signOut());
+  checked(await db.auth.signOut({scope:'local'}));
   throw Error('Dit account heeft geen toegang tot de administratie.');
  }
  if(!security.allowed){

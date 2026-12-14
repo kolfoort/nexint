@@ -104,7 +104,7 @@ async function init(){
  const members=member.is_admin?checked(await db.from('portal_members').select('user_id,email,is_admin,active,is_staff').eq('active',true)):[member];config={users:members.filter(m=>!m.is_staff||m.is_admin).map(m=>({id:m.user_id,email:m.email,role:m.is_admin?'admin':'client'}))};profiles=await api('/api/profiles');
  for(const u of config.users.filter(u=>u.role==='client')){const profile=profiles.find(p=>p.user_id===u.id);if(!profile)continue;const o=E('option',(profile.details?.B_COMPANY||'Company name not provided')+' ('+u.email+')');o.value=u.id;$('new-recipient').append(o)}
  const params=new URLSearchParams(location.search),client=params.get('client');if(client&&me.role==='admin'){const back=E('a','Back to client file','button secondary');back.href='client-files.html?client='+encodeURIComponent(client);$('protected').prepend(back);}if(client&&[...$('new-recipient').options].some(o=>o.value===client))$('new-recipient').value=client;
- $('logout').onclick=async()=>{await db.auth.signOut();location.replace('client-login.html')};db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){closePreview();current=null;$('detail').replaceChildren();$('list').replaceChildren();location.replace('client-login.html')}});
+ $('logout').onclick=async()=>{await db.auth.signOut({scope:'local'});location.replace('client-login.html')};db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){closePreview();current=null;$('detail').replaceChildren();$('list').replaceChildren();location.replace('client-login.html')}});
  await load(params.get('agreement'));$('protected').hidden=false;if(params.get('create')==='1'&&me.role==='admin')$('new').click();
 }
 window.addEventListener('pagehide',closePreview);init().catch(e=>message(e.message));

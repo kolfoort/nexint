@@ -62,7 +62,7 @@ async function init(){
  accounts=members.filter(m=>!m.is_staff||m.is_admin).map(m=>({id:m.user_id,email:m.email,name:m.email,role:m.is_admin?'admin':'client'}));
  if(!member.is_admin){const map=checked(await db.from('portal_company_members').select('company_id').eq('user_id',member.user_id).maybeSingle());if(map){const company=checked(await db.from('portal_companies').select('details').eq('id',map.company_id).single());const v=company.details;individual=v.ACCOUNT_TYPE==='individual';companyDefaults={legal_name:v.B_COMPANY,registration:individual?'Not applicable - private individual':v.B_REGISTRATION,address:v.B_ADDRESS,country:v.B_COUNTRY,representative:v.B_REPRESENTATIVE,role:individual?'Private individual':v.B_TITLE,email:v.B_EMAIL}}}
  $('#admin-nav').hidden=!member.is_admin;document.querySelectorAll('#workspace-nav').forEach(n=>n.hidden=!member.is_admin);
- $('#logout').onclick=async()=>{await db.auth.signOut();location.replace('client-login.html')};
+ $('#logout').onclick=async()=>{await db.auth.signOut({scope:'local'});location.replace('client-login.html')};
  db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){current=null;agreements=[];$('#detail').replaceChildren();$('#list').replaceChildren();if(pdfUrl)URL.revokeObjectURL(pdfUrl);location.replace('client-login.html')}});
  await load(dossierParams.get('agreement'));if(member.is_admin&&dossierClient&&!dossierParams.get('agreement'))$('#new').click();
 };init().catch(e=>msg(e.message));

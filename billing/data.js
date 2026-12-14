@@ -1,9 +1,10 @@
+import {portalAuthStorage} from '../portal-auth-storage.js?v=20261211-remember1';
 import {config} from './portal-config.js?v=20261205-nexora-billing1';
 import {createInvoicePDF} from './invoice-pdf.js?v=20261205-nexora-billing1';
 const checked=r=>{if(r.error)throw r.error;return r.data};let db,revision,raw,member;const urls=[];
 export const Billing={
  async init(){
-  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');db=createClient(config.url,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.102.0');db=createClient(config.url,config.publishableKey,{auth:{storage:portalAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const returnToWorkspace=()=>{const destination='/workspace.html#management/finance/invoices';try{if(window.self!==window.top&&parent.location.origin===location.origin){parent.location.replace(destination);return}}catch{}location.replace(destination)};
   const {session}=checked(await db.auth.getSession());if(!session){returnToWorkspace();return false;}
   const security=checked(await db.rpc('my_portal_security'));if(!security?.active||!security.allowed){returnToWorkspace();return false;}
@@ -43,6 +44,6 @@ export const Billing={
   }else bytes=await createInvoicePDF(invoice);
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));urls.push(url);const a=document.createElement('a');a.href=url;a.download=invoice.number+'.pdf';a.click();
  },
- async signOut(){checked(await db.auth.signOut())}
+ async signOut(){checked(await db.auth.signOut({scope:'local'}))}
 };
 window.addEventListener('pagehide',()=>{for(const u of urls)URL.revokeObjectURL(u)});

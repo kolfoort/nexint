@@ -1,6 +1,6 @@
 import {invoiceReport,reportCSV} from './report-model.js?v=20261205-finance-round1';
 import './language.js?v=20261205-finance-round1';
-import {Billing} from './data.js?v=20261205-nexora-billing1';
+import {Billing} from './data.js?v=20261214-session1';
 const languages={nl:'Nederlands',en:'Engels',de:'Duits'};
 let S,view=['dashboard','hours','clients','invoices','payments','reports','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard',toastTimer,reportYear='';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),h=n=>(n/60).toLocaleString((window.BillingI18n?.locale()||'nl-NL'),{minimumFractionDigits:2,maximumFractionDigits:2}),m=(n,c='EUR')=>new Intl.NumberFormat((window.BillingI18n?.locale()||'nl-NL'),{style:'currency',currency:c}).format(n/100),datum=s=>new Date(s+'T12:00:00').toLocaleDateString((window.BillingI18n?.locale()||'nl-NL'),{day:'2-digit',month:'short',year:'numeric'}),total=e=>Math.floor((e.minutes*e.rate_cents+30)/60),sum=a=>a.reduce((n,e)=>n+total(e),0);
 const statusLabel={draft:'Concept',pending_pdf:'PDF afronden',issued:'Uitgereikt',paid:'Betaald',credited:'Gecrediteerd'};

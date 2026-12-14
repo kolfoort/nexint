@@ -24,7 +24,7 @@ function resetPrivateView() { closePdfPreview();generation++; documents = []; me
 function date(value) { return value ? new Date(value+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—'; }
 async function action(button, work) { button.disabled = true; try { await work(); } catch(error) { fail(error); } finally { button.disabled = false; } }
 async function authorize() {
-  const authResult=await db.auth.getUser();const user=authResult.data?.user;
+  const authResult=await db.auth.getUser();if(authResult.error)throw authResult.error;const user=authResult.data?.user;
   if(!user) { location.replace('client-login.html'); return false; }
   member = check(await db.from('portal_members').select('user_id,email,is_admin,active,is_staff').eq('user_id',user.id).maybeSingle());
   if(!member?.active) { resetPrivateView(); message('Your access has not been enabled. Please contact Nexora International.'); return false; }
@@ -263,7 +263,7 @@ async function start() {
   db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){resetPrivateView();if(page!=='login')location.replace('client-login.html');}});
   const {session}=check(await db.auth.getSession());
   if(['en','nl','de','es','ar'].includes(session?.user?.user_metadata?.language))setLanguage(session.user.user_metadata.language);
-  if($('logout')) $('logout').addEventListener('click',()=>action($('logout'),async()=>{check(await db.auth.signOut());location.replace('client-login.html');}));
+  if($('logout')) $('logout').addEventListener('click',()=>action($('logout'),async()=>{check(await db.auth.signOut({scope:'local'}));location.replace('client-login.html');}));
   if(!['login','recovery','password'].includes(page)&&!await ensurePortalSecurity(db))return;
   if(page==='login') {
     $('login-form').hidden=false;

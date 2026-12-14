@@ -29,7 +29,7 @@ if(root && config.url && config.publishableKey && !config.url.includes('bibzafct
     db.auth.onAuthStateChange((_event,session)=>{revision++;render(session?.user || null);});
     logout.addEventListener('click',async()=>{
       logout.disabled=true;
-      const {error}=await db.auth.signOut();
+      const {error}=await db.auth.signOut({scope:'local'});
       logout.disabled=false;
       if(error){logout.textContent=labels.logout+' — retry';return;}
       revision++;render(null);
