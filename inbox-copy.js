@@ -1,5 +1,6 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+ replyIdentity:['Beantwoorden als','Reply as','Antworten als','Responder como','الرد باسم'],replyIdentitySaved:['Afzender opgeslagen. Controleer het antwoord opnieuw.','Reply identity saved. Review the reply again.','Absender gespeichert. Antwort erneut prüfen.','Remitente guardado. Revisa la respuesta de nuevo.','تم حفظ هوية الرد. راجع الرد مرة أخرى.'],replyIdentityFailed:['Afzender niet gewijzigd. Vernieuw en probeer opnieuw.','Reply identity was not changed. Refresh and try again.','Absender nicht geändert. Aktualisieren und erneut versuchen.','El remitente no se cambió. Actualiza e inténtalo de nuevo.','لم يتم تغيير هوية الرد. حدّث وحاول مرة أخرى.'],
 documents:['Documenten','Documents','Dokumente','Documentos','المستندات'],
 expandAll:["Alles uitklappen","Expand all","Alles aufklappen","Expandir todo","توسيع الكل"],
 collapseAll:["Alles inklappen","Collapse all","Alles einklappen","Contraer todo","طي الكل"],
@@ -173,3 +174,4 @@ rewriteApplied:["Nieuwe versie als concept opgeslagen. Niet goedgekeurd of verzo
 };
 export const inboxText=key=>(C[key]||[key,key,key,key,key])[Math.max(0,['nl','en','de','es','ar'].indexOf(getLanguage()))]||key;
 export const inboxStatus=s=>inboxText(s==='draft'?'draft_status':s);
+

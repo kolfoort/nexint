@@ -5,7 +5,7 @@ import {ImapFlow} from 'npm:imapflow@2.12.2';
 import {simpleParser} from 'npm:mailparser@3.15.2';
 import nodemailer from 'npm:nodemailer@10.6.3';
 import {Buffer} from 'node:buffer';
-import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxProfile,inboxSignatureImage,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
+import {INBOX_MAILBOX,inboxMail,intakeFlags,inboxAIRequest,parseInboxAI,inboxRewriteRequest,parseInboxRewrite,inboxEnvelope,inboxWithoutBcc,inboxProfile,inboxReplyProfile,inboxSignatureImage,inboxTranslationRequest,parseInboxTranslation} from '../../../inbox-core.js';
 import {relationExtractionRequest,parseRelationExtraction,relationInvitation,maskRelationLinks,restoreRelationLinks} from '../../../inbox-onboarding.js';
 import {inboxParsedText} from '../../../inbox-text.js';
 const url=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -85,7 +85,7 @@ async function sync(mailbox=INBOX_MAILBOX){
 async function sendApproved(jobId:string,actor:string){
  const j=await rpc('inbox_claim_send',{p_id:jobId,p_actor:actor});let accepted=false,copy=false;
  try{
-  const content=inboxMail(j.payload),profile=inboxProfile(j.payload.from),outgoingAttachments:any[]=[];
+  const content=inboxMail(j.payload),profile=inboxReplyProfile(j.payload),outgoingAttachments:any[]=[];
   for(const file of j.payload.attachments||[]){
    if(!file.object_path?.startsWith(j.message_id+'/outgoing/'))throw Error('Invalid attachment manifest');
    const downloaded=checked(await server.storage.from(bucket).download(file.object_path));const bytes=new Uint8Array(await downloaded.arrayBuffer());
@@ -241,3 +241,4 @@ Deno.serve(async req=>{
   return reply(400,{error:'Unknown action'});
  }catch(e){return reply(409,{stage:(e as any)?.stage||'handler',code:(e as any)?.code||'UNCLASSIFIED',error:b.action==='send'?'Sending not confirmed. Refresh the dossier and inspect delivery status before retrying.':'Action unavailable. Check configuration and refresh. No email was sent.'})}
 });
+
