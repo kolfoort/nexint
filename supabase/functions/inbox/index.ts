@@ -1,4 +1,4 @@
-import {boundedMessageSource} from './inbox-source-limit.js';
+import {parseStreamedMessage} from './inbox-stream-source.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
 import {ImapFlow} from 'npm:imapflow@2.12.2';
@@ -47,13 +47,12 @@ async function sync(mailbox=INBOX_MAILBOX){
   phase='presence_reconcile';await rpc('inbox_reconcile_presence',{p_mailbox:mailbox,p_validity:validity,p_uids:present,p_snapshot_at:snapshotAt});
   const ids=present.filter((n:number)=>!known.has(Number(n))).sort((a:number,b:number)=>b-a);
   // Reconcile missing INBOX messages in bounded batches, including older mail.
-  const selected=ids.slice(0,3);
+  const selected=ids.slice(0,1);
   const existingBucket=await server.storage.getBucket(bucket);if(existingBucket.error){const made=await server.storage.createBucket(bucket,{public:false,fileSizeLimit:15000000});if(made.error)throw Error('Private attachment storage unavailable')}
   for(const rawUid of selected){
    const uid=Number(rawUid);if(!Number.isSafeInteger(uid)||uid<1)throw Error('Invalid IMAP UID');phase='fetch';
-   const envelope=await client.fetchOne(String(uid),{size:true},{uid:true});if(!envelope||envelope.size>20000000)throw Error('A message exceeds the intake size limit; manual review required');
-   const raw=await client.fetchOne(String(uid),{source:true},{uid:true});if(!raw?.source)throw Error('Message source unavailable');
-   phase='parse';const m=await simpleParser(raw.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:300000});
+   phase='stream_parse';console.info(JSON.stringify({event:'inbox_sync_stage',stage:phase}));const m=await parseStreamedMessage(client,uid,simpleParser);
+   try{
    const from=m.from?.value?.[0],sender=from?.address?.toLowerCase();if(!sender||/[\r\n]/.test(sender))throw Error('Message sender needs manual review');
    phase='classify';const flags=intakeFlags({mailbox,sender,replyTo:m.replyTo?.value?.[0]?.address,autoSubmitted:m.headers.get('auto-submitted'),precedence:m.headers.get('precedence'),subject:m.subject});
    phase='import';const id=await rpc('inbox_import_mailbox',{p_mailbox:mailbox,p_uid_validity:validity,p_uid:uid,p_sender:sender,p_name:from?.name||'',p_reply:m.replyTo?.value?.[0]?.address||null,p_subject:String(m.subject||'').slice(0,1000),p_body:await inboxParsedText(m,simpleParser),p_message_id:m.messageId||null,p_received:(m.date||new Date()).toISOString(),p_flags:flags});
@@ -61,23 +60,25 @@ async function sync(mailbox=INBOX_MAILBOX){
    await rpc('inbox_store_thread',{p_id:id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]});
    for(const a of m.attachments||[]){
     if(a.size>15000000)throw Error('Attachment requires manual review');
-    const bytes=new Uint8Array(a.content),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const bytes=await a.read(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
     const name=String(a.filename||'attachment').slice(0,200),path=id+'/'+hash+'/'+name.replace(/[^\w.-]/g,'_');
     phase='attachment_upload';const stored=await server.storage.from(bucket).upload(path,bytes,{contentType:a.contentType||'application/octet-stream',upsert:true});if(stored.error)throw Error('Attachment storage unavailable');
     phase='attachment_index';await rpc('inbox_store_attachment',{p_message:id,p_name:name,p_mime:a.contentType||'application/octet-stream',p_bytes:bytes.byteLength,p_path:path,p_hash:hash});
    }
    highest=Math.max(highest,uid);phase='checkpoint';await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});count++;
+   }finally{await m.cleanup();}
   }
   phase='recipient_headers';for(const item of await rpc('inbox_mailbox_recipient_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
-  phase='body_repair';for(const item of (await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})).slice(0,1)){
-   const source=await boundedMessageSource(client,item.imap_uid);
-   const parsed=await simpleParser(source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,maxHtmlLengthToParse:300000});
+  phase='body_repair';console.info(JSON.stringify({event:'inbox_sync_stage',stage:phase}));for(const item of (await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})).slice(0,1)){
+   const parsed=await parseStreamedMessage(client,item.imap_uid,simpleParser);
+   try{
    if(parsed.from?.value?.[0]?.address?.toLowerCase()!==item.sender||parsed.subject!==item.subject||item.message_id&&parsed.messageId!==item.message_id)throw Error('Stored message identity does not match IMAP source');
    const text=await inboxParsedText(parsed,simpleParser);if(text)await rpc('inbox_store_repaired_body',{p_id:item.id,p_body:text});
+   }finally{await parsed.cleanup();}
   }
   phase='thread_headers';for(const item of await rpc('inbox_thread_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['References','In-Reply-To']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_thread',{p_id:item.id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]})}}
   await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});
- }catch(error){let recorded=true;try{await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
+ }catch(error){console.error(JSON.stringify({event:'inbox_sync_failed',stage:(error as any)?.stage||phase,code:(error as any)?.code||'SYNC'}));let recorded=true;try{await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
  finally{lock?.release();try{await client.logout()}catch{client.close()}}
  let drafts=0;if(Deno.env.get('OPENAI_API_KEY'))for(const id of await rpc('inbox_mailbox_ai_candidates',{p_mailbox:mailbox})){try{await ai(id);drafts++}catch{/* No source content or provider errors in logs. Draft remains unapproved. */}}
  return {imported:count,drafts,mailbox};
