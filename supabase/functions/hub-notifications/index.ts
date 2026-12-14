@@ -14,7 +14,7 @@ Deno.serve(async(req:Request)=>{
   await Promise.all(jobs.map(async(job:any)=>{
    let status=400;
    if(safeEndpoint(job.subscription.endpoint)&&['https://nexint.eu','https://hub.nexint.eu'].includes(job.origin)){
-    const path=job.kind==='mail'?'#crm/inbox':job.kind==='agreement'?'#agreements':job.kind==='access'?'#module/document-admin.html':job.kind==='quote'?'#module/quote-requests.html':'#documents';
+    const path=job.kind==='mail'?'#crm/inbox?notification='+encodeURIComponent(job.event_id):job.kind==='agreement'?'#agreements':job.kind==='access'?'#module/document-admin.html':job.kind==='quote'?'#module/quote-requests.html':'#documents';
     const payload={title:'Nexora Hub',body:(messages[job.language]||messages.en)[job.kind]||'New activity in Nexora Hub.',url:job.origin+'/workspace.html'+path,unread:job.unread};
     try{const r=await webpush.sendNotification(job.subscription,JSON.stringify(payload),{vapidDetails:{subject:'mailto:info@nexint.eu',...cfg.vapid},TTL:300,urgency:'normal',timeout:10000});status=r.statusCode;delivered++;}catch(e){status=Number(e.statusCode)||503;}
    }
