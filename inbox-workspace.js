@@ -1,3 +1,4 @@
+import {startInboxAutoRefresh} from './inbox-auto-refresh.js?v=20261214-auto1';
 import {decorateInbox,revealInbox} from './inbox-layout.js?v=20261208-layout-fold1';
 import {inboxForwardedParty} from './inbox-handoff.js?v=20261208-assessment-reply1';
 import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
@@ -84,6 +85,35 @@ export async function mountInbox(container,{db,member,notice}){
   if(instruction!==undefined&&root.querySelector('.rewrite-instruction'))root.querySelector('.rewrite-instruction').value=instruction;
   dirty=wasDirty;const note=root.querySelector('#inbox-dirty');if(note)note.hidden=!dirty;const send=root.querySelector('[data-inbox="send"]');if(send)send.disabled=dirty||busy||!health.send_enabled||detail?.message?.status!=='awaiting_approval';sendControls();preview();
  },{signal:abort.signal});
+
+ let autoFlight=false;
+ async function refreshInboxBackground(){
+  if(autoFlight||busy||personaFlight||saveFlight||rewritePending||!state)return;
+  const box=mailbox,currentState=state;
+  const alive=()=>!abort.signal.aborted&&root.isConnected&&mailbox===box&&state===currentState;
+  autoFlight=true;
+  try{
+   if(state.owner&&state.settings?.sync_enabled&&health.mail_configured){
+    // The intake deliberately imports one message at a time; drain bounded batches.
+    const started=Date.now();
+    for(let i=0;i<10&&alive()&&!busy&&!personaFlight&&Date.now()-started<90000;i++){
+     const result=await edge('sync');if(!result?.imported)break;
+    }
+   }
+   if(!alive())return;
+   const fresh=check(await db.rpc('inbox_mailbox_state',{p_mailbox:box}));
+   if(!alive()||busy)return;
+   state.settings=fresh.settings;
+   // Only the list is replaced. Draft fields, signature, review state and focus stay intact.
+   const focus=document.activeElement;
+   if(!root.querySelector('.inbox-list')?.contains(focus))await searchMessages();
+   if(!alive())return;
+   const status=root.querySelector('.inbox-sync-status');
+   if(status)status.textContent=t('updated')+': '+(state.settings?.last_sync_at?date(state.settings.last_sync_at):t('notSynced'))+(state.settings?.last_error?' · '+state.settings.last_error:'');
+  }catch{if(alive()){const status=root.querySelector('.inbox-sync-status');if(status)status.textContent=t('updated')+': '+(state.settings?.last_sync_at?date(state.settings.last_sync_at):t('notSynced'))+' · '+t('failed');}}
+  finally{autoFlight=false;}
+ }
+ startInboxAutoRefresh({signal:abort.signal,connected:()=>root.isConnected,visible:()=>!document.hidden,refresh:refreshInboxBackground});
  try{await load(location.hash.split('/')[2])}catch{root.innerHTML=`<div class="crm-head"><div><span class="eyebrow">NEXORA MAIL</span><h1>${t('inbox')}</h1><p>${t('offline')}</p></div></div><div class="inbox-policy">${t('rule')}</div>`}
 }
 
