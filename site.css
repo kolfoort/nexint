@@ -304,3 +304,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 main img:not(.logo):not(.language-flag img),.media-grid img,.gallery img{
  border-radius:var(--nexora-panel-radius);
 }
+
+/* Nexora mobile navigation: comfortable branded touch target. */
+@media(max-width:1450px){.nav>.menu-toggle{width:48px;min-width:48px;height:48px;padding:11px;border:1px solid #c9a227;border-radius:12px;background:#002040;color:#c9a227;box-shadow:none}.nav>.menu-toggle span{height:2px;margin:5px 0;border-radius:2px}.nav>.menu-toggle:hover,.nav>.menu-toggle[aria-expanded=true]{background:#0b355a}.nav>.menu-toggle:focus-visible{outline:3px solid #c9a227;outline-offset:3px}}
