@@ -15,7 +15,35 @@ export function inboxReplyProfile(payload){return inboxProfile(payload.from,payl
 export const inboxEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const inboxLanguages=['nl','en','de','es','ar'];
 export function inboxBodyContent(value){return String(value??'').replace(/\n[ \t]*(?:Nexora International Team|Nexora International|The Nexora Team|Het Nexora-team|Nexora Team|Team Nexora International)[ \t]*$/i,'').trim()}
-export function inboxBodyHTML(value,color='rgb(0,32,64)',profileLabel='Open secure profile'){const lines=inboxBodyContent(value).split('\n');const first=lines.findIndex(line=>line.trim());const safe=line=>inboxEscape(line).replace(/https:\/\/nexint[.]eu\/complete-profile[.]html#token=[0-9a-f]{96}/g,url=>'<a href="'+url+'" style="display:inline-block;background:#002040;color:#fff;padding:12px 20px;border-radius:4px;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-weight:700">'+inboxEscape(profileLabel)+'</a>');return lines.map((line,index)=>index===first?'<strong style="font-family:Arial,Helvetica,sans-serif;font-weight:700;color:'+color+'">'+safe(line)+'</strong>':safe(line)).join('<br>')}
+export function inboxBodyHTML(value,color='rgb(0,32,64)',profileLabel='Open secure profile',editor=false,plain=false){
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const inline=(text,depth=0)=>{
+  let out='';
+  for(let i=0;i<text.length;){
+   if(text[i]==='\\'&&i+1<text.length&&/[\\*+]/.test(text[i+1])){out+=plain?text[i+1]:escape(text[i+1]);i+=2;continue;}
+   const mark=['***','**','++','*'].find(m=>text.startsWith(m,i));
+   if(mark&&depth<12){let end=text.indexOf(mark,i+mark.length);while(end>=0&&text[end-1]==='\\')end=text.indexOf(mark,end+mark.length);
+    if(end>i+mark.length){const body=inline(text.slice(i+mark.length,end),depth+1);out+=plain?body:mark==='**'?'<strong style="font-weight:700;color:'+color+'">'+body+'</strong>':mark==='***'?'<strong style="font-weight:700;color:'+color+'"><em>'+body+'</em></strong>':mark==='++'?'<u>'+body+'</u>':'<em>'+body+'</em>';i=end+mark.length;continue;}
+   }
+   out+=plain?text[i]:escape(text[i]);i++;
+  }
+  return plain||editor?out:out.replace(/https:\/\/nexint[.]eu\/complete-profile[.]html#token=[0-9a-f]{96}/g,url=>'<a href="'+url+'" style="display:inline-block;background:#002040;color:#fff;padding:12px 20px;border-radius:4px;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-weight:700">'+escape(profileLabel)+'</a>');
+ };
+ const source=String(value??'').replace(/\r\n?/g,'\n');
+ if(plain)return source.split('\n').map(line=>inline(line)).join('\n');
+ const lines=source.split('\n'),first=lines.findIndex(line=>line.trim());
+ let html='',list=null;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],match=line.match(/^\s*(?:([-•])\s+|(\d+)[.)]\s+)(.*)$/);
+  if(match){const type=match[2]?'ol':'ul';if(list!==type){if(list)html+='</'+list+'>';html+='<'+type+(type==='ol'?' start="'+Math.min(Number(match[2])||1,999999)+'"':'')+' style="margin:8px 0;padding-left:24px">';list=type;}html+='<li>'+inline(match[3])+'</li>';continue;}
+  if(list){html+='</'+list+'>';list=null;}
+  let content=inline(line);if(i===first&&!editor)content='<strong style="font-family:Arial,Helvetica,sans-serif;font-weight:700;color:'+color+'">'+content+'</strong>';
+  html+='<div'+(editor?' data-mail-line=""':'')+' style="min-height:1em">'+(content||'<br>')+'</div>';
+ }
+ if(list)html+='</'+list+'>';
+ return html;
+}
+
 export function inboxSignatureImage(payload){
  if(!['jp@kolfoort.com','jpk@nexint.eu'].includes(payload.from))return null;
  const png=String(payload.signature_png||'').replace(/^data:image\/png;base64,/, '').replace(/\s/g,'');
@@ -26,7 +54,7 @@ export function inboxMail(payload,options={}){
  if(!Object.hasOwn(inboxMailboxProfiles,payload.from)||![4,5,6,7,8,INBOX_TEMPLATE_VERSION].includes(payload.template_version)||(payload.template_version<6&&payload.from!==INBOX_MAILBOX)||!inboxLanguages.includes(payload.language)||!inboxAddresses(payload.to).length||/[\r\n]/.test(payload.subject)||!payload.body?.trim())throw Error('Invalid approved envelope');
  inboxEnvelope(payload);inboxSignatureImage(payload);const profile=inboxReplyProfile(payload);if(payload.template_version>=6&&payload.brand!==profile.brand)throw Error('Approved brand mismatch');const kolfoort=profile.brand==='kolfoort',accent=kolfoort?'#F26522':'#c9a227',color=kolfoort?'#151515':'#002040',background=kolfoort?'#F4F1EB':'#f3f6f9',logo=kolfoort?'https://nexint.eu/assets/email/kolfoort-signature-logo.png':'https://nexint.eu/nexora-email-logo.png',signatureHTML=(payload.template_version<7?(kolfoort?legacySignatures.kolfoortSignatureHTML:payload.from==='jpk@nexint.eu'?legacySignatures.jpNexoraSignatureHTML:legacySignatures.inboxSignatureHTML):(kolfoort?kolfoortSignatureHTML:payload.from==='jpk@nexint.eu'?jpNexoraSignatureHTML:inboxSignatureHTML)).replace('<!--JP_HANDWRITTEN_SIGNATURE-->','<img src="'+(options.preview?'data:image/png;base64,'+inboxSignatureImage(payload):'cid:jp-handwritten@'+payload.from.split('@')[1])+'" alt="J.P. Kolfoort" width="160" height="53" style="display:block;width:160px;max-width:100%;height:auto;margin:0 0 10px;border:0;'+(kolfoort?'filter:brightness(0);':'')+'">'),signatureText=kolfoort?kolfoortSignatureText:payload.from==='jpk@nexint.eu'?jpNexoraSignatureText:inboxSignatureText;const selectedSignatureHTML=payload.from===INBOX_MAILBOX&&payload.template_version>=9&&payload.reply_persona==='emma'?signatureHTML.replace('NEXA · AI Assistant','Emma · Front Office'):signatureHTML,selectedSignatureText=payload.from===INBOX_MAILBOX&&payload.template_version>=9&&payload.reply_persona==='emma'?signatureText.replace('NEXA · AI Assistant','Emma · Front Office'):signatureText;const content=payload.from===INBOX_MAILBOX?inboxBodyContent(payload.body):inboxBodyContent(payload.body).replace(/(?:\n|^)[ \t]*(?:Met vriendelijke groet(?:en)?|Kind regards|Best regards|Mit freundlichen Grüßen|Atentamente)[,.! ]*$/i,'').trim(),e=inboxEscape,dir=payload.language==='ar'?'rtl':'ltr';
  const html=`<!doctype html><html lang="${payload.language}" dir="${dir}">${payload.template_version>=7?'<head><meta charset="utf-8"></head>':''}<body style="margin:0;background:${background};font-family:Arial,sans-serif;color:${color}"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding:28px 12px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;margin:auto;background:white;border:1px solid #dce4ec;border-top:4px solid ${accent}"><tr><td style="padding:28px 32px;border-bottom:1px solid #e4e9ef"><img src="${logo}" alt="${kolfoort?'Kolfoort.com':'Nexora International'}" width="220" style="display:block;width:220px;max-width:100%;height:auto"></td></tr><tr><td style="padding:32px;${payload.template_version>=8?'font-size:10px;line-height:16px;mso-line-height-rule:at-least':'font-size:15px;line-height:1.75'}">${payload.template_version>=5?inboxBodyHTML(content,kolfoort?'#151515':'rgb(0,32,64)',{nl:'Profiel aanvullen',en:'Complete your profile',de:'Profil vervollständigen',es:'Completar perfil',ar:'إكمال الملف'}[payload.language]):e(content).replace(/\n/g,'<br>')}<div style="margin-top:26px;padding-top:18px;border-top:2px solid ${accent}" dir="ltr">${selectedSignatureHTML}</div></td></tr></table></td></tr></table></body></html>`;
- return {subject:payload.subject,text:content+'\n\n'+selectedSignatureText,html};
+ return {subject:payload.subject,text:inboxBodyHTML(content,color,'',false,true)+'\n\n'+selectedSignatureText,html};
 }
 export function intakeFlags({sender,replyTo,autoSubmitted,precedence,subject,mailbox=INBOX_MAILBOX}){const out=[];if(sender?.toLowerCase()===mailbox)out.push('internal_notification');if(autoSubmitted&&autoSubmitted.toLowerCase()!=='no'||/bulk|list|junk/i.test(precedence||''))out.push('automated_or_bulk');if(/mailer-daemon|postmaster|no-?reply/i.test(sender||''))out.push('automated_sender');if(replyTo&&replyTo.toLowerCase()!==sender?.toLowerCase())out.push('different_reply_to');if(/delivery (?:status|failure)|undeliverable/i.test(subject||''))out.push('delivery_report');return out}
 export const inboxDraftSchema={type:'object',properties:{language:{type:'string',enum:inboxLanguages},category:{type:'string',enum:['trade_enquiry','supplier_offer','broker_intro','general','unsolicited']},summary:{type:'string'},subject:{type:'string'},body:{type:'string'}},required:['language','category','summary','subject','body'],additionalProperties:false};
