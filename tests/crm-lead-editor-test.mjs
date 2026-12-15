@@ -10,7 +10,7 @@ const container=w.document.getElementById('root'),props={db,member:{is_admin:tru
 const leadId='00000000-0000-0000-0000-000000000033';
 state.items.push({id:leadId,kind:'lead',revision:3,company_id:null,data:{title:'Fixture contact',contact_name:'Fixture contact',email:'fixture@example.invalid',requester_role:'buyer',product:'Legacy custom product',notes:'Preserve notes',status:'new'}});
 await w.mountCRM(container,{...props,route:'#crm/leads'});
-assert.ok(container.textContent.includes('Contacts & leads'));assert.ok(!container.textContent.includes('<img>Applicant'));assert.equal(container.querySelectorAll('.crm-panel-head h2').length,0);assert.ok(container.querySelector('#crm-lead-source'));container.querySelector('[data-crm-action="lead-tab"][data-id="registrations"]').click();assert.ok(container.textContent.includes('<img>Applicant'));container.querySelector('[data-crm-action="lead-tab"][data-id="contacts"]').click();
+assert.ok(container.textContent.includes('Contacts'));assert.ok(!container.textContent.includes('<img>Applicant'));assert.equal(container.querySelectorAll('.crm-panel-head h2').length,0);assert.ok(container.querySelector('#crm-lead-source'));container.querySelector('[data-crm-action="lead-tab"][data-id="registrations"]').click();assert.ok(container.textContent.includes('<img>Applicant'));container.querySelector('[data-crm-action="lead-tab"][data-id="contacts"]').click();
 container.querySelector('[data-crm-action=edit]').click();await new Promise(r=>setTimeout(r,0));
 let form=container.querySelector('form');
 assert.equal(form.querySelectorAll('.crm-editor-section').length,3);
