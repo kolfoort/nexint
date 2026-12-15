@@ -38,3 +38,15 @@ html:root body .crm-root #crm-company-state{width:auto;min-width:210px;max-width
  html:root body .crm-root .crm-panel{padding:0!important}
  html:root body .crm-root .crm-panel-body{min-width:0}
 }
+/* Group contact details, interests and follow-up in the lead editor. */
+.crm-root .crm-lead-sections{display:grid;gap:24px}
+.crm-root .crm-editor-section{min-width:0;border:1px solid #dce4ec;border-radius:16px;padding:20px;background:#fff}
+.crm-root .crm-editor-section h3{margin:0 0 18px;font:700 17px/1.4 Arial,sans-serif;color:#002040}
+.crm-root .crm-choice-group{min-width:0;padding:0;border:0;margin:0}
+.crm-root .crm-choice-group legend{font-weight:700;margin-bottom:10px;font-size:14px}
+.crm-root .crm-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.crm-root .crm-form-grid label.crm-choice{display:flex;align-items:center;gap:10px;border:1px solid #dce4ec;border-radius:12px;padding:12px;background:#f8fafc;cursor:pointer;font-size:14px;font-weight:400;line-height:1.35;min-width:0}
+.crm-root .crm-choice:has(input:checked){background:#fbf4df;border-color:#bd9a45}
+.crm-root .crm-choice input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;flex:0 0 18px;accent-color:#002040}
+.crm-root .crm-choice:focus-within{outline:2px solid #597ca3;outline-offset:2px}
+@media(max-width:650px){.crm-root .crm-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-root .crm-editor-section{padding:16px}.crm-root .crm-editor-section .crm-form-grid{grid-template-columns:1fr}}
