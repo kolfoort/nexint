@@ -4,7 +4,7 @@ import {startInboxAutoRefresh} from './inbox-auto-refresh.js?v=20261214-auto1';
 import {decorateInbox,revealInbox} from './inbox-layout.js?v=20261208-layout-fold1';
 import {inboxForwardedParty} from './inbox-handoff.js?v=20261208-assessment-reply1';
 import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
-import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261215-language2';
+import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261215-compose1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261208-assessment-reply1';
 import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261215-language1';
@@ -117,7 +117,7 @@ export async function mountInbox(container,{db,member,notice}){
   finally{autoFlight=false;}
  }
  startInboxAutoRefresh({signal:abort.signal,connected:()=>root.isConnected,visible:()=>!document.hidden,refresh:refreshInboxBackground});
- try{const route=location.hash.split('?'),notification=new URLSearchParams(route[1]||'').get('notification');let id=route[0].split('/')[2];if(notification){const target=check(await db.rpc('hub_notification_target',{p_id:notification}));if(!target?.message_id)throw Error('Notification unavailable');id=target.message_id;}await load(id);if(notification)await db.rpc('hub_notification_read',{p_id:notification});}catch{root.innerHTML=`<div class="crm-head"><div><span class="eyebrow">NEXORA MAIL</span><h1>${t('inbox')}</h1><p>${t('offline')}</p></div></div><div class="inbox-policy">${t('rule')}</div>`}
+ try{const route=location.hash.split('?'),notification=new URLSearchParams(route[1]||'').get('notification');let id=route[0].split('/')[2];if(notification){const target=check(await db.rpc('hub_notification_target',{p_id:notification}));if(!target?.message_id)throw Error('Notification unavailable');id=target.message_id;}await load(id);const recipient=new URLSearchParams(route[1]||'').get('compose');if(recipient&&/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient)){await inboxComposeDialog({db,mailbox,to:recipient,onCreated:async id=>{query='';filter='open';offset=0;await load(id)}});}if(notification)await db.rpc('hub_notification_read',{p_id:notification});}catch{root.innerHTML=`<div class="crm-head"><div><span class="eyebrow">NEXORA MAIL</span><h1>${t('inbox')}</h1><p>${t('offline')}</p></div></div><div class="inbox-policy">${t('rule')}</div>`}
 }
 
 
