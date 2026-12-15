@@ -1,4 +1,4 @@
-import {inboxBodyHTML} from './inbox-core.js?v=20261215-editor1';
+import {inboxBodyHTML} from './inbox-core.js?v=20261215-editor2';
 
 const copy={
  nl:{toolbar:'Tekstopmaak',bold:'Vet',italic:'Cursief',underline:'Onderstrepen',bullets:'Opsomming',numbers:'Nummering',undo:'Ongedaan maken',redo:'Opnieuw',clear:'Opmaak wissen',help:'Selecteer tekst en kies opmaak. Vet en de aanhef krijgen automatisch de huisstijlkleur.',limit:'De tekst met opmaak mag maximaal 12.000 tekens bevatten.'},

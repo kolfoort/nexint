@@ -11,3 +11,5 @@
 .mail-editor-content[contenteditable=false]{background:#f5f7f9;color:#526373}
 .mail-editor-help,.mail-editor-status{display:block;padding:8px 12px;color:#526373;font-size:12px;line-height:1.4}.mail-editor-status:empty{display:none}.mail-editor-status{color:#8b2f20}
 @media(max-width:600px){.mail-editor-toolbar{gap:4px;padding:6px}.mail-editor-toolbar button{min-width:36px;padding:6px 8px}.mail-editor-content{padding:12px}}
+
+.mail-editor-content ol>li::marker{font-weight:700;color:var(--mail-ink)}

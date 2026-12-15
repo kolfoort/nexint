@@ -35,7 +35,7 @@ export function inboxBodyHTML(value,color='rgb(0,32,64)',profileLabel='Open secu
  let html='',list=null;
  for(let i=0;i<lines.length;i++){
   const line=lines[i],match=line.match(/^\s*(?:([-•])\s+|(\d+)[.)]\s+)(.*)$/);
-  if(match){const type=match[2]?'ol':'ul';if(list!==type){if(list)html+='</'+list+'>';html+='<'+type+(type==='ol'?' start="'+Math.min(Number(match[2])||1,999999)+'"':'')+' style="margin:8px 0;padding-left:24px">';list=type;}html+='<li>'+inline(match[3])+'</li>';continue;}
+  if(match){const type=match[2]?'ol':'ul';if(list!==type){if(list)html+='</'+list+'>';html+='<'+type+(type==='ol'?' start="'+Math.min(Number(match[2])||1,999999)+'"':'')+' style="margin:8px 0;padding-left:24px">';list=type;}html+='<li'+(match[2]?' style="font-weight:700;color:'+color+'"':'')+'><span style="font-weight:400">'+inline(match[3])+'</span></li>';continue;}
   if(list){html+='</'+list+'>';list=null;}
   let content=inline(line);if(i===first&&!editor)content='<strong style="font-family:Arial,Helvetica,sans-serif;font-weight:700;color:'+color+'">'+content+'</strong>';
   html+='<div'+(editor?' data-mail-line=""':'')+' style="min-height:1em">'+(content||'<br>')+'</div>';
