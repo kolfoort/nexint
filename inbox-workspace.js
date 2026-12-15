@@ -4,10 +4,10 @@ import {startInboxAutoRefresh} from './inbox-auto-refresh.js?v=20261214-auto1';
 import {decorateInbox,revealInbox} from './inbox-layout.js?v=20261208-layout-fold1';
 import {inboxForwardedParty} from './inbox-handoff.js?v=20261208-assessment-reply1';
 import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
-import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261215-contacts1';
+import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261215-language1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261208-assessment-reply1';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261214-save2';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261215-language1';
 import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261215-editor2';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const boxes=check(await db.rpc('inbox_mailboxes'));const states=await Promise.all(boxes.map(b=>db.rpc('inbox_mailbox_state',{p_mailbox:b.address}).then(check)));const count=states.flatMap(s=>s.messages).filter(m=>m.in_server_inbox!==false&&['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a class="button secondary" href="#crm/inbox">${t('next')}</a></div></section>`}catch{target.replaceChildren()}}
