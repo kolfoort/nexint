@@ -1,5 +1,5 @@
 import {mountInboxContacts} from './inbox-contacts.js?v=20261215-contacts1';
-import {inboxText as t} from './inbox-copy.js?v=20261208-assessment-reply1';
+import {inboxText as t} from './inbox-copy.js?v=20261215-language1';
 import {inboxEscape as e,inboxAddresses} from './inbox-core.js?v=20261207-multiple-to1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
