@@ -32,3 +32,5 @@ window.NexoraJourney = function ({steps, starts, source, mobileSource, stageId, 
  if(film.requestVideoFrameCallback){const frame=()=>{sync();film.requestVideoFrameCallback(frame);};film.requestVideoFrameCallback(frame);}
  copy(0);controls();stage.classList.toggle('scene',!opening);
 };
+
+import('/request-source.js?v=20261216-source1').then(m=>m.decorateSourceLinks()).catch(()=>{});

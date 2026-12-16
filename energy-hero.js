@@ -52,3 +52,5 @@ if (video && button) {
   if (canAutoPlay()) void play();
   update();
 }
+
+import('/request-source.js?v=20261216-source1').then(m=>m.decorateSourceLinks()).catch(()=>{});
