@@ -1,5 +1,18 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+reviewStepAction:['Controleren','Review email','E-Mail prüfen','Revisar correo','مراجعة البريد'],
+backInbox:["Terug naar inbox", "Back to inbox", "Zurück zum Posteingang", "Volver a la bandeja", "العودة إلى البريد"],
+conversationTab:["Gesprek", "Conversation", "Gespräch", "Conversación", "المحادثة"],
+answerTab:["Antwoord", "Reply", "Antwort", "Respuesta", "الرد"],
+dossierTab:["Dossier", "Dossier", "Akte", "Expediente", "الملف"],
+answerAction:["Beantwoorden", "Reply", "Antworten", "Responder", "رد"],
+replyLockedExplanation:["Dit antwoord is afgehandeld. Kies Beantwoorden om verder te schrijven.", "This reply is complete. Choose Reply to continue the conversation.", "Diese Antwort ist abgeschlossen. Wählen Sie Antworten, um fortzufahren.", "Esta respuesta está finalizada. Elige Responder para continuar.", "اكتمل هذا الرد. اختر رد لمتابعة المحادثة."],
+replyDeliveryPending:["De verzending wordt gecontroleerd. Wacht op bevestiging voordat je opnieuw antwoordt.", "Delivery is being checked. Wait for confirmation before replying again.", "Der Versand wird geprüft. Warten Sie auf die Bestätigung.", "Se está comprobando el envío. Espera la confirmación.", "جارٍ التحقق من الإرسال. انتظر التأكيد."],
+replyStartHelp:["Schrijf je antwoord zelf of met NEXA.", "Write your reply yourself or with NEXA.", "Schreiben Sie selbst oder mit NEXA.", "Escribe tu respuesta o utiliza NEXA.", "اكتب ردك بنفسك أو مع NEXA."],
+pasteText:["Tekst plakken", "Paste text", "Text einfügen", "Pegar texto", "لصق النص"],
+pasteDone:["Tekst geplakt.", "Text pasted.", "Text eingefügt.", "Texto pegado.", "تم لصق النص."],
+pasteNative:["Tik en houd vast in het tekstvak en kies Plakken.", "Touch and hold in the text field, then choose Paste.", "Textfeld gedrückt halten und Einfügen wählen.", "Mantén pulsado el campo y elige Pegar.", "اضغط مطولاً داخل حقل النص ثم اختر لصق."],
+
 reviewReady:["Gecontroleerd en opgeslagen. Klik op Goedkeuren en versturen om deze e-mail te verzenden.", "Reviewed and saved. Click Approve and send to send this email.", "Geprüft und gespeichert. Klicken Sie zum Versand auf Freigeben und senden.", "Revisado y guardado. Haz clic en Aprobar y enviar para enviarlo.", "تمت المراجعة والحفظ. انقر على الموافقة والإرسال لإرسال البريد."],
  replyIdentity:['Beantwoorden als','Reply as','Antworten als','Responder como','الرد باسم'],replyIdentitySaved:['Afzender opgeslagen. Controleer het antwoord opnieuw.','Reply identity saved. Review the reply again.','Absender gespeichert. Antwort erneut prüfen.','Remitente guardado. Revisa la respuesta de nuevo.','تم حفظ هوية الرد. راجع الرد مرة أخرى.'],replyIdentityFailed:['Afzender niet gewijzigd. Vernieuw en probeer opnieuw.','Reply identity was not changed. Refresh and try again.','Absender nicht geändert. Aktualisieren und erneut versuchen.','El remitente no se cambió. Actualiza e inténtalo de nuevo.','لم يتم تغيير هوية الرد. حدّث وحاول مرة أخرى.'],
 documents:['Documenten','Documents','Dokumente','Documentos','المستندات'],

@@ -39,6 +39,7 @@ export async function mountInboxDesk(target,{db,edge,message,mailbox,owner,reloa
  await update();
  }catch{status(t('failed'));}finally{if(ev.target.isConnected){ev.target.value='';ev.target.disabled=false;}}},{signal:abort.signal});
  try{const rows=check(await db.rpc('inbox_thread',{p_id:message.id}))||[];if(active())target.querySelector('[data-thread]').innerHTML=rows.length?rows.map((r,i)=>`<details ${i===rows.length-1?'open':''}><summary>${e(r.direction==='outgoing'?t('sent'):r.sender)} · ${date(r.at)} · ${e(r.subject)}</summary>${r.recipients?`<p>${t('to')}: ${e(r.recipients.to)}<br>CC: ${e((r.recipients.cc||[]).join(', '))}${r.recipients.bcc?`<br>BCC: ${e(r.recipients.bcc.join(', '))}`:''}</p>`:''}<pre>${e(r.body)}</pre></details>`).join(''):'—';}catch{if(active())target.querySelector('[data-thread]').textContent=t('failed');}
+ if(active())target.dataset.deskReady='true';
 
 }
 function localInput(s){const d=new Date(s);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}

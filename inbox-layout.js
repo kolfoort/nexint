@@ -1,34 +1,48 @@
-// Native disclosure controls preserve the actual forms, handlers and unsaved draft fields.
-export function revealInbox(target){for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;}
-export function decorateInbox(root,{t,key='',attachments=0,draft=false}={}){
+// Reorganise existing controls without replacing draft fields or their handlers.
+export function revealInbox(target){
+ for(let node=target;node;node=node.parentElement){if(node.tagName==='DETAILS')node.open=true;if(node.dataset?.inboxPane){node.closest('.inbox-detail')?._inboxShowPanel?.(node.dataset.inboxPane);}}
+}
+export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=false,status='',owner=false,stage='read',onStage=()=>{}}={}){
  const detail=root.querySelector('.inbox-detail');if(!detail)return;
- let states={};try{states=JSON.parse(sessionStorage.getItem('nexora-inbox-folds:'+key)||'{}')}catch{}
- function fold(node,id,title,open=false){if(!node||node.parentElement?.matches('[data-inbox-fold]'))return;const box=document.createElement('details');box.className='inbox-fold';box.dataset.inboxFold=id;box.open=Object.hasOwn(states,id)?states[id]:open;const summary=document.createElement('summary');summary.textContent=title;node.before(box);box.append(summary,node);node.classList.add('inbox-fold-body');const heading=node.querySelector(':scope > h3,:scope > h4,:scope > strong');if(heading)heading.hidden=true;return box;}
- for(const [stage,label,open] of [['read','readStep',true],['write','writeStep',draft],['review','finalStep',false]])fold(detail.querySelector('[data-workflow-stage="'+stage+'"]'),'stage-'+stage,(['read','write','review'].indexOf(stage)+1)+'. '+t(label),open);
- fold(detail.querySelector('.inbox-summary'),'summary',t('summary'),true);
- fold(detail.querySelector('.inbox-intake-grid > section:first-child'),'original',t('original'),false);
- fold(detail.querySelector('.inbox-document-review'),'documents',t('documentsHeading')+' · '+attachments,attachments>0);
- const doc=detail.querySelector('.inbox-document-review'),question=doc?.querySelector('.analysis-label');
- if(question&&!question.closest('[data-inbox-fold="assessment-focus"]')){const group=document.createElement('div');question.before(group);group.append(question);const presets=doc.querySelector('.analysis-presets');if(presets)group.append(presets);fold(group,'assessment-focus',t('analysisQuestion'),false);}
- fold(detail.querySelector('.inbox-handoff'),'handoff',t('handoffTitle'),true);
- fold(detail.querySelector('.inbox-rewrite'),'rewrite',t('rewriteTitle'),true);
- fold(detail.querySelector('.desk-files'),'outgoing-files',t('outgoingFiles'),false);
- fold(detail.querySelector('.inbox-context'),'context',t('contextHeading'),false);
- const form=detail.querySelector('#inbox-draft'),cc=form?.querySelector('[name=cc]')?.closest('label'),subject=form?.querySelector('[name=subject]')?.closest('label');
- // Keep composing tools discoverable even when the write section is collapsed.
- const identity=detail.querySelector('[name=reply_persona]'),rewrite=detail.querySelector('[data-inbox-rewrite]');
- if((identity||rewrite)&&!detail.querySelector('[data-inbox-compose-tools]')){
-  const tools=document.createElement('div');tools.className='inbox-compose-tools';tools.dataset.inboxComposeTools='';
-  detail.querySelector('.inbox-steps')?.before(tools);
-  if(identity){identity.setAttribute('form','inbox-draft');tools.append(identity.closest('label'));}
-  if(rewrite){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.inboxOpenRewrite='';button.textContent=t('rewriteTitle');tools.append(button);}
+ const panes={read:detail.querySelector('[data-workflow-stage=read]'),write:detail.querySelector('[data-workflow-stage=write]'),review:detail.querySelector('[data-workflow-stage=review]'),context:detail.querySelector('.inbox-context')};
+ for(const [name,node]of Object.entries(panes)){if(!node)continue;node.dataset.inboxPane=name;node.querySelector(':scope > h3')?.setAttribute('hidden','');node.querySelector(':scope > .inbox-stage-help')?.setAttribute('hidden','');}
+ function fold(node,id,title,open=false){if(!node||node.parentElement?.matches('[data-inbox-fold]'))return;const box=document.createElement('details');box.className='inbox-fold';box.dataset.inboxFold=id;box.open=open;const summary=document.createElement('summary');summary.textContent=title;node.before(box);box.append(summary,node);node.classList.add('inbox-fold-body');node.querySelector(':scope > h3,:scope > h4')?.setAttribute('hidden','');return box;}
+ if(!detail.dataset.mailLayout){
+  detail.dataset.mailLayout='2';root.classList.add('inbox-redesign');root.classList.toggle('inbox-message-open',true);
+  const back=document.createElement('button');back.type='button';back.className='secondary inbox-back';back.textContent=t('backInbox');back.onclick=()=>root.classList.remove('inbox-message-open');detail.prepend(back);
+  const nav=detail.querySelector('.inbox-steps');nav.replaceChildren();nav.className='inbox-tabs';nav.setAttribute('role','tablist');
+  for(const [name,label]of [['read','conversationTab'],['write','answerTab'],['context','dossierTab']]){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.mailTab=name;button.setAttribute('role','tab');button.id='inbox-tab-'+name;button.textContent=t(label);button.onclick=()=>{if(name==='write'&&locked){detail.querySelector('[data-inbox=answer]')?.click();return;}detail._inboxShowPanel(name);};nav.append(button);}
+  const actions=document.createElement('div');actions.className='inbox-reader-actions';
+  const note=document.createElement('p');note.className='inbox-note';note.textContent=locked?t(['sending','delivery_uncertain'].includes(status)?'replyDeliveryPending':'replyLockedExplanation'):t('replyStartHelp');actions.append(note);
+  if(owner){const button=document.createElement('button');button.type='button';button.className='inbox-answer-primary';button.dataset.inbox='answer';button.textContent=t('answerAction');button.disabled=['sending','delivery_uncertain'].includes(status);actions.append(button);}
+  panes.read?.append(actions);
+  const form=detail.querySelector('#inbox-draft'),identity=form?.querySelector('[name=reply_persona]')?.closest('label');
+  if(identity)form.prepend(identity);
+  const cc=form?.querySelector('[name=cc]')?.closest('label'),subject=form?.querySelector('[name=subject]')?.closest('label');
+  if(cc&&subject){const group=document.createElement('div');cc.before(group);let node=cc;while(node&&node!==subject){const next=node.nextSibling;group.append(node);node=next;}const copies=fold(group,'copies','CC / BCC',Boolean(form.elements.cc.value||form.elements.bcc.value));const assigned=form.querySelector('[name=assigned]')?.closest('label');if(assigned)group.append(assigned);}
+  const tools=document.createElement('div');tools.className='inbox-compose-toolbar';
+  const body=form?.querySelector('.mail-editor')||form?.querySelector('[name=body]')?.closest('label');
+  const rewrite=detail.querySelector('[data-inbox-rewrite]');
+  if(rewrite){const b=document.createElement('button');b.type='button';b.className='secondary inbox-nexa-entry';b.textContent=t('rewriteTitle');b.dataset.inboxOpenRewrite='';tools.append(b);}
+  if(body){body.before(tools);const language=form.querySelector('[name=language]')?.closest('label');if(language)tools.append(language);}
+  const nexabox=fold(rewrite,'rewrite',t('rewriteTitle'),false);if(nexabox)nexabox.classList.add('inbox-nexa-panel');
+  const outgoing=detail.querySelector('[data-inbox-outgoing]');if(outgoing)fold(outgoing,'outgoing-files',t('outgoingFiles'),false);
+  if(owner&&!locked){const footer=document.createElement('div');footer.className='inbox-compose-next';const button=document.createElement('button');button.type='button';button.dataset.inbox='open-review';button.textContent=t('reviewStepAction');footer.append(button);panes.write?.append(footer);}
+  const history=detail.querySelector('.inbox-history');if(history)panes.context?.append(history);
+  const close=detail.querySelector('[data-inbox=close]'),relation=detail.querySelector('[data-inbox=relation]');if(close)panes.context?.prepend(close);if(relation)panes.context?.prepend(relation);
+  detail.addEventListener('click',event=>{if(!event.target.closest('[data-inbox-open-rewrite]'))return;const target=detail.querySelector('.rewrite-instruction');if(!target)return;revealInbox(target);target.focus({preventScroll:true});target.scrollIntoView?.({behavior:'smooth',block:'center'});});
+  detail.addEventListener('invalid',event=>revealInbox(event.target),true);
+  const source=detail.querySelector('.inbox-intake-grid>section:first-child');source?.querySelector(':scope>h3')?.setAttribute('hidden','');
+  const summary=detail.querySelector('.inbox-summary');if(summary)fold(summary,'summary',t('summary'),false);
  }
- if(cc&&subject&&!cc.closest('[data-inbox-fold="copies"]')){const group=document.createElement('div');cc.before(group);let node=cc;while(node&&node!==subject){const next=node.nextSibling;group.append(node);node=next;}fold(group,'copies','CC / BCC',Boolean(form.elements.cc.value||form.elements.bcc.value));}
- if(!detail.querySelector('[data-inbox-fold-controls]')){const controls=document.createElement('div');controls.className='inbox-fold-controls';controls.dataset.inboxFoldControls='';for(const [action,label]of[['expand','expandAll'],['collapse','collapseAll']]){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.inboxFoldAction=action;button.textContent=t(label);controls.append(button);}detail.querySelector('.inbox-steps')?.after(controls);}
- if(!detail._inboxFoldEvents){detail._inboxFoldEvents=true;
- detail.addEventListener('toggle',event=>{const box=event.target;if(!box.matches('[data-inbox-fold]'))return;states[box.dataset.inboxFold]=box.open;try{sessionStorage.setItem('nexora-inbox-folds:'+key,JSON.stringify(states))}catch{}},true);
- detail.addEventListener('click',event=>{const button=event.target.closest('[data-inbox-fold-action]');if(!button)return;detail.querySelectorAll('details').forEach(box=>box.open=button.dataset.inboxFoldAction==='expand');});
- detail.addEventListener('click',event=>{if(!event.target.closest('[data-inbox-open-rewrite]'))return;const target=detail.querySelector('.rewrite-instruction');if(!target)return;revealInbox(target);target.scrollIntoView?.({behavior:'smooth',block:'center'});target.focus({preventScroll:true});});
- detail.addEventListener('invalid',event=>revealInbox(event.target),true);
- }
+ detail._inboxShowPanel=name=>{
+  if(name==='write'&&locked)name='read';
+  for(const [id,pane]of Object.entries(panes)){if(pane){pane.hidden=id!==name;pane.setAttribute('role','tabpanel');}}
+  detail.querySelectorAll('[data-mail-tab]').forEach(button=>{const selected=button.dataset.mailTab===(name==='review'?'write':name);button.classList.toggle('active',selected);button.setAttribute('aria-selected',String(selected));});
+  detail.dataset.mailStage=name;onStage(name);
+ };
+ // Secondary panels arrive asynchronously. Keep empty attachments out of the reading path.
+ const docs=detail.querySelector('.inbox-document-review');if(docs)fold(docs,'documents',t('documentsHeading')+' · '+attachments,false);
+ const thread=detail.querySelector('[data-thread]');if(thread&&detail.querySelector('[data-inbox-desk]')?.dataset.deskReady==='true'&&!thread.closest('[data-inbox-fold=thread]')){const box=thread.closest('.desk-panel')||thread.parentElement;panes.read?.querySelector('.inbox-reader-actions')?.before(box);if(box.tagName==='DETAILS'){box.classList.add('inbox-fold');box.dataset.inboxFold='thread';box.open=false;}else fold(box,'thread',t('history'),false);}
+ detail._inboxShowPanel(stage);
 }
