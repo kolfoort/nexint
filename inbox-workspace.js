@@ -9,7 +9,7 @@ import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
 import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261216-inbox-audit1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261216-mail-layout2';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261217-audit2';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261217-auto3';
 import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxBodyHTML} from './inbox-core.js?v=20261217-audit2';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const boxes=check(await db.rpc('inbox_mailboxes'));const states=await Promise.all(boxes.map(b=>db.rpc('inbox_mailbox_state',{p_mailbox:b.address}).then(check)));const count=states.flatMap(s=>s.messages).filter(m=>m.in_server_inbox!==false&&['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a class="button secondary" href="#crm/inbox">${t('next')}</a></div></section>`}catch{target.replaceChildren()}}
@@ -26,12 +26,15 @@ export async function mountInbox(container,{db,member,notice}){
  function readWorking(){const f=root.querySelector('#inbox-draft');if(!f)return null;return {to:f.elements.to.value.trim().toLowerCase(),cc:inboxAddresses(f.elements.cc.value),bcc:inboxAddresses(f.elements.bcc.value),subject:f.elements.subject.value.trim(),body:f.elements.body.value.trim(),language:f.elements.language.value,assigned:f.elements.assigned.value||null}}
  async function autoDraft(){
  const m=detail?.message;
- if(/unsubscribe|uitschrijven|afmelden|manage (your )?(email )?preferences|newsletter|nieuwsbrief|laatste kans om.*besparen/i.test([m?.sender,m?.subject,m?.body].join(' ')))return;
- if(abort.signal.aborted||autoDraftBusy||busy||personaFlight||saveFlight||rewritePending||!state?.owner||!health.ai_configured||!m||!['new','draft','awaiting_approval'].includes(m.status)||!m.body?.trim()||m.flags?.some(flag=>flag!=='outgoing_draft')||dirty||m.draft_body?.trim()||autoDraftAttempts.has(m.id))return;
+ if(abort.signal.aborted||autoDraftBusy||busy||personaFlight||saveFlight||rewritePending||!state?.owner||!health.ai_configured||!m||!['new','draft','awaiting_approval'].includes(m.status)||dirty||m.draft_body?.trim()||autoDraftAttempts.has(m.id))return;
+ const status=root.querySelector('#inbox-auto-draft-status');
+ if(/unsubscribe|uitschrijven|afmelden|manage (your )?(email )?preferences|newsletter|nieuwsbrief|laatste kans om.*besparen/i.test([m.sender,m.subject,m.body].join(' '))){if(status)status.textContent=t('autoDraftBulk');return;}
+ if(m.flags?.some(flag=>!['outgoing_draft','different_reply_to'].includes(flag))){if(status)status.textContent=t('autoDraftManualReview');return;}
+ if(!m.body?.trim()){if(status&&!m.flags?.includes('outgoing_draft'))status.textContent=t('autoDraftNoSource');return;}
  let working;try{working=readWorking()}catch{return}if(working.body.trim())return;
  autoDraftAttempts.add(m.id);autoDraftBusy=true;rewritePending=true;reviewedRevision=null;sendControls();
  const fingerprint=JSON.stringify(working),revision=m.revision;
- const status=root.querySelector('#inbox-auto-draft-status');if(status)status.textContent=t('autoDraftPreparing');
+ if(status)status.textContent=t('autoDraftPreparing');
  const unchanged=()=>!abort.signal.aborted&&detail?.message.id===m.id&&m.revision===revision&&!dirty&&JSON.stringify(readWorking())===fingerprint;
  try{const result=await prepareInboxAutoDraft({message:{...m},working,db,edge,isCurrent:unchanged,actor:member.user_id});if(!result||abort.signal.aborted){if(unchanged()){const node=root.querySelector('#inbox-auto-draft-status');if(node)node.textContent=t('autoDraftUnavailable');}return;}
   if(detail?.message.id===m.id){const untouched=!dirty&&JSON.stringify(readWorking())===fingerprint;m.revision=result.revision;m.status='awaiting_approval';m.draft_body=result.result.body;m.draft_subject=result.result.subject;m.draft_language=result.result.language;m.ai_assisted=true;
