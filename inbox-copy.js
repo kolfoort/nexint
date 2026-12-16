@@ -1,5 +1,8 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+viewReceived:['Ontvangen bericht bekijken','View received message','Empfangene Nachricht ansehen','Ver mensaje recibido','عرض الرسالة المستلمة'],
+aiDraftAction:['AI-antwoord opstellen','Generate AI reply','KI-Antwort erstellen','Generar respuesta IA','إنشاء رد بالذكاء الاصطناعي'],
+backToReply:['Terug naar je antwoord','Back to your reply','Zurück zur Antwort','Volver a tu respuesta','العودة إلى ردك'],
 reviewStepAction:['Controleren','Review email','E-Mail prüfen','Revisar correo','مراجعة البريد'],
 backInbox:["Terug naar inbox", "Back to inbox", "Zurück zum Posteingang", "Volver a la bandeja", "العودة إلى البريد"],
 conversationTab:["Gesprek", "Conversation", "Gespräch", "Conversación", "المحادثة"],

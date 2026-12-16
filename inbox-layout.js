@@ -8,14 +8,15 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
  for(const [name,node]of Object.entries(panes)){if(!node)continue;node.dataset.inboxPane=name;node.querySelector(':scope > h3')?.setAttribute('hidden','');node.querySelector(':scope > .inbox-stage-help')?.setAttribute('hidden','');}
  function fold(node,id,title,open=false){if(!node||node.parentElement?.matches('[data-inbox-fold]'))return;const box=document.createElement('details');box.className='inbox-fold';box.dataset.inboxFold=id;box.open=open;const summary=document.createElement('summary');summary.textContent=title;node.before(box);box.append(summary,node);node.classList.add('inbox-fold-body');node.querySelector(':scope > h3,:scope > h4')?.setAttribute('hidden','');return box;}
  if(!detail.dataset.mailLayout){
-  detail.dataset.mailLayout='2';root.classList.add('inbox-redesign');root.classList.toggle('inbox-message-open',true);
-  const back=document.createElement('button');back.type='button';back.className='secondary inbox-back';back.textContent=t('backInbox');back.onclick=()=>root.classList.remove('inbox-message-open');detail.prepend(back);
+  detail.dataset.mailLayout='2';root.classList.add('inbox-redesign');root.classList.toggle('inbox-message-open',root.dataset.inboxList!=='true');
+  const back=document.createElement('button');back.type='button';back.className='secondary inbox-back';back.textContent=t('backInbox');back.onclick=()=>{root.dataset.inboxList='true';root.classList.remove('inbox-message-open');detail._inboxShowPanel('read');root.querySelector('.inbox-list')?.scrollIntoView?.({block:'start'});};detail.prepend(back);
   const nav=detail.querySelector('.inbox-steps');nav.replaceChildren();nav.className='inbox-tabs';nav.setAttribute('role','tablist');
   for(const [name,label]of [['read','conversationTab'],['write','answerTab'],['context','dossierTab']]){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.mailTab=name;button.setAttribute('role','tab');button.id='inbox-tab-'+name;button.textContent=t(label);button.onclick=()=>{if(name==='write'&&locked){detail.querySelector('[data-inbox=answer]')?.click();return;}detail._inboxShowPanel(name);};nav.append(button);}
   const actions=document.createElement('div');actions.className='inbox-reader-actions';
   const note=document.createElement('p');note.className='inbox-note';note.textContent=locked?t(['sending','delivery_uncertain'].includes(status)?'replyDeliveryPending':'replyLockedExplanation'):t('replyStartHelp');actions.append(note);
   if(owner){const button=document.createElement('button');button.type='button';button.className='inbox-answer-primary';button.dataset.inbox='answer';button.textContent=t('answerAction');button.disabled=['sending','delivery_uncertain'].includes(status);actions.append(button);}
   panes.read?.append(actions);
+  const original=detail.querySelector('.inbox-original');if(original&&panes.write){const source=document.createElement('details');source.className='inbox-reply-source';const summary=document.createElement('summary');summary.textContent=t('viewReceived');const text=original.cloneNode(true);text.classList.remove('inbox-original');text.className='inbox-reply-source-text';source.append(summary,text);panes.write.prepend(source);}
   const form=detail.querySelector('#inbox-draft'),identity=form?.querySelector('[name=reply_persona]')?.closest('label');
   if(identity)form.prepend(identity);
   const cc=form?.querySelector('[name=cc]')?.closest('label'),subject=form?.querySelector('[name=subject]')?.closest('label');
@@ -23,11 +24,12 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
   const tools=document.createElement('div');tools.className='inbox-compose-toolbar';
   const body=form?.querySelector('.mail-editor')||form?.querySelector('[name=body]')?.closest('label');
   const rewrite=detail.querySelector('[data-inbox-rewrite]');
-  if(rewrite){const b=document.createElement('button');b.type='button';b.className='secondary inbox-nexa-entry';b.textContent=t('rewriteTitle');b.dataset.inboxOpenRewrite='';tools.append(b);}
+  if(rewrite){const b=document.createElement('button');b.type='button';b.className='secondary inbox-nexa-entry';b.textContent=t('rewriteTitle');b.dataset.inboxOpenRewrite='';tools.append(b);if(owner&&!locked&&!form?.elements.body.value.trim()){const ai=document.createElement('button');ai.type='button';ai.className='secondary inbox-ai-draft';ai.dataset.inbox='start-ai-reply';ai.textContent=t('aiDraftAction');tools.append(ai);}}
   if(body){body.before(tools);const language=form.querySelector('[name=language]')?.closest('label');if(language)tools.append(language);}
   const nexabox=fold(rewrite,'rewrite',t('rewriteTitle'),false);if(nexabox)nexabox.classList.add('inbox-nexa-panel');
   const outgoing=detail.querySelector('[data-inbox-outgoing]');if(outgoing)fold(outgoing,'outgoing-files',t('outgoingFiles'),false);
   if(owner&&!locked){const footer=document.createElement('div');footer.className='inbox-compose-next';const button=document.createElement('button');button.type='button';button.dataset.inbox='open-review';button.textContent=t('reviewStepAction');footer.append(button);panes.write?.append(footer);}
+  const reviewBack=document.createElement('button');reviewBack.type='button';reviewBack.className='secondary inbox-review-back';reviewBack.textContent=t('backToReply');reviewBack.onclick=()=>detail._inboxShowPanel('write');if(!locked)panes.review?.prepend(reviewBack);
   const history=detail.querySelector('.inbox-history');if(history)panes.context?.append(history);
   const close=detail.querySelector('[data-inbox=close]'),relation=detail.querySelector('[data-inbox=relation]');if(close)panes.context?.prepend(close);if(relation)panes.context?.prepend(relation);
   detail.addEventListener('click',event=>{if(!event.target.closest('[data-inbox-open-rewrite]'))return;const target=detail.querySelector('.rewrite-instruction');if(!target)return;revealInbox(target);target.focus({preventScroll:true});target.scrollIntoView?.({behavior:'smooth',block:'center'});});
