@@ -1,4 +1,4 @@
-import {syncSentMailbox} from '../../../inbox-sent-sync.js';
+import {syncSentMailbox,parseInboxSourceSafely} from '../../../inbox-sent-sync.js';
 import {parseStreamedMessage} from './inbox-stream-source.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
@@ -53,10 +53,10 @@ async function sync(mailbox=INBOX_MAILBOX){
   const existingBucket=await server.storage.getBucket(bucket);if(existingBucket.error){const made=await server.storage.createBucket(bucket,{public:false,fileSizeLimit:15000000});if(made.error)throw Error('Private attachment storage unavailable')}
   for(const rawUid of selected){
    const uid=Number(rawUid);if(!Number.isSafeInteger(uid)||uid<1)throw Error('Invalid IMAP UID');phase='fetch';
-   phase='stream_parse';console.info(JSON.stringify({event:'inbox_sync_stage',stage:phase}));const m=await parseStreamedMessage(client,uid,simpleParser);
+   phase='stream_parse';console.info(JSON.stringify({event:'inbox_sync_stage',stage:phase}));const m=await parseInboxSourceSafely(client,uid,simpleParser,parseStreamedMessage);
    try{
    const from=m.from?.value?.[0],sender=from?.address?.toLowerCase();if(!sender||/[\r\n]/.test(sender))throw Error('Message sender needs manual review');
-   phase='classify';const flags=intakeFlags({mailbox,sender,replyTo:m.replyTo?.value?.[0]?.address,autoSubmitted:m.headers.get('auto-submitted'),precedence:m.headers.get('precedence'),subject:m.subject});
+   phase='classify';const flags=intakeFlags({mailbox,sender,replyTo:m.replyTo?.value?.[0]?.address,autoSubmitted:m.headers.get('auto-submitted'),precedence:m.headers.get('precedence'),subject:m.subject});if(m.manualSourceReview)flags.push('source_requires_manual_review');
    phase='import';const id=await rpc('inbox_import_mailbox',{p_mailbox:mailbox,p_uid_validity:validity,p_uid:uid,p_sender:sender,p_name:from?.name||'',p_reply:m.replyTo?.value?.[0]?.address||null,p_subject:String(m.subject||'').slice(0,1000),p_body:await inboxParsedText(m,simpleParser),p_message_id:m.messageId||null,p_received:(m.date||new Date()).toISOString(),p_flags:flags});
    await rpc('inbox_store_recipients',{p_id:id,p_to:addresses(m.to),p_cc:addresses(m.cc)});
    await rpc('inbox_store_thread',{p_id:id,p_references:[...(Array.isArray(m.references)?m.references:typeof m.references==='string'?m.references.match(/<[^<>]+>/g)||[]:[]),...(m.inReplyTo?[m.inReplyTo]:[])]});
