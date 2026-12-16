@@ -11,28 +11,7 @@ const steps=[
  ['Retail delivery','ROAD FUELS','The delivery hose connects the tanker to the filling station’s underground storage.','Fuel tanker','Filling station'],
  ['Aviation refuelling','AVIATION','A second pathway takes Jet A-1 to the airport, where a hydrant dispenser connects the apron fuel system to the aircraft.','Airport fuel system','Aircraft wing tanks']
 ];
-const stage=document.querySelector('#journey-stage'),earth=document.querySelector('#journey-earth'),film=document.querySelector('#journey-operation');
-const play=document.querySelector('#journey-play'),timeline=document.querySelector('#journey-timeline');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)');
-let index=0,elapsed=0,playing=false,previous=null,intro=true,ready=false;
-const operationTime=4700,globeTime=3500;
-const hold=document.createElement('canvas');hold.className='journey-transition';hold.setAttribute('aria-hidden','true');film.after(hold);
-let transitionTimer;
-function holdFrame(){if(film.readyState<2||!stage.classList.contains('scene'))return;hold.width=film.videoWidth;hold.height=film.videoHeight;hold.getContext('2d').drawImage(film,0,0);clearTimeout(transitionTimer);hold.classList.add('visible');}
-function reveal(){transitionTimer=setTimeout(()=>hold.classList.remove('visible'),100);}
-function safePlay(v){const p=v.play();if(p?.catch)p.catch(()=>{document.querySelector('#journey-loading').textContent='Press play to continue the journey.';});}
-function loadMedia(){if(!earth.getAttribute('src'))earth.src=mobile.matches?earth.dataset.mobile:earth.dataset.desktop;if(!reduced.matches)safePlay(earth);}
-function seek(){holdFrame();ready=false;film.pause();film.src='/media/journey/'+String(index+1).padStart(2,'0')+'.mp4';film.load();}
-film.addEventListener('loadeddata',()=>{ready=true;render();reveal();if(playing&&stage.classList.contains('scene'))safePlay(film);});
-film.addEventListener('error',()=>{setPlaying(false);stage.classList.remove('scene');document.querySelector('#journey-loading').textContent='The film could not load. You can still explore every step below.';});
-function show(i,opening=false){intro=opening;index=Math.max(0,Math.min(steps.length-1,i));elapsed=0;const s=steps[index];document.querySelector('#journey-step-count').textContent=String(index+1).padStart(2,'0')+' / 11 · '+s[1];document.querySelector('#journey-step-title').textContent=s[0];document.querySelector('#journey-step-copy').textContent=s[2];document.querySelector('#journey-from').textContent=s[3];document.querySelector('#journey-to').textContent=s[4];timeline.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===index)));document.querySelector('#journey-loading').textContent='';film.pause();seek();if(opening){hold.classList.remove('visible');stage.classList.remove('scene');}render();}
-function setPlaying(value){playing=value;previous=null;play.textContent=value?'Pause journey':'Play journey';play.setAttribute('aria-pressed',String(value));document.querySelector('#journey-status').textContent=value?'THE ENERGY JOURNEY':'EXPLORE AT YOUR PACE';if(value){loadMedia();if(stage.classList.contains('scene')&&ready)safePlay(film);if(!reduced.matches)safePlay(earth);}else{film.pause();earth.pause();}}
-function render(){const scene=!intro||elapsed>=globeTime;stage.classList.toggle('scene',scene);if(scene){earth.pause();if(ready&&playing&&film.paused)safePlay(film);}else film.pause();const duration=operationTime+(intro?globeTime:0);document.querySelector('#journey-progress').style.width=((index+elapsed/duration)/steps.length*100)+'%';}
-steps.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<small>'+String(i+1).padStart(2,'0')+' / '+s[1]+'</small><strong>'+s[0]+'</strong>';b.addEventListener('click',()=>{loadMedia();show(i);if(!reduced.matches)setPlaying(true);});timeline.append(b);});
-play.addEventListener('click',()=>setPlaying(!playing));document.querySelector('#journey-restart').addEventListener('click',()=>{show(0,true);setPlaying(true);});document.querySelectorAll('[data-branch]').forEach(b=>b.addEventListener('click',()=>{loadMedia();show(Number(b.dataset.branch));setPlaying(true);stage.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'});}));
-document.addEventListener('visibilitychange',()=>{previous=null;if(document.hidden){earth.pause();film.pause();}else if(playing){if(!reduced.matches)safePlay(earth);render();}});
-reduced.addEventListener('change',()=>{if(reduced.matches)setPlaying(false);});
-function tick(now){const dt=previous===null?0:Math.min(now-previous,100);previous=now;if(playing&&!document.hidden){elapsed+=dt;const duration=operationTime+(intro?globeTime:0);if(!ready)elapsed=Math.min(elapsed,intro?globeTime:0);if(elapsed>=duration){if(index===steps.length-1){elapsed=duration;setPlaying(false);document.querySelector('#journey-status').textContent='JOURNEY COMPLETE · LET’S CONNECT';}else show(index+1);}render();}requestAnimationFrame(tick);}show(0,true);if(!reduced.matches&&!navigator.connection?.saveData){earth.src=mobile.matches?earth.dataset.mobile:earth.dataset.desktop;safePlay(earth);}requestAnimationFrame(tick);
+window.NexoraJourney({steps,starts:Array.from({length:11},(_,i)=>i===0?0:i*4.45+.15),source:'/media/nexora-energy-journey-full.mp4',mobileSource:'/media/nexora-energy-journey-mobile.mp4',stageId:'journey-stage',videoId:'journey-operation',earthId:'journey-earth',label:'journey'});
 
 // Route atlas uses actual port coordinates and sea waypoints, independently of the cinematic globe.
 const ports={Dubai:[55.27,25.2],Egypt:[32.3,31.3],Rotterdam:[4.1,51.95],'St. Petersburg':[29.9,59.9],Houston:[-95.1,29.7],Genoa:[8.93,44.4],Tarragona:[1.22,41.1]};
