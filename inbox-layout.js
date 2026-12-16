@@ -46,5 +46,17 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
  // Secondary panels arrive asynchronously. Keep empty attachments out of the reading path.
  const docs=detail.querySelector('.inbox-document-review');if(docs)fold(docs,'documents',t('documentsHeading')+' · '+attachments,false);
  const thread=detail.querySelector('[data-thread]');if(thread&&detail.querySelector('[data-inbox-desk]')?.dataset.deskReady==='true'&&!thread.closest('[data-inbox-fold=thread]')){const box=thread.closest('.desk-panel')||thread.parentElement;panes.read?.querySelector('.inbox-reader-actions')?.before(box);if(box.tagName==='DETAILS'){box.classList.add('inbox-fold');box.dataset.inboxFold='thread';box.open=false;}else fold(box,'thread',t('history'),false);}
+ if(status==='sent'&&!detail.querySelector('.inbox-sent-message')){
+  const desk=detail.querySelector('[data-inbox-desk]'),rows=desk?._inboxThread;
+  if(rows){const sent=rows.filter(r=>r.direction==='outgoing'&&r.status==='sent'&&String(r.message_id)===String(key.split(':').pop())).sort((a,b)=>new Date(b.at)-new Date(a.at))[0];
+   if(sent){const source=detail.querySelector('.inbox-intake-grid>section:first-child');
+    const card=document.createElement('section');card.className='inbox-sent-message';
+    const heading=document.createElement('h3');heading.textContent=t('sentFolder');
+    const meta=document.createElement('p');meta.className='inbox-meta';meta.textContent=[sent.sender,new Date(sent.at).toLocaleString(document.documentElement.lang||'en'),t('to')+': '+(sent.recipients?.to||'—'),'CC: '+(sent.recipients?.cc||[]).join(', ')].join(' · ');
+    const body=document.createElement('pre');body.className='inbox-original';body.textContent=sent.body||'';card.append(heading,meta,body);
+    source?.before(card);fold(source,'received-source',t('viewReceived'),false);
+   }
+  }
+ }
  detail._inboxShowPanel(stage);
 }
