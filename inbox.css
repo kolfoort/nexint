@@ -149,3 +149,17 @@
 .inbox-root .inbox-rewrite [data-rewrite-action=generate]:hover:not(:disabled){background:#dbb638;border-color:#dbb638;box-shadow:0 4px 14px #00204020}
 .inbox-root .inbox-rewrite [data-rewrite-action=generate]:focus-visible{outline:3px solid #002040;outline-offset:3px}
 .inbox-root .inbox-rewrite [data-rewrite-action=generate]:disabled{opacity:.5;box-shadow:none;cursor:default}
+
+/* Match the visible reply actions to the shared Nexora gold action style. */
+.inbox-root .inbox-nexa-entry,
+.inbox-root .inbox-reply-actions [data-inbox="reply-all"],
+.inbox-root .inbox-reply-actions [data-inbox="forward"]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid #c9a227;border-radius:12px;background:#c9a227;color:#002040;font:700 14px/1.4 Arial,sans-serif;box-shadow:0 3px 10px #00204012;text-align:center;white-space:normal}
+.inbox-root .inbox-nexa-entry:hover:not(:disabled),
+.inbox-root .inbox-reply-actions [data-inbox="reply-all"]:hover:not(:disabled),
+.inbox-root .inbox-reply-actions [data-inbox="forward"]:hover:not(:disabled){background:#dbb638;border-color:#dbb638;box-shadow:0 4px 14px #00204020}
+.inbox-root .inbox-nexa-entry:focus-visible,
+.inbox-root .inbox-reply-actions [data-inbox="reply-all"]:focus-visible,
+.inbox-root .inbox-reply-actions [data-inbox="forward"]:focus-visible{outline:3px solid #002040;outline-offset:3px}
+.inbox-root .inbox-nexa-entry:disabled,
+.inbox-root .inbox-reply-actions [data-inbox="reply-all"]:disabled,
+.inbox-root .inbox-reply-actions [data-inbox="forward"]:disabled{opacity:.5;box-shadow:none;cursor:default}
