@@ -52,3 +52,22 @@ export async function parseInboxSourceSafely(client,uid,parse,parseSource){
   return{...identity,text:'',html:'',attachments:[],manualSourceReview:true,cleanup:async()=>{}};
  }
 }
+
+// Recover only missing readable text. Large files stay untouched in the original mailbox.
+export async function syncSourceRecovery({mailbox,makeClient,parse,rpc}){
+ const candidates=await rpc('inbox_source_recovery_candidates',{p_mailbox:mailbox});if(!candidates.length)return {recovered:0};
+ const client=makeClient(mailbox);let lock,recovered=0;
+ try{await client.connect();lock=await client.getMailboxLock('INBOX',{readOnly:true});
+ for(const row of candidates.slice(0,1)){let text=null,files=true;
+ try{
+ if(String(client.mailbox.uidValidity)!==row.uid_validity)throw Error('SOURCE_VALIDITY');
+ const item=await client.fetchOne(String(row.imap_uid),{headers:true,bodyStructure:true},{uid:true});if(!item?.headers||item.headers.byteLength>256000)throw Error('SOURCE_HEADERS');const m=await parse(item.headers,{skipTextToHtml:true});
+ if(m.messageId!==row.message_id||m.subject!==row.subject||m.from?.value?.length!==1||m.from.value[0].address?.toLowerCase()!==row.sender?.toLowerCase())throw Error('SOURCE_IDENTITY');
+ let visited=0;const hasFiles=(node,depth=0)=>{if(!node||depth>25||++visited>100)throw Error('SOURCE_STRUCTURE');const type=String(node.type||'').toLowerCase();if(node.disposition==='attachment'||node.dispositionParameters?.filename||node.parameters?.name||type==='message/rfc822')return true;if(type.startsWith('multipart/'))return (node.childNodes||[]).some(n=>hasFiles(n,depth+1));return !['text/plain','text/html'].includes(type);};files=hasFiles(item.bodyStructure);
+ const body=await sentText(client,row.imap_uid,item.bodyStructure,parse);if(!body.trim()||body.length>300000)throw Error('SOURCE_BODY_LIMIT');text=body;
+ }catch{/* No source text, personal data or provider errors in logs. */}
+ const done=await rpc('inbox_finish_source_recovery',{p_id:row.id,p_mailbox:mailbox,p_validity:row.uid_validity,p_uid:row.imap_uid,p_message_id:row.message_id,p_body:text,p_files:files});if(done)recovered++;
+ }
+ }finally{lock?.release();try{await client.logout()}catch{client.close?.()}}
+ return {recovered};
+}
