@@ -172,3 +172,15 @@
 .inbox-root .inbox-ai-draft{min-height:46px;background:#c9a227;color:#002040;border:1px solid #c9a227;border-radius:12px}
 .inbox-compose-toolbar{flex-wrap:wrap}.inbox-root .inbox-review-back{margin-bottom:18px;border-radius:12px}
 @media(min-width:801px){.inbox-root .inbox-back{display:block;border:0;background:#fff;color:#60748a;padding:14px 28px}.inbox-redesign[data-inbox-list=true] .inbox-detail{display:none}.inbox-redesign[data-inbox-list=true] .inbox-layout{grid-template-columns:1fr}}
+
+/* Review actions share the same gold treatment as the reply actions. */
+.inbox-root .inbox-review-back,
+.inbox-root .inbox-review-facts [data-inbox="review-ai"],
+.inbox-root [data-workflow-stage="review"] .inbox-draft-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid #c9a227;border-radius:12px;background:#c9a227;color:#002040;font:700 14px/1.4 Arial,sans-serif;box-shadow:0 3px 10px #00204012;text-align:center;white-space:normal}
+.inbox-root .inbox-review-back:hover:not(:disabled),
+.inbox-root .inbox-review-facts [data-inbox="review-ai"]:hover:not(:disabled),
+.inbox-root [data-workflow-stage="review"] .inbox-draft-actions button:hover:not(:disabled){background:#dbb638;border-color:#dbb638;box-shadow:0 4px 14px #00204020}
+.inbox-root .inbox-review-back:focus-visible,
+.inbox-root .inbox-review-facts [data-inbox="review-ai"]:focus-visible,
+.inbox-root [data-workflow-stage="review"] .inbox-draft-actions button:focus-visible{outline:3px solid #002040;outline-offset:3px}
+.inbox-root [data-workflow-stage="review"] .inbox-draft-actions button:disabled{opacity:.5;box-shadow:none;cursor:default}
