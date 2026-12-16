@@ -143,3 +143,9 @@
 .inbox-redesign .inbox-compose-toolbar>label{font-size:0}.inbox-redesign .inbox-compose-toolbar>label select{font-size:14px}
 .inbox-redesign .inbox-stage>h3[hidden]{display:none}
 @media(max-width:800px){.inbox-redesign.inbox-message-open>.crm-head,.inbox-redesign.inbox-message-open>.inbox-quickviews,.inbox-redesign.inbox-message-open>.crm-section-tabs{display:none}}
+
+/* The main NEXA action stands apart from the optional writing presets. */
+.inbox-root .inbox-rewrite [data-rewrite-action=generate]{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:18px 0 8px;padding:15px 20px;border:1px solid #c9a227;border-radius:12px;background:#c9a227;color:#002040;font:700 16px/1.4 Arial,sans-serif;box-shadow:0 3px 10px #00204012;white-space:normal;text-align:center}
+.inbox-root .inbox-rewrite [data-rewrite-action=generate]:hover:not(:disabled){background:#dbb638;border-color:#dbb638;box-shadow:0 4px 14px #00204020}
+.inbox-root .inbox-rewrite [data-rewrite-action=generate]:focus-visible{outline:3px solid #002040;outline-offset:3px}
+.inbox-root .inbox-rewrite [data-rewrite-action=generate]:disabled{opacity:.5;box-shadow:none;cursor:default}
