@@ -163,3 +163,5 @@
 .inbox-root .inbox-nexa-entry:disabled,
 .inbox-root .inbox-reply-actions [data-inbox="reply-all"]:disabled,
 .inbox-root .inbox-reply-actions [data-inbox="forward"]:disabled{opacity:.5;box-shadow:none;cursor:default}
+
+@media(min-width:801px){.inbox-root .inbox-rewrite [data-rewrite-action=generate]{display:inline-flex;width:auto;min-height:48px;padding:12px 22px;font-size:14px}}
