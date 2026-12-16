@@ -24,8 +24,6 @@ film.addEventListener('loadeddata',()=>{revealTimer=setTimeout(()=>hold.classLis
 film.addEventListener('ended',()=>{if(!playing)return;if(index<steps.length-1)show(index+1);else{playing=false;complete=true;updateControls();}});
 film.addEventListener('error',()=>{playing=false;updateControls();loading.textContent='The film could not load. Select Next to continue.';hold.classList.remove('visible');});
 play.addEventListener('click',()=>{if(complete)show(0);playing=!playing;updateControls();if(playing)safePlay();else film.pause();});
-document.querySelector('#journey-previous').addEventListener('click',()=>show(index-1));
-document.querySelector('#journey-next').addEventListener('click',()=>show(index+1));
 document.querySelector('#journey-restart').addEventListener('click',()=>show(0));
 film.addEventListener('timeupdate',()=>{const portion=Number.isFinite(film.duration)&&film.duration>0?film.currentTime/film.duration:0;document.querySelector('#journey-progress').style.width=((index+portion)/steps.length*100)+'%';});
 show(0);
