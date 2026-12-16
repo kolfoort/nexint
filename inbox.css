@@ -184,3 +184,15 @@
 .inbox-root .inbox-review-facts [data-inbox="review-ai"]:focus-visible,
 .inbox-root [data-workflow-stage="review"] .inbox-draft-actions button:focus-visible{outline:3px solid #002040;outline-offset:3px}
 .inbox-root [data-workflow-stage="review"] .inbox-draft-actions button:disabled{opacity:.5;box-shadow:none;cursor:default}
+
+.inbox-review-cards{margin-top:20px;padding:20px;border:1px solid #dce4ec;border-radius:14px;background:#fff;white-space:normal}
+.inbox-review-cards h4{margin:0 0 16px;font:700 17px/1.5 Arial;color:#002040}
+.inbox-review-cards ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.inbox-review-cards .review-check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;border:1px solid #dce4ec;border-radius:12px;padding:14px 16px;background:#fafcfd}
+.inbox-review-cards .review-check>strong{font-size:13px}.inbox-review-cards .review-check p{grid-column:1/-1;margin:0;font:14px/1.6 Arial;color:#334e68;overflow-wrap:anywhere}
+.review-check-badge{align-self:start;display:inline-block;font:700 11px/1.4 Arial;border-radius:30px;padding:4px 9px;background:#e9f2ee;color:#32604c}
+.review-check-attention .review-check-badge{background:#fff0c4;color:#775900}.inbox-review-cards .review-check-attention{border-left:3px solid #c9a227}
+.review-check-not_checked .review-check-badge{background:#edf1f6;color:#53677b}
+.inbox-review-cards details{margin:18px 0 0;border-top:1px solid #dce4ec;padding-top:14px}.inbox-review-cards summary{cursor:pointer;font:700 13px/1.5 Arial;color:#002040}
+.inbox-review-cards details section{margin-top:16px;font:13px/1.6 Arial}.inbox-review-cards details p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.inbox-review-cards pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Arial}
+@media(max-width:600px){.inbox-review-cards{padding:15px}.inbox-review-cards .review-check{grid-template-columns:1fr;padding:12px}.review-check-badge{justify-self:start}}

@@ -1,3 +1,4 @@
+import {renderDraftReview} from './inbox-review.js?v=20261216-review-cards1';
 import {prepareInboxAutoDraft} from './inbox-auto-draft.js?v=20261216-auto-draft1';
 import {mountInboxContacts} from './inbox-contacts.js?v=20261215-contacts1';
 import {mountInboxEditor} from './inbox-editor.js?v=20261215-editor2';
@@ -8,8 +9,8 @@ import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
 import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261216-mail-layout2';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261216-mail-layout2';
-import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261216-auto-draft1';
-import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll} from './inbox-core.js?v=20261216-nexa-signature1';
+import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261216-review-cards1';
+import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxBodyHTML} from './inbox-core.js?v=20261216-nexa-signature1';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const boxes=check(await db.rpc('inbox_mailboxes'));const states=await Promise.all(boxes.map(b=>db.rpc('inbox_mailbox_state',{p_mailbox:b.address}).then(check)));const count=states.flatMap(s=>s.messages).filter(m=>m.in_server_inbox!==false&&['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')} · ${count}</h2><a class="button secondary" href="#crm/inbox">${t('next')}</a></div></section>`}catch{target.replaceChildren()}}
 export async function mountInbox(container,{db,member,notice}){
@@ -72,7 +73,12 @@ export async function mountInbox(container,{db,member,notice}){
  if(action==='relation'){busy=false;return await openInboxRelation({db,edge,message:m,notice,onPrepared:async id=>{query='';filter='open';offset=0;await load(id)}})}
  if(action==='more'){offset+=50;return await searchMessages(false,true)}
  if(['compose','forward','continue-reply'].includes(action)){busy=false;return await inboxComposeDialog({db,mailbox,source:action==='compose'?null:m,forward:action==='forward',onCreated:async id=>{viewStage='write';root.dataset.inboxList='false';query='';filter='open';offset=0;await load(id)}})}
- if(action==='review-ai'){const snapshot=JSON.stringify(readWorking());const result=await edge('review-draft',{id:m.id,working:{...readWorking(),attachments:files.map(f=>f.name)}});if(snapshot===JSON.stringify(readWorking())){const node=root.querySelector('[data-review-output]');node.textContent=result.result;node.className='inbox-review-output';}return;}
+ if(action==='review-ai'){
+ const capture=()=>({...readWorking(),attachments:files.map(f=>f.name),signature_appended_automatically:true,sender_identity:mailbox===INBOX_MAILBOX?(detail.message.reply_persona==='emma'?'Emma · Front Office':'NEXA')+' <'+mailbox+'>':mailbox,received_from:detail.message.sender});
+ const working=capture(),snapshot=JSON.stringify(working),messageId=m.id;
+ const result=await edge('review-draft',{id:m.id,working:{...working,body:inboxBodyHTML(working.body,'#002040','',false,true)}});
+ if(detail?.message.id===messageId&&snapshot===JSON.stringify(capture())){const node=root.querySelector('[data-review-output]');if(node)renderDraftReview(node,result.result);}return;
+ }
  if(action==='review'){const form=root.querySelector('#inbox-draft');if(!form?.reportValidity())return;if((dirty||m.status!=='awaiting_approval')&&!await saveWorking(true))return;if(dirty||rewritePending||saveFlight)return;reviewedRevision=m.revision;const status=root.querySelector('#inbox-save-status');if(status)status.textContent=t('reviewReady');return;}
  if(action==='refresh')return await load();
  if(action==='connect'||action==='enable'){if(!confirm(t(action==='connect'?'connectConfirm':'enableConfirm').replaceAll(INBOX_MAILBOX,mailbox)))return;check(await db.rpc('inbox_mailbox_configure',{p_mailbox:mailbox,p_sync:true,p_send:action==='enable',p_confirm:true}));if(action==='connect')await edge('sync');return await load()}

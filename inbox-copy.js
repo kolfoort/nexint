@@ -1,5 +1,19 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+reviewDetailedAvailable:["Uitgebreide controle beschikbaar", "Detailed review available", "Detaillierte Prüfung verfügbar", "Revisión detallada disponible", "المراجعة التفصيلية متاحة"],
+reviewDetails:["Details bekijken", "View details", "Details ansehen", "Ver detalles", "عرض التفاصيل"],
+reviewAttentionCount:["{n} aandachtspunten gevonden", "{n} points to review", "{n} Prüfpunkte gefunden", "{n} puntos para revisar", "{n} نقاط للمراجعة"],
+reviewIncomplete:["Controle nog niet volledig", "Review not complete", "Prüfung unvollständig", "Revisión incompleta", "المراجعة غير مكتملة"],
+reviewNoFindings:["Geen aandachtspunten gevonden", "No issues identified", "Keine Auffälligkeiten gefunden", "No se identificaron incidencias", "لم تُحدد ملاحظات"],
+reviewCategory_recipients:["Ontvanger en namen", "Recipient and names", "Empfänger und Namen", "Destinatario y nombres", "المستلم والأسماء"],
+reviewCategory_questions:["Vragen en verzoeken", "Questions and requests", "Fragen und Anliegen", "Preguntas y solicitudes", "الأسئلة والطلبات"],
+reviewCategory_commitments:["Toezeggingen", "Commitments", "Zusagen", "Compromisos", "الالتزامات"],
+reviewCategory_attachments:["Bijlagen", "Attachments", "Anhänge", "Adjuntos", "المرفقات"],
+reviewCategory_improvements:["Aanpassen", "Improvements", "Anpassungen", "Mejoras", "التحسينات"],
+reviewState_ok:["Geen opmerking", "No issue flagged", "Keine Anmerkung", "Sin observaciones", "لا ملاحظات"],
+reviewState_attention:["Bekijken", "Review", "Prüfen", "Revisar", "للمراجعة"],
+reviewState_not_checked:["Niet beoordeeld", "Not assessed", "Nicht geprüft", "No evaluado", "لم يُقيّم"],
+
 autoDraftPreparing:['NEXA zet automatisch een antwoord klaar…','NEXA is preparing your reply…','NEXA bereitet Ihre Antwort vor…','NEXA está preparando tu respuesta…','يقوم NEXA بإعداد ردك…'],
 autoDraftUnavailable:['Het automatische concept kon niet worden klaargezet. Je kunt zelf schrijven of NEXA een instructie geven.','The automatic draft could not be prepared. You can write your reply or give NEXA an instruction.','Der automatische Entwurf konnte nicht erstellt werden. Schreiben Sie selbst oder geben Sie NEXA eine Anweisung.','No se pudo preparar el borrador automático. Puedes escribir o dar una instrucción a NEXA.','تعذر إعداد المسودة تلقائياً. يمكنك الكتابة أو إعطاء NEXA تعليمات.'],
 viewReceived:['Ontvangen bericht bekijken','View received message','Empfangene Nachricht ansehen','Ver mensaje recibido','عرض الرسالة المستلمة'],
@@ -122,7 +136,7 @@ reviewIdentity:["Afzender en ontvangers van deze versie", "Sender and recipients
 sentCopyMissing:["Verzonden, maar de kopie in de map Verzonden is niet bevestigd. Niet opnieuw versturen.", "Sent, but saving the Sent-folder copy is unconfirmed. Do not resend.", "Gesendet, aber Kopie im Gesendet-Ordner unbestätigt. Nicht erneut senden.", "Enviado, pero no se confirmó la copia en Enviados. No reenvíes.", "أرسلت، لكن حفظ النسخة في مجلد المرسلة غير مؤكد. لا تعد الإرسال."],
 changes:["Vorige versie en wijzigingen", "Previous version and changes", "Vorherige Version und Änderungen", "Versión anterior y cambios", "النسخة السابقة والتغييرات"],
 restoreDraft:["Vorige tekst terugzetten", "Restore previous text", "Vorherigen Text wiederherstellen", "Restaurar texto anterior", "استعادة النص السابق"],
-answerCoverage:["Vragen en toezeggingen controleren", "Check questions and commitments", "Fragen und Zusagen prüfen", "Revisar preguntas y compromisos", "مراجعة الأسئلة والالتزامات"],
+answerCoverage:["Controleer mijn antwoord", "Check my reply", "Meine Antwort prüfen", "Revisar mi respuesta", "مراجعة الأسئلة والالتزامات"],
 
 mailbox:["Mailbox","Mailbox","Postfach","Buzón","صندوق البريد"],
 sourceTranslation:["Vertaling voor jou", "Translation for you", "\u00dcbersetzung f\u00fcr dich", "Traducci\u00f3n para ti", "\u062a\u0631\u062c\u0645\u0629 \u0644\u0643"],
