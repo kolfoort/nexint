@@ -15,11 +15,20 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false}={}){
  fold(detail.querySelector('.desk-files'),'outgoing-files',t('outgoingFiles'),false);
  fold(detail.querySelector('.inbox-context'),'context',t('contextHeading'),false);
  const form=detail.querySelector('#inbox-draft'),cc=form?.querySelector('[name=cc]')?.closest('label'),subject=form?.querySelector('[name=subject]')?.closest('label');
+ // Keep composing tools discoverable even when the write section is collapsed.
+ const identity=detail.querySelector('[name=reply_persona]'),rewrite=detail.querySelector('[data-inbox-rewrite]');
+ if((identity||rewrite)&&!detail.querySelector('[data-inbox-compose-tools]')){
+  const tools=document.createElement('div');tools.className='inbox-compose-tools';tools.dataset.inboxComposeTools='';
+  detail.querySelector('.inbox-steps')?.before(tools);
+  if(identity){identity.setAttribute('form','inbox-draft');tools.append(identity.closest('label'));}
+  if(rewrite){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.inboxOpenRewrite='';button.textContent=t('rewriteTitle');tools.append(button);}
+ }
  if(cc&&subject&&!cc.closest('[data-inbox-fold="copies"]')){const group=document.createElement('div');cc.before(group);let node=cc;while(node&&node!==subject){const next=node.nextSibling;group.append(node);node=next;}fold(group,'copies','CC / BCC',Boolean(form.elements.cc.value||form.elements.bcc.value));}
  if(!detail.querySelector('[data-inbox-fold-controls]')){const controls=document.createElement('div');controls.className='inbox-fold-controls';controls.dataset.inboxFoldControls='';for(const [action,label]of[['expand','expandAll'],['collapse','collapseAll']]){const button=document.createElement('button');button.type='button';button.className='secondary';button.dataset.inboxFoldAction=action;button.textContent=t(label);controls.append(button);}detail.querySelector('.inbox-steps')?.after(controls);}
  if(!detail._inboxFoldEvents){detail._inboxFoldEvents=true;
  detail.addEventListener('toggle',event=>{const box=event.target;if(!box.matches('[data-inbox-fold]'))return;states[box.dataset.inboxFold]=box.open;try{sessionStorage.setItem('nexora-inbox-folds:'+key,JSON.stringify(states))}catch{}},true);
  detail.addEventListener('click',event=>{const button=event.target.closest('[data-inbox-fold-action]');if(!button)return;detail.querySelectorAll('details').forEach(box=>box.open=button.dataset.inboxFoldAction==='expand');});
+ detail.addEventListener('click',event=>{if(!event.target.closest('[data-inbox-open-rewrite]'))return;const target=detail.querySelector('.rewrite-instruction');if(!target)return;revealInbox(target);target.scrollIntoView?.({behavior:'smooth',block:'center'});target.focus({preventScroll:true});});
  detail.addEventListener('invalid',event=>revealInbox(event.target),true);
  }
 }
