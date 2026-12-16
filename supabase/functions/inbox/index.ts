@@ -1,3 +1,4 @@
+import {syncSentMailbox} from '../../../inbox-sent-sync.js';
 import {parseStreamedMessage} from './inbox-stream-source.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
@@ -35,6 +36,7 @@ async function ai(id:string){
 function addresses(field:any){return (Array.isArray(field)?field:[field]).flatMap(x=>x?.value||[]).map((x:any)=>x.address?.toLowerCase()).filter(Boolean).slice(0,50)}
 async function sync(mailbox=INBOX_MAILBOX){
  const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox});if(!cfg.sync_enabled)throw Error('Mailbox intake is disabled');
+ let sentSync=null;try{sentSync=await syncSentMailbox({mailbox,makeClient:imap,parse:simpleParser,rpc});}catch{console.error(JSON.stringify({event:'inbox_sent_sync_failed',code:'SENT_SYNC'}));}
  const client=imap(mailbox);let phase='connect',lock:any=null,count=0,validity=cfg.uid_validity,highest=cfg.last_uid||0;
  try{
   await client.connect();phase='mailbox_open';lock=await client.getMailboxLock('INBOX',{readOnly:true});validity=String(client.mailbox.uidValidity);
@@ -81,7 +83,7 @@ async function sync(mailbox=INBOX_MAILBOX){
  }catch(error){console.error(JSON.stringify({event:'inbox_sync_failed',stage:(error as any)?.stage||phase,code:(error as any)?.code||'SYNC'}));let recorded=true;try{await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:String(validity||''),p_uid:Number(highest)||0,p_error:'sync'})}catch{recorded=false}const e:any=Error('Mailbox sync needs attention; no email was sent');e.stage=(error as any)?.stage||phase;e.code=(error as any)?.code||'SYNC';e.checkpoint_recorded=recorded;throw e}
  finally{lock?.release();try{await client.logout()}catch{client.close()}}
  let drafts=0;if(Deno.env.get('OPENAI_API_KEY'))for(const id of await rpc('inbox_mailbox_ai_candidates',{p_mailbox:mailbox})){try{await ai(id);drafts++}catch{/* No source content or provider errors in logs. Draft remains unapproved. */}}
- return {imported:count,drafts,mailbox};
+ return {imported:count,drafts,mailbox,sent:sentSync};
 }
 async function sendApproved(jobId:string,actor:string){
  const j=await rpc('inbox_claim_send',{p_id:jobId,p_actor:actor});let accepted=false,copy=false;
