@@ -9,7 +9,9 @@ export function sentParts(root){
 }
 export async function sentText(client,uid,structure,parse){
  const plain=[],html=[];let total=0;
- for(const part of sentParts(structure)){
+ const parts=sentParts(structure);const ordered=[...parts.filter(p=>p.type==='text/plain'),...parts.filter(p=>p.type==='text/html')];
+ for(const part of ordered){
+  if(part.type==='text/html'&&plain.join('\n').trim())break;
   let download;try{download=await client.download(String(uid),part.part,{uid:true,binary:true,chunkSize:65536});}catch(error){error.sentStage='download';throw error;}if(!download?.content)throw Error('SENT_TEXT_UNAVAILABLE');const chunks=[];
   try{for await(const chunk of download.content){total+=chunk.byteLength;if(total>1000000)throw Error('SENT_BODY_LIMIT');chunks.push(chunk);}}catch(error){download.content.destroy?.();throw error;}
   const bytes=new Uint8Array(chunks.reduce((n,c)=>n+c.byteLength,0));let at=0;for(const c of chunks){bytes.set(c,at);at+=c.byteLength;}const text=new TextDecoder('utf-8').decode(bytes);(part.type==='text/plain'?plain:html).push(text);
