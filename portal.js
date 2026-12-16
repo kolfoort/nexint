@@ -224,7 +224,13 @@ async function loadAdmin() {
         } finally {inputs.forEach(e=>e.disabled=false);}
       });
     });
-    row.prepend(pdfBadge());controls.append(previewButton({db,bucket:'nexora-documents',path:doc.storage_path,title:doc.title}),toggle,remove);row.append(controls);
+    const download=node('button','Download PDF','secondary');download.type='button';
+    download.setAttribute('aria-label','Download PDF '+doc.title);
+    download.addEventListener('click',()=>action(download,async()=>{
+      if(!member?.is_admin) throw new Error('Administrator access required.');
+      await downloadPDF('nexora-documents',doc.storage_path,doc.title);
+    }));
+    row.prepend(pdfBadge());controls.append(previewButton({db,bucket:'nexora-documents',path:doc.storage_path,title:doc.title}),download,toggle,remove);row.append(controls);
     const permissions=node('details',undefined,'document-recipient-details');permissions.append(node('summary','Client access'));row.append(permissions);
     for(const person of members.filter(p=>!p.is_admin&&!p.is_staff)) {
       let assigned=access.find(a=>a.document_id===doc.id&&a.user_id===person.user_id);
