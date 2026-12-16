@@ -17,3 +17,8 @@
 .journey-flow b{display:none}.journey-flow span+span{border-left:1px solid #c9a22777;padding-left:14px}.route-stops span,.summary span{border-radius:12px}
 @media(max-width:767px){.marketing-actions{display:grid;grid-template-columns:1fr;width:100%}.marketing-actions a{width:100%;max-width:none;min-height:52px}.marketing-card h3{min-height:0}.journey-controls{align-items:stretch}.journey-controls button,.journey-controls a{flex:1 1 auto}.journey-links a{width:100%}.charter-film{width:calc(100% - 32px);margin-top:16px}.marketing-faq details{padding:21px}.journey-direct{width:100%}}
 #chartering-process .marketing-split{align-items:start}
+/* Chartering uses the same full-width, live-text hero as the Energy Journey. */
+.charter-intro-stage .journey-operation{opacity:1;transform:none}
+.charter-intro-stage .journey-copy h1{max-width:600px}
+.charter-intro-stage .journey-step{min-height:180px}
+@media(max-width:767px){.charter-intro-stage .journey-copy{padding-top:300px}.charter-intro-stage .journey-operation,.charter-intro-stage .journey-transition{height:360px}.charter-intro-stage .journey-controls{position:relative;margin:0 24px 32px}.charter-intro-stage .journey-status{white-space:normal}}
