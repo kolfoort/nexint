@@ -136,7 +136,7 @@
  .inbox-redesign .inbox-compose-toolbar>label{max-width:130px}.inbox-redesign .inbox-compose-toolbar>label select{font-size:14px!important}
  .inbox-redesign .crm-head{margin-bottom:14px}.inbox-redesign .inbox-form-pair{grid-template-columns:1fr}
 }
-.inbox-redesign .inbox-quickviews [data-quick-filter]:not([data-quick-filter=received]):not([data-quick-filter=open]):not([data-quick-filter=sent]){display:none}
+.inbox-redesign .inbox-quickviews [data-quick-filter]:not([data-quick-filter=received]):not([data-quick-filter=open]):not([data-quick-filter=sent]):not([data-quick-filter=drafts]){display:none}
 .inbox-redesign .inbox-nexa-panel:not([open]){display:none}
 .inbox-redesign .inbox-form-pair:empty{display:none}
 .inbox-redesign .inbox-context>[data-inbox]{margin:0 10px 18px 0}
