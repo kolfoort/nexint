@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {prepareInboxAutoDraft,AUTO_DRAFT_INSTRUCTION} from '../inbox-auto-draft.js';
+const message={id:'11111111-1111-4111-8111-111111111111',revision:2},working={to:'buyer@example.com',subject:'Reply',body:'',language:'en',assigned:null,cc:[],bcc:[]};
+let rows=[],applied=0,requests=0,current=true;
+const db={rpc:async(name,args)=>{if(name==='inbox_rewrite_versions')return{data:rows};if(name==='inbox_apply_rewrite'){applied++;return{data:3}};throw Error(name)}};
+const edge=async(action,args)=>{requests++;rows=[{id:args.request_id,instruction:AUTO_DRAFT_INSTRUCTION,source_revision:2,working_draft:{bcc:[],language:'en',body:'',to:'buyer@example.com',assigned:null,subject:'Reply',cc:[]},state:'ready',result:{subject:'Reply',body:'Prepared answer',language:'en'}}];return{rewrite:args.request_id}};
+let result=await prepareInboxAutoDraft({message,working,db,edge,isCurrent:()=>current,actor:'fixture'});assert.equal(result.revision,3);assert.equal(applied,1);assert.equal(requests,1);
+await prepareInboxAutoDraft({message,working,db,edge,isCurrent:()=>current,actor:'fixture'});assert.equal(requests,1,'reuse ready version regardless of JSON key order');
+rows=[];applied=0;current=true;
+result=await prepareInboxAutoDraft({message,working,db,edge:async(...args)=>{const response=await edge(...args);current=false;return response},isCurrent:()=>current,actor:'fixture'});assert.equal(result,null);assert.equal(applied,0,'typing or changing message during generation prevents applying');
+current=true;rows=[];let first;
+await prepareInboxAutoDraft({message,working,db,edge:async(a,b)=>{first=b.request_id;return edge(a,b)},isCurrent:()=>current,actor:'fixture'});rows=[];
+await prepareInboxAutoDraft({message,working,db,edge:async(a,b)=>{assert.equal(b.request_id,first,'stable request ID avoids duplicate requests across views');return edge(a,b)},isCurrent:()=>current,actor:'fixture'});
+console.log('PASS automatic draft: prepare/apply without sending, reuse ready draft, preserve user edits during generation, stable deduplication ID.');

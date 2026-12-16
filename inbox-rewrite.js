@@ -1,7 +1,7 @@
 import {inboxAssessmentReference} from './inbox-assessment.js?v=20261208-assessment-reply1';
 import {inboxHandoffInstruction} from './inbox-handoff.js?v=20261208-assessment-reply1';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261206-onboarding1';
-import {inboxText as t} from './inbox-copy.js?v=20261216-reply-flow1';
+import {inboxText as t} from './inbox-copy.js?v=20261216-auto-draft1';
 import {inboxEscape as e} from './inbox-core.js?v=20261206-onboarding1';
 const check=r=>{if(r.error)throw r.error;return r.data};
 const same=(a,b)=>['to','subject','body','language','assigned'].every(k=>(a[k]??null)===(b[k]??null))&&['cc','bcc'].every(k=>JSON.stringify(a[k]||[])===JSON.stringify(b[k]||[]));

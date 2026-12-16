@@ -24,7 +24,7 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
   const tools=document.createElement('div');tools.className='inbox-compose-toolbar';
   const body=form?.querySelector('.mail-editor')||form?.querySelector('[name=body]')?.closest('label');
   const rewrite=detail.querySelector('[data-inbox-rewrite]');
-  if(rewrite){const b=document.createElement('button');b.type='button';b.className='secondary inbox-nexa-entry';b.textContent=t('rewriteTitle');b.dataset.inboxOpenRewrite='';tools.append(b);if(owner&&!locked&&!form?.elements.body.value.trim()){const ai=document.createElement('button');ai.type='button';ai.className='secondary inbox-ai-draft';ai.dataset.inbox='start-ai-reply';ai.textContent=t('aiDraftAction');tools.append(ai);}}
+  if(rewrite){const b=document.createElement('button');b.type='button';b.className='secondary inbox-nexa-entry';b.textContent=t('rewriteTitle');b.dataset.inboxOpenRewrite='';tools.append(b);}
   if(body){body.before(tools);const language=form.querySelector('[name=language]')?.closest('label');if(language)tools.append(language);}
   const nexabox=fold(rewrite,'rewrite',t('rewriteTitle'),false);if(nexabox)nexabox.classList.add('inbox-nexa-panel');
   const outgoing=detail.querySelector('[data-inbox-outgoing]');if(outgoing)fold(outgoing,'outgoing-files',t('outgoingFiles'),false);

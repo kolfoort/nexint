@@ -1,5 +1,7 @@
 import {getLanguage} from './portal-language.js?v=20261205-languagefix1';
 const C={
+autoDraftPreparing:['NEXA zet automatisch een antwoord klaar…','NEXA is preparing your reply…','NEXA bereitet Ihre Antwort vor…','NEXA está preparando tu respuesta…','يقوم NEXA بإعداد ردك…'],
+autoDraftUnavailable:['Het automatische concept kon niet worden klaargezet. Je kunt zelf schrijven of NEXA een instructie geven.','The automatic draft could not be prepared. You can write your reply or give NEXA an instruction.','Der automatische Entwurf konnte nicht erstellt werden. Schreiben Sie selbst oder geben Sie NEXA eine Anweisung.','No se pudo preparar el borrador automático. Puedes escribir o dar una instrucción a NEXA.','تعذر إعداد المسودة تلقائياً. يمكنك الكتابة أو إعطاء NEXA تعليمات.'],
 viewReceived:['Ontvangen bericht bekijken','View received message','Empfangene Nachricht ansehen','Ver mensaje recibido','عرض الرسالة المستلمة'],
 aiDraftAction:['AI-antwoord opstellen','Generate AI reply','KI-Antwort erstellen','Generar respuesta IA','إنشاء رد بالذكاء الاصطناعي'],
 backToReply:['Terug naar je antwoord','Back to your reply','Zurück zur Antwort','Volver a tu respuesta','العودة إلى ردك'],
