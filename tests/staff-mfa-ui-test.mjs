@@ -9,7 +9,7 @@ for(const state of [{active:true,admin:false,required:true,enrolled:false,allowe
   },
   rpc:async()=>({data:state})
  };
- Object.assign(w,{config:{url:'https://example.invalid',publishableKey:'fixture-public'},securityCopy,getLanguage:()=> 'en',setLanguage(){},createClient:()=>db});
+ Object.assign(w,{portalAuthStorage:{getItem:()=>null,setItem(){},removeItem(){}},config:{url:'https://example.invalid',publishableKey:'fixture-public'},securityCopy,getLanguage:()=> 'en',setLanguage(){},createClient:()=>db});
 
  await w.eval('(async()=>{'+source+'})()');await new Promise(r=>setTimeout(r,0));const text=w.document.body.textContent;assert.equal(enrollments,0);assert.equal(text.includes(securityCopy.en.setup),state.active);if(state.active&&state.required)assert.ok(text.includes(securityCopy.en.required));if(state.active&&!state.required)assert.ok(text.includes(securityCopy.en.continue));w.close();
 }

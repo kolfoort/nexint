@@ -1,3 +1,4 @@
+import {SINGLE_REP_NO1M} from '../mcnda-one-rep-no1m.js';
 import {JSDOM} from 'jsdom';
 import vm from 'node:vm';
 import fs from 'node:fs/promises';
@@ -11,7 +12,7 @@ for(const f of ['supabase/functions/mcnda-bundle/index.ts','supabase/functions/s
 }
 const dom=new JSDOM('<p class="legal-summary">Standard penalty</p><div id="mcnda-app"></div><p id="multi-status"></p>',{url:'https://nexint.eu/mcnda-agreements.html'});
 let called;
-const context=vm.createContext({document:dom.window.document,window:dom.window,location:dom.window.location,URL,Blob,console,Event:dom.window.Event,C:Object.fromEntries(['en','nl','de','es','ar'].map(x=>[x,{}])),getLanguage:()=> 'en',agreementKind:v=>v?.snapshot?.document?.kind==='JVA'?'JVA':'MCNDA',MCNDA_STANDARD:'standard',eurParisPolicy:{en:'Standard penalty'},parisPolicy:{en:'Old policy'},readContractFile:async(file,kind,reference)=>{called={file,kind,reference};if(!file)throw Error('Choose PDF');return {metadata:{kind,reference},bytes:new Uint8Array([1])}}});
+const context=vm.createContext({document:dom.window.document,window:dom.window,location:dom.window.location,URL,Blob,console,Event:dom.window.Event,C:Object.fromEntries(['en','nl','de','es','ar'].map(x=>[x,{}])),getLanguage:()=> 'en',agreementKind:v=>v?.snapshot?.document?.kind==='JVA'?'JVA':'MCNDA',MCNDA_STANDARD:'standard',SINGLE_REP_NO1M,eurParisPolicy:{en:'Standard penalty'},parisPolicy:{en:'Old policy'},readContractFile:async(file,kind,reference)=>{called={file,kind,reference};if(!file)throw Error('Choose PDF');return {metadata:{kind,reference},bytes:new Uint8Array([1])}}});
 let source=await fs.readFile(root+'/mcnda-multi.js','utf8');source=source.replace(/^import .*$/gm,'').replace("window.addEventListener('nexora-language-change',render);init().catch(e=>status(e.message));",'');
 source+='\nglobalThis.hooks={widget:uploadEditor,set:(v,d)=>{selected=v;editorDraft=d},policy:contractPolicy};';
 vm.runInContext(source,context);

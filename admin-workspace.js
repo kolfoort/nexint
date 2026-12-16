@@ -1,5 +1,5 @@
 import {initAccessWorkspace} from './access-workspace.js?v=20261211-portal-access1';
-import {initDocumentManagement} from './document-management.js?v=20261205-docs1';
+import {initDocumentManagement} from './document-management.js?v=20261217-audit2';
 export function initAdminWorkspace(){
  const root=document.getElementById('protected'),view=new URLSearchParams(location.search).get('view')==='documents'?'documents':'overview';
  document.querySelector('.admin-shortcuts')?.remove();

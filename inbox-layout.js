@@ -16,7 +16,7 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
   const note=document.createElement('p');note.className='inbox-note';note.textContent=locked?t(['sending','delivery_uncertain'].includes(status)?'replyDeliveryPending':'replyLockedExplanation'):t('replyStartHelp');actions.append(note);
   if(owner){const button=document.createElement('button');button.type='button';button.className='inbox-answer-primary';button.dataset.inbox='answer';button.textContent=t('answerAction');button.disabled=['sending','delivery_uncertain'].includes(status);actions.append(button);}
   panes.read?.append(actions);
-  const original=detail.querySelector('.inbox-original');if(original&&panes.write){const source=document.createElement('details');source.className='inbox-reply-source';const summary=document.createElement('summary');summary.textContent=t('viewReceived');const text=original.cloneNode(true);text.classList.remove('inbox-original');text.className='inbox-reply-source-text';source.append(summary,text);panes.write.prepend(source);}
+  const original=detail.querySelector('.inbox-original');if(original?.textContent.trim()&&panes.write){const source=document.createElement('details');source.className='inbox-reply-source';const summary=document.createElement('summary');summary.textContent=t('viewReceived');const text=original.cloneNode(true);text.classList.remove('inbox-original');text.className='inbox-reply-source-text';source.append(summary,text);panes.write.prepend(source);}
   const form=detail.querySelector('#inbox-draft'),identity=form?.querySelector('[name=reply_persona]')?.closest('label');
   if(identity)form.prepend(identity);
   const cc=form?.querySelector('[name=cc]')?.closest('label'),subject=form?.querySelector('[name=subject]')?.closest('label');
@@ -54,7 +54,7 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
     const heading=document.createElement('h3');heading.textContent=t('sentFolder');
     const meta=document.createElement('p');meta.className='inbox-meta';meta.textContent=[sent.sender,new Date(sent.at).toLocaleString(document.documentElement.lang||'en'),t('to')+': '+(sent.recipients?.to||'—'),'CC: '+(sent.recipients?.cc||[]).join(', ')].join(' · ');
     const body=document.createElement('pre');body.className='inbox-original';body.textContent=sent.body||'';card.append(heading,meta,body);
-    source?.before(card);fold(source,'received-source',t('viewReceived'),false);
+    source?.before(card);if(source?.querySelector('.inbox-original')?.textContent.trim())fold(source,'received-source',t('viewReceived'),false);else source?.remove();
    }
   }
  }

@@ -11,7 +11,7 @@ export async function mountHubNotifications({db}){
  const bell=el('button');bell.type='button';bell.className='hub-notification-button';bell.dataset.i18nSkip='';
  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/></svg><span></span>';
  const label=bell.querySelector('span');header.append(bell);
- let state={unread:0,items:[]},reg=null,key=null,dialog=null,timer=null,stopped=false;
+ let state={unread:0,items:[]},reg=null,key=null,dialog=null,timer=null,stopped=false,showFlight=false;
  const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -22,9 +22,9 @@ export async function mountHubNotifications({db}){
  async function unsubscribe(){if(!reg)return;const sub=await reg.pushManager.getSubscription();if(sub){checked(await db.rpc('hub_push_unsubscribe',{p_endpoint:sub.endpoint}));await sub.unsubscribe();}await navigator.clearAppBadge?.().catch(()=>{});}
  const routes={mail:'#crm/inbox',quote:'#module/quote-requests.html',access:'#module/document-admin.html',upload:'#documents',agreement:'#agreements'};
  async function show(){
-  if(dialog){dialog.close();return;}await refresh();
-  dialog=el('dialog');dialog.className='hub-notifications-dialog';dialog.dataset.i18nSkip='';dialog.setAttribute('aria-label',t('title'));
-  const top=el('div'),heading=el('h2',t('title')),close=el('button',t('close'));top.className='hub-notifications-top';close.type='button';close.onclick=()=>dialog.close();top.append(heading,close);dialog.append(top);
+  if(dialog){dialog.close();return;}if(showFlight||stopped)return;showFlight=true;try{await refresh();if(stopped)return;
+  const opened=el('dialog');dialog=opened;dialog.className='hub-notifications-dialog';dialog.dataset.i18nSkip='';dialog.setAttribute('aria-label',t('title'));
+  const top=el('div'),heading=el('h2',t('title')),close=el('button',t('close'));top.className='hub-notifications-top';close.type='button';close.onclick=()=>opened.close();top.append(heading,close);dialog.append(top);
   const status=el('p');status.setAttribute('role','status');dialog.append(status);
   const toggle=el('button',t('enable'));toggle.type='button';toggle.className='hub-push-toggle';dialog.append(toggle);
   let sub=null;if(reg)try{sub=await reg.pushManager.getSubscription();}catch{}
@@ -46,9 +46,9 @@ export async function mountHubNotifications({db}){
   if(ios&&!standalone())status.textContent=t('install');
   if(supported&&Notification.permission==='denied')status.textContent=t('denied');
   const list=el('div');list.className='hub-notification-list';dialog.append(list);
-  function draw(){list.replaceChildren();if(!state.items.length)list.append(el('p',t('empty')));for(const item of state.items){const a=el('a'),strong=el('strong',t(item.kind)),date=el('small',new Date(item.created_at).toLocaleString(language()));a.href=notificationRoute(item);a.className=item.read_at?'':'unread';a.append(strong,date);a.onclick=async e=>{e.preventDefault();try{checked(await db.rpc('hub_notification_read',{p_id:item.id}));await refresh();}catch{}dialog.close();location.hash=a.hash;};list.append(a);}}
+  function draw(){list.replaceChildren();if(!state.items.length)list.append(el('p',t('empty')));for(const item of state.items){const a=el('a'),strong=el('strong',t(item.kind)),date=el('small',new Date(item.created_at).toLocaleString(language()));a.href=notificationRoute(item);a.className=item.read_at?'':'unread';a.append(strong,date);a.onclick=async e=>{e.preventDefault();try{checked(await db.rpc('hub_notification_read',{p_id:item.id}));await refresh();}catch{}if(stopped)return;opened.close();location.hash=a.hash;};list.append(a);}}
   draw();if(state.unread){const read=el('button',t('read'));read.type='button';read.onclick=async()=>{try{read.disabled=true;checked(await db.rpc('hub_notification_read'));await refresh();draw();read.remove();}catch{status.textContent=t('failed');read.disabled=false;}};dialog.append(read);}
-  dialog.addEventListener('close',()=>{dialog.remove();dialog=null;});document.body.append(dialog);dialog.showModal();
+  opened.addEventListener('close',()=>{opened.remove();if(dialog===opened)dialog=null;});document.body.append(opened);opened.showModal();}finally{showFlight=false;}
  }
  bell.onclick=()=>show().catch(()=>{});
  await Promise.allSettled([refresh(),setup()]);timer=setInterval(refresh,60000);

@@ -1,4 +1,4 @@
-import {syncSentMailbox,parseInboxSourceSafely} from '../../../inbox-sent-sync.js';
+import {syncSentMailbox,parseInboxSourceSafely,syncSourceRecovery} from '../../../inbox-sent-sync.js';
 import {parseStreamedMessage} from './inbox-stream-source.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.102.0';
@@ -36,7 +36,7 @@ async function ai(id:string){
 function addresses(field:any){return (Array.isArray(field)?field:[field]).flatMap(x=>x?.value||[]).map((x:any)=>x.address?.toLowerCase()).filter(Boolean).slice(0,50)}
 async function sync(mailbox=INBOX_MAILBOX){
  const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox});if(!cfg.sync_enabled)throw Error('Mailbox intake is disabled');
- let sentSync=null;try{sentSync=await syncSentMailbox({mailbox,makeClient:imap,parse:simpleParser,rpc});}catch{console.error(JSON.stringify({event:'inbox_sent_sync_failed',code:'SENT_SYNC'}));}
+ let sentSync=null;try{sentSync=await syncSentMailbox({mailbox,makeClient:imap,parse:simpleParser,rpc});await syncSourceRecovery({mailbox,makeClient:imap,parse:simpleParser,rpc});}catch{console.error(JSON.stringify({event:'inbox_sent_sync_failed',code:'SENT_SYNC'}));}
  const client=imap(mailbox);let phase='connect',lock:any=null,count=0,validity=cfg.uid_validity,highest=cfg.last_uid||0;
  try{
   await client.connect();phase='mailbox_open';lock=await client.getMailboxLock('INBOX',{readOnly:true});validity=String(client.mailbox.uidValidity);
