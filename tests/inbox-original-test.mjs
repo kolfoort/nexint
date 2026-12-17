@@ -16,3 +16,11 @@ console.log('PASS original MIME identity, read-only access, CID images, attachme
 const brand=inboxOriginalDocument('<img src="https://nexint.eu/nexora-email-logo.png"><img src="https://nexint.eu/nexora-email-logo.png?tracking=1">',[],window.DOMParser);const branded=new window.DOMParser().parseFromString(brand,'text/html');assert.equal(branded.querySelectorAll('img[src]').length,1);assert.ok(branded.querySelector('img').src.startsWith('data:image/png;base64,'));
 
 const missingCid='<table><tr><td><img alt="NEXORA" src="cid:missing-image"></td></tr></table>';const own=inboxOriginalDocument(missingCid,[],window.DOMParser,"legal@nexint.eu"),other=inboxOriginalDocument(missingCid,[],window.DOMParser,"outside@example.invalid");assert.ok(new window.DOMParser().parseFromString(own,"text/html").querySelector("img").src.startsWith("data:image/png;base64,"));assert.equal(new window.DOMParser().parseFromString(other,"text/html").querySelector("img").hasAttribute("src"),false);
+
+const sentClient={...client,async getMailboxLock(path,options){assert.equal(path,'Sent Items');assert.equal(options.readOnly,true);return{release(){}}}};
+await readInboxOriginal({client:sentClient,message:{...message,folder:'Sent Items',sent:true},parse});
+let searches=0;
+const hubClient={...sentClient,async list(){return[{specialUse:'\\Sent',path:'Sent Items'}]},async search(query,options){assert.equal(query.header['message-id'],'<fixture>');assert.equal(options.uid,true);searches++;return[7]}};
+await readInboxOriginal({client:hubClient,message:{...message,imap_uid:null,uid_validity:null,sent:true},parse});assert.equal(searches,1);
+await assert.rejects(()=>readInboxOriginal({client:{...hubClient,search:async()=>[7,8]},message:{...message,imap_uid:null,uid_validity:null,sent:true},parse}),/IDENTITY/);
+console.log('PASS external and Hub Sent HTML sources: read-only Sent selection, exact RFC identity, unique UID lookup and mismatch rejection');

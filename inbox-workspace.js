@@ -1,17 +1,17 @@
-import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original6';
+import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original7';
 import {renderDraftReview} from './inbox-review.js?v=20261216-review-cards1';
 import {prepareInboxAutoDraft} from './inbox-auto-draft.js?v=20261216-auto-draft1';
 import {mountInboxContacts} from './inbox-contacts.js?v=20261215-contacts1';
 import {mountInboxEditor} from './inbox-editor.js?v=20261215-editor2';
 import {startInboxAutoRefresh} from './inbox-auto-refresh.js?v=20261214-auto1';
-import {decorateInbox,revealInbox} from './inbox-layout.js?v=20261217-audit2';
+import {decorateInbox,revealInbox} from './inbox-layout.js?v=20261217-original7';
 import {inboxForwardedParty} from './inbox-handoff.js?v=20261208-assessment-reply1';
 import {openInboxRelation} from './inbox-relation.js?v=20261208-crm-source1';
-import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261216-inbox-audit1';
+import {mountInboxDesk,mountInboxAnalysis,inboxComposeDialog,inboxPreflight} from './inbox-desk.js?v=20261217-original7';
 import {mountInboxTranslation} from './inbox-translation.js?v=20261208-assessment-reply1';
 import {mountInboxRewrite} from './inbox-rewrite.js?v=20261216-mail-layout2';
 import {inboxText as t,inboxStatus} from './inbox-copy.js?v=20261217-simple1';
-import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxBodyHTML} from './inbox-core.js?v=20261217-audit2';
+import {inboxEscape as e,inboxMail,INBOX_MAILBOX,INBOX_TEMPLATE_VERSION,inboxProfile,inboxAddresses,inboxReplyAll,inboxBodyHTML} from './inbox-core.js?v=20261217-original7';
 const check=r=>{if(r.error)throw r.error;return r.data},date=s=>s?new Date(s).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}):'—';
 export async function mountInboxSummary(target,{db}){try{const boxes=check(await db.rpc('inbox_mailboxes'));const states=await Promise.all(boxes.map(b=>db.rpc('inbox_mailbox_state',{p_mailbox:b.address}).then(check)));const count=states.flatMap(s=>s.messages).filter(m=>m.in_server_inbox!==false&&['new','draft','awaiting_approval'].includes(m.status)&&!m.flags?.includes('internal_notification')).length;target.innerHTML=`<section class="crm-panel"><div class="crm-panel-head"><h2>${t('inbox')}</h2><a class="button secondary" href="#crm/inbox">${t('next')}</a></div></section>`}catch{target.replaceChildren()}}
 export async function mountInbox(container,{db,member,notice}){
@@ -20,14 +20,28 @@ export async function mountInbox(container,{db,member,notice}){
  async function load(id=detail?.message?.id){clearTimeout(saveTimer);if(!mailboxes.length){mailboxes=check(await db.rpc('inbox_mailboxes'));if(!mailboxes.length)throw Error('No mailbox access');let saved;try{saved=sessionStorage.getItem('nexora-inbox-mailbox:'+member.user_id)}catch{}const target=id?check(await db.rpc('inbox_message',{p_id:id}))?.message?.mailbox:null;if(id&&(!target||!mailboxes.some(b=>b.address===target)))throw Error('No mailbox access');mailbox=target||(mailboxes.some(b=>b.address===saved)?saved:mailboxes[0].address);}state=check(await db.rpc('inbox_mailbox_state',{p_mailbox:mailbox}));if(abort.signal.aborted)return;if(state.owner&&mailbox!==INBOX_MAILBOX)signature=check(await db.rpc('inbox_mailbox_signature',{p_mailbox:mailbox}));else signature=null;if(state.owner)try{health=await edge('health')}catch{health={}}if(state.owner){try{sentSync=check(await db.rpc('inbox_sent_status',{p_mailbox:mailbox}));}catch{sentSync=null;}}if(id){detail=check(await db.rpc('inbox_message',{p_id:id}));if(viewStage==='read'&&detail.message.flags?.includes('outgoing_draft')&&!['sending','sent','closed','delivery_uncertain'].includes(detail.message.status))viewStage='write';}dirty=false;reviewedRevision=null;await searchMessages(false);render()}
  const originalCache=new Map();
  async function originalView(){
-  const m=detail?.message,pre=root.querySelector('.inbox-intake-grid .inbox-original');
-  if(!m||!pre||!state.owner||m.flags?.includes('outgoing_draft'))return;
-  const id=m.id;let result=originalCache.get(id);
-  if(!originalCache.has(id)){try{result=await edge('original',{id});originalCache.set(id,result)}catch{if(detail?.message.id===id&&pre.isConnected){const note=document.createElement('p');note.className='inbox-note';note.textContent='Original formatting is temporarily unavailable. The text is shown below.';pre.before(note);}return;}}
-  if(abort.signal.aborted||detail?.message.id!==id||!pre.isConnected||!result?.html)return;
-  const frame=document.createElement('iframe');frame.title=t('original');frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';frame.style.cssText='width:100%;height:650px;border:0;background:white;display:block';frame.srcdoc=inboxOriginalDocument(result.html,result.images,globalThis.DOMParser,m.sender);
-  const fallback=document.createElement('details'),label=document.createElement('summary');label.textContent=t('viewReceived')+' · text';pre.before(frame,fallback);fallback.append(label,pre);
+  const m=detail?.message;if(!m||!state.owner)return;
+  const source=root.querySelector('.inbox-intake-grid .inbox-original');
+  if(source&&!m.flags?.includes('outgoing_draft')){source.dataset.originalMessage=m.id;source.dataset.originalSender=m.sender;}
+  const replySource=root.querySelector('.inbox-reply-source-text');
+  if(replySource&&!m.flags?.includes('outgoing_draft')){replySource.dataset.originalMessage=m.id;replySource.dataset.originalSender=m.sender;}
+  for(const pre of root.querySelectorAll('pre[data-original-message]')){
+   if(pre.dataset.originalLoading||pre.dataset.originalReady)continue;
+   let closed=false;for(let parent=pre.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.tagName==='DETAILS'&&!parent.open)closed=true;
+   if(closed||pre.closest('[hidden]'))continue;
+   const id=pre.dataset.originalMessage,sent_id=pre.dataset.originalSent||null,key=id+':'+(sent_id||'source');pre.dataset.originalLoading='true';
+   try{
+    let pending=originalCache.get(key);if(!pending){pending=edge('original',{id,...(sent_id?{sent_id}:{})});originalCache.set(key,pending);}
+    const result=await pending;
+    if(abort.signal.aborted||detail?.message.id!==m.id||!pre.isConnected)continue;
+    pre.dataset.originalReady='true';if(!result?.html)continue;
+    const frame=document.createElement('iframe');frame.title=sent_id?t('sentFolder'):t('original');frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';frame.style.cssText='width:100%;height:650px;border:0;background:white;display:block';frame.srcdoc=inboxOriginalDocument(result.html,result.images,globalThis.DOMParser,pre.dataset.originalSender||'');
+    const fallback=document.createElement('details'),label=document.createElement('summary');label.textContent='Text';pre.before(frame,fallback);fallback.append(label,pre);
+   }catch{originalCache.delete(key);if(pre.isConnected){pre.dataset.originalReady='failed';const note=document.createElement('p');note.className='inbox-note';note.textContent='Original formatting is temporarily unavailable. The text is shown below.';pre.before(note);}}
+   finally{delete pre.dataset.originalLoading;}
+  }
  }
+ root.addEventListener('toggle',()=>void originalView(),{capture:true,signal:abort.signal});
  const btn=(name,action,disabled=false)=>`<button type="button" class="${action==='send'?'':'secondary'}" data-inbox="${action}" ${disabled||busy?'disabled':''}>${t(name)}</button>`;
  async function searchMessages(draw=true,append=false){const seq=++searchSequence;try{const searchArgs={p_mailbox:mailbox,p_query:query,p_filter:filter,p_offset:offset,p_since:dateSince?new Date(dateSince+'T00:00:00').toISOString():null,p_until:dateUntil?new Date(new Date(dateUntil+'T00:00:00').getTime()+86400000).toISOString():null,p_files:onlyFiles};const result=check(await db.rpc('inbox_search',searchArgs));const pageMore=result.messages.length>50;result.messages=result.messages.slice(0,50);if(abort.signal.aborted||seq!==searchSequence||!result)return;hasMore=pageMore;state.messages=append?[...state.messages,...result.messages]:result.messages;if(draw){const focused=document.activeElement?.id,cursor=focused==='inbox-search'?document.activeElement.selectionStart:null;root.querySelector('.inbox-list').outerHTML=list();if(focused==='inbox-search'){const input=root.querySelector('#inbox-search');input.focus();input.setSelectionRange(cursor,cursor);}}}catch{if(draw)notice(t('failed'));}}
  async function changeFolder(next){if(busy||rewritePending)return;if(dirty&&!await saveWorking()){notice(t('unsaved'));return;}filter=next;offset=0;detail=null;viewStage='read';files=[];reviewedRevision=null;root.dataset.inboxList='true';await searchMessages(false);render();}
@@ -68,7 +82,7 @@ export async function mountInbox(container,{db,member,notice}){
  }
  const revision=check(result);
  async function saveReplyAtCurrentRevision(){return await db.rpc('inbox_save_personal_reply',{p_id:m.id,p_revision:m.revision,p_to:captured.to,p_cc:captured.cc,p_bcc:captured.bcc,p_subject:captured.subject,p_body:captured.body,p_language:captured.language,p_assigned:state.owner?captured.assigned:m.assigned_to});};if(abort.signal.aborted)return false;Object.assign(m,{revision,status:'awaiting_approval',draft_to:captured.to,draft_cc:captured.cc,draft_bcc:captured.bcc,draft_subject:captured.subject,draft_body:captured.body,draft_language:captured.language,personal_draft_saved_at:new Date().toISOString()});reviewedRevision=null;dirty=JSON.stringify(readWorking())!==JSON.stringify(captured);const note=root.querySelector('#inbox-dirty');if(note)note.hidden=!dirty;if(status)status.textContent=t('autoSaved');if(dirty)saveTimer=setTimeout(()=>{if(!rewritePending&&!busy)void saveWorking()},1300);return !dirty;}catch{if(status)status.textContent=t('autoFailed');return false;}finally{saveFlight=null;sendControls();if(dirty&&!abort.signal.aborted){} }})();sendControls();return saveFlight;}
- function layoutPanels(){if(detail)decorateInbox(root,{t,key:member.user_id+':'+mailbox+':'+detail.message.id,attachments:detail.attachments?.length||0,draft:!!detail.message.draft_body,locked:['sending','sent','closed','delivery_uncertain'].includes(detail.message.status),status:detail.message.status,owner:state.owner,stage:viewStage,onStage:name=>{viewStage=name}});}
+ function layoutPanels(){if(detail)decorateInbox(root,{t,key:member.user_id+':'+mailbox+':'+detail.message.id,attachments:detail.attachments?.length||0,draft:!!detail.message.draft_body,locked:['sending','sent','closed','delivery_uncertain'].includes(detail.message.status),status:detail.message.status,owner:state.owner,stage:viewStage,onStage:name=>{viewStage=name;queueMicrotask(()=>void originalView())}});void originalView();}
  function analysisPanel(){const target=root.querySelector('[data-inbox-analysis]');if(target&&detail)void mountInboxAnalysis(target,{db,edge,message:detail.message,attachments:detail.attachments,owner:state.owner,available:health.ai_configured===true,signal:abort.signal}).then(layoutPanels);}
  function deskPanel(){const target=root.querySelector('[data-inbox-desk]');if(!target||!detail)return;void mountInboxDesk(target,{fileTarget:root.querySelector('[data-inbox-outgoing]'),db,edge,message:detail.message,mailbox,owner:state.owner,signal:abort.signal,readWorking,saveFirst:saveWorking,notice,onFiles:rows=>{files=rows;preview()},reload:async()=>{if(dirty&&!await saveWorking())return;await load()}}).then(layoutPanels);}
  function reviewPanel(){const node=root.querySelector('#inbox-preflight'),m=detail?.message;if(!node||!m)return;const w=readWorking();const checks=root.querySelector('[data-inbox-review-check]');if(checks)checks.innerHTML=`${state.owner?btn('answerCoverage','review-ai'):''}<div data-review-output></div>`;node.innerHTML=`<div class="inbox-review-facts"><strong>${t('reviewIdentity')}</strong><p>${mailbox===INBOX_MAILBOX?e(m.reply_persona==='emma'?'Emma · Front Office':'NEXA')+' &lt;'+e(mailbox)+'&gt;':e(mailbox)} → ${e(w.to)}<br>CC: ${e(w.cc.join(', ')||'—')}<br>BCC: ${e(w.bcc.join(', ')||'—')}<br>${t('language')}: ${e(w.language)} · ${t('outgoingFiles')}: ${files.length}</p>${files.map(f=>`<small>${e(f.name)}</small>`).join('')}</div>`+inboxPreflight(w,files).map(key=>`<p class="inbox-warning">${t(key)}</p>`).join('')+(detail.outbox?.some(j=>j.state==='sent'&&!j.sent_copy_saved)?`<p class="inbox-warning">${t('sentCopyMissing')}</p>`:'');}

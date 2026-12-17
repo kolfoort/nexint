@@ -3,9 +3,14 @@ import {inboxLogoData} from './inbox-logo-data.js';
 export async function readInboxOriginal({client,message,parse}){
  let lock;
  try{
-  await client.connect();lock=await client.getMailboxLock('INBOX',{readOnly:true});
-  if(String(client.mailbox.uidValidity)!==String(message.uid_validity))throw Error('ORIGINAL_IDENTITY');
-  const item=await client.fetchOne(String(message.imap_uid),{headers:true,bodyStructure:true},{uid:true});
+  await client.connect();
+  let folder=message.folder||'INBOX',uid=message.imap_uid;
+  if(message.sent&&!message.folder){const boxes=await client.list();const candidates=boxes.filter(b=>b.specialUse==='\\Sent');if(candidates.length!==1)throw Error('ORIGINAL_SENT_FOLDER');folder=candidates[0].path;}
+  lock=await client.getMailboxLock(folder,{readOnly:true});
+  if(message.sent&&!uid){const found=await client.search({header:{'message-id':message.message_id}},{uid:true});if(!Array.isArray(found)||found.length!==1)throw Error('ORIGINAL_IDENTITY');uid=found[0];}
+  if(!/^\d+$/.test(String(uid)))throw Error('ORIGINAL_IDENTITY');
+  if(message.uid_validity&&String(client.mailbox.uidValidity)!==String(message.uid_validity))throw Error('ORIGINAL_IDENTITY');
+  const item=await client.fetchOne(String(uid),{headers:true,bodyStructure:true},{uid:true});
   if(!item?.headers||item.headers.byteLength>256000)throw Error('ORIGINAL_HEADERS');
   const header=await parse(item.headers,{skipTextToHtml:true});
   if(header.from?.value?.[0]?.address?.toLowerCase()!==message.sender.toLowerCase()||String(header.subject||'').slice(0,1000)!==message.subject||message.message_id&&header.messageId!==message.message_id)throw Error('ORIGINAL_IDENTITY');
@@ -13,7 +18,7 @@ export async function readInboxOriginal({client,message,parse}){
   function walk(n,depth=0){if(!n||depth>25||++visited>100)throw Error('ORIGINAL_STRUCTURE');const type=String(n.type||'').toLowerCase();if(type==='message/rfc822')return;const imageCid=String(n.id||'').replace(/^<|>$/g,'');if(n.disposition==='attachment'&&!(imageCid&&['image/png','image/jpeg','image/gif','image/webp'].includes(type)))return;if(type.startsWith('multipart/')){for(const child of n.childNodes||[])walk(child,depth+1);return;}const cid=String(n.id||'').replace(/^<|>$/g,'');if(type==='text/html'||cid&&['image/png','image/jpeg','image/gif','image/webp'].includes(type)){if(!/^\d+(?:\.\d+)*$/.test(String(n.part||'1')))throw Error('ORIGINAL_PART');parts.push({part:String(n.part||'1'),type,cid});}}
   walk(item.bodyStructure);const htmlParts=parts.filter(p=>p.type==='text/html');if(!htmlParts.length)return {html:null,images:[]};
   let total=0;
-  async function bytes(part){const d=await client.download(String(message.imap_uid),part.part,{uid:true,binary:true,chunkSize:65536});if(!d?.content)throw Error('ORIGINAL_UNAVAILABLE');const chunks=[];let size=0;try{for await(const c of d.content){size+=c.byteLength;total+=c.byteLength;if(size>1000000||total>4000000)throw Error('ORIGINAL_LIMIT');chunks.push(c);}}catch(e){d.content.destroy?.();throw e;}const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength;}return result;}
+  async function bytes(part){const d=await client.download(String(uid),part.part,{uid:true,binary:true,chunkSize:65536});if(!d?.content)throw Error('ORIGINAL_UNAVAILABLE');const chunks=[];let size=0;try{for await(const c of d.content){size+=c.byteLength;total+=c.byteLength;if(size>1000000||total>4000000)throw Error('ORIGINAL_LIMIT');chunks.push(c);}}catch(e){d.content.destroy?.();throw e;}const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength;}return result;}
   const html=new TextDecoder().decode(await bytes(htmlParts[0]));const images=[];
   for(const p of parts.filter(p=>p.cid&&p.type.startsWith('image/')).slice(0,12)){if(!html.toLowerCase().includes('cid:'+p.cid.toLowerCase()))continue;const data=await bytes(p);let binary='';for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));images.push({cid:p.cid,mime:p.type,data:btoa(binary)});}
   return {html,images};

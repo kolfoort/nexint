@@ -53,7 +53,7 @@ export function decorateInbox(root,{t,key='',attachments=0,draft=false,locked=fa
     const card=document.createElement('section');card.className='inbox-sent-message';
     const heading=document.createElement('h3');heading.textContent=t('sentFolder');
     const meta=document.createElement('p');meta.className='inbox-meta';meta.textContent=[sent.sender,new Date(sent.at).toLocaleString(document.documentElement.lang||'en'),t('to')+': '+(sent.recipients?.to||'—'),'CC: '+(sent.recipients?.cc||[]).join(', ')].join(' · ');
-    const body=document.createElement('pre');body.className='inbox-original';body.textContent=sent.body||'';card.append(heading,meta,body);
+    const body=document.createElement('pre');body.className='inbox-original';body.textContent=sent.body||'';body.dataset.originalMessage=sent.message_id;body.dataset.originalSent=sent.key;body.dataset.originalSender=sent.sender;card.append(heading,meta,body);
     source?.before(card);if(source?.querySelector('.inbox-original')?.textContent.trim())fold(source,'received-source',t('viewReceived'),false);else source?.remove();
    }
   }

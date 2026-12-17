@@ -1,0 +1,13 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role;create schema portal_private;create function portal_private.inbox_mailbox_owner(text) returns boolean language sql as $$select $1='owner@example.invalid'$$;
+create table portal_inbox_messages(id uuid,mailbox text,flags text[],in_server_inbox boolean,imap_uid bigint,uid_validity text,sender text,subject text,message_id text);
+create table portal_inbox_sent_messages(id uuid,portal_message_id uuid,mailbox text,from_address text,subject text,message_id text);
+create table portal_inbox_outbox(id uuid,message_id uuid,state text,payload jsonb,smtp_message_id text);
+create table portal_inbox_sent_uids(snapshot_id uuid,mailbox text,folder text,imap_uid bigint,uid_validity text,created_at timestamptz);
+insert into portal_inbox_messages values('00000000-0000-4000-8000-000000000001','owner@example.invalid','{}',true,1,'inbox-valid','buyer@example.invalid','Received','<received>'),('00000000-0000-4000-8000-000000000002','other@example.invalid','{}',true,9,'other','other@example.invalid','Other','<other>');
+insert into portal_inbox_sent_messages values('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','owner@example.invalid','owner@example.invalid','Sent subject','<sent>');
+insert into portal_inbox_sent_uids values('00000000-0000-4000-8000-000000000003','owner@example.invalid','Sent',41,'sent-valid',now());
+insert into portal_inbox_outbox values('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000001','sent','{"from":"owner@example.invalid","subject":"Hub sent"}','<hub>');`);
+await db.exec(await fs.readFile('supabase/migrations/20261217190000_inbox_original_sent.sql','utf8'));
+const call=async(id,sent=null)=>(await db.query('select inbox_original_source($1,$2) value',[id,sent])).rows[0].value;
+const id='00000000-0000-4000-8000-000000000001';assert.equal((await call(id)).folder,'INBOX');const sent=await call(id,'00000000-0000-4000-8000-000000000003');assert.equal(sent.imap_uid,41);assert.equal(sent.subject,'Sent subject');assert.equal((await call(id,'00000000-0000-4000-8000-000000000004')).message_id,'<hub>');assert.equal(await call(id,'00000000-0000-4000-8000-000000000009'),null);await assert.rejects(call('00000000-0000-4000-8000-000000000002'),/Mailbox owner/);await db.exec('set role anon');await assert.rejects(call(id),/permission denied/);await db.close();console.log('PASS original-source SQL: owner/MFA guard, exact Sent snapshot, received/Sent UID isolation, Hub RFC ID, unrelated snapshot rejection and anonymous denial');
