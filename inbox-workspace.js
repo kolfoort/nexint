@@ -1,4 +1,4 @@
-import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original1';
+import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original2';
 import {renderDraftReview} from './inbox-review.js?v=20261216-review-cards1';
 import {prepareInboxAutoDraft} from './inbox-auto-draft.js?v=20261216-auto-draft1';
 import {mountInboxContacts} from './inbox-contacts.js?v=20261215-contacts1';
@@ -23,7 +23,7 @@ export async function mountInbox(container,{db,member,notice}){
   const m=detail?.message,pre=root.querySelector('.inbox-intake-grid .inbox-original');
   if(!m||!pre||!state.owner||m.flags?.includes('outgoing_draft'))return;
   const id=m.id;let result=originalCache.get(id);
-  if(!originalCache.has(id)){try{result=await edge('original',{id});originalCache.set(id,result)}catch{return;}}
+  if(!originalCache.has(id)){try{result=await edge('original',{id});originalCache.set(id,result)}catch{if(detail?.message.id===id&&pre.isConnected){const note=document.createElement('p');note.className='inbox-note';note.textContent='Original formatting is temporarily unavailable. The text is shown below.';pre.before(note);}return;}}
   if(abort.signal.aborted||detail?.message.id!==id||!pre.isConnected||!result?.html)return;
   const frame=document.createElement('iframe');frame.title=t('original');frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';frame.style.cssText='width:100%;height:650px;border:0;background:white;display:block';frame.srcdoc=inboxOriginalDocument(result.html,result.images);
   const fallback=document.createElement('details'),label=document.createElement('summary');label.textContent=t('viewReceived')+' · text';pre.before(frame,fallback);fallback.append(label,pre);
