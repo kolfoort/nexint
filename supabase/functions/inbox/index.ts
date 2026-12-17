@@ -150,7 +150,7 @@ Deno.serve(async req=>{
    if(!owner)return reply(403,{error:'Mailbox owner required'});
    const record=checked(await caller.rpc('inbox_message',{p_id:b.id})).message;
    if(!record||record.mailbox!==mailbox||record.flags?.includes('outgoing_draft')||record.in_server_inbox===false)return reply(409,{error:'Original is not available in this inbox'});
-   try{return reply(200,{...await readInboxOriginal({client:imap(mailbox),message:record,parse:simpleParser}),sent:false})}catch{return reply(502,{error:'Original formatting could not be loaded. The stored text remains available.'})}
+   try{return reply(200,{...await readInboxOriginal({client:imap(mailbox),message:record,parse:simpleParser}),sent:false})}catch(e){console.warn(JSON.stringify({event:'original_view_failed',code:/^ORIGINAL_[A-Z_]+$/.test(e?.message||'')?e.message:'ORIGINAL_READ'}));return reply(502,{error:'Original formatting could not be loaded. The stored text remains available.'})}
   }
   if(b.action==='attachment'){
    const path=checked(await caller.rpc('inbox_attachment_path',{p_attachment:b.id}));const file=await server.storage.from(bucket).createSignedUrl(path,60,{download:true});return reply(200,{url:checked(file).signedUrl});
