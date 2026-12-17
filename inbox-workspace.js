@@ -1,4 +1,4 @@
-import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original4';
+import {inboxOriginalDocument} from './inbox-original.js?v=20261217-original5';
 import {renderDraftReview} from './inbox-review.js?v=20261216-review-cards1';
 import {prepareInboxAutoDraft} from './inbox-auto-draft.js?v=20261216-auto-draft1';
 import {mountInboxContacts} from './inbox-contacts.js?v=20261215-contacts1';
