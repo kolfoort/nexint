@@ -3,7 +3,7 @@ import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import './hub-mobile.js?v=20261213-app1';
 import {accountRoleLabel} from './staff-role-labels.js?v=20261209-director1';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
-import {mountInbox} from './inbox-workspace.js?v=20261217-original6';
+import {mountInbox} from './inbox-workspace.js?v=20261217-notice1';
 import {mountOperational} from './operational-workspace.js?v=20261216-hub-audit1';
 import {operationText as ot} from './operational-copy.js?v=20261205-finance-round1';
 import {mountOperations} from './operations-workspace.js?v=20261206-mailboxes2';
@@ -28,7 +28,7 @@ function managementTabs(root){const nav=node('nav',undefined,'management-tabs');
 function accountView(){title('Account & beveiliging.','Je persoonlijke toegang tot Nexora.');const p=panel('Ingelogd als');const email=node('p',member.email);email.dataset.workspaceRaw='';p.append(email,node('p',accountRoleLabel(member)));$('view').append(p,card('Beveiliging','Authenticatortoegang en herstelprocedure.','account-security.html'),panel('Taal','Je taal wijzig je met de vlaggetjes rechtsboven.'));}
 function panel(title,body){const p=node('section',undefined,'panel');p.append(node('h2',title));if(body)p.append(node('p',body));return p}
 function title(text,description){$('view').append(node('span','NEXORA INTERNATIONAL','eyebrow'),node('h1',text),node('p',description,'lead'))}
-let noticeTimer;function notice(text,tone='info'){clearTimeout(noticeTimer);const status=$('status');status.textContent=text||'';status.hidden=!text;status.className='workspace-notice '+(tone==='success'?'is-success':'');if(text&&tone==='success')noticeTimer=setTimeout(()=>{status.textContent='';status.hidden=true},4500)}
+let noticeTimer;function notice(text,tone='info'){clearTimeout(noticeTimer);const status=$('status');status.textContent=text||'';status.hidden=!text;status.className='workspace-notice '+(tone==='success'?'is-success':'');if(text)noticeTimer=setTimeout(()=>{status.textContent='';status.hidden=true},tone==='error'?9000:4500)}
 async function rows(table,columns,order='created_at'){let all=[];for(let from=0;;from+=200){const data=check(await db.from(table).select(columns).order(order,{ascending:false}).range(from,from+199));all.push(...data);if(data.length<200)return livePortalRows(all)}}
 async function load(){failures=[];agreements=[];requests=[];uploads=[];const work=agreementSources.map(async([table,label,url])=>{try{agreements.push(...(await rows(table,'id,recipient,status,revision,transaction_code,data,created_at')).map(a=>agreementRow(a,label,url)))}catch{failures.push(label)}});
 work.push((async()=>{try{const list=await rows('portal_mcnda_versions','id,thread_id,revision,status,created_at');agreements.push(...list.map(a=>({...a,title:'MCNDA / eigen JVA',reference:a.id,type:'MCNDA / JVA',url:'mcnda-agreements.html?id='+encodeURIComponent(a.id)})))}catch{failures.push('MCNDA / eigen JVA')}})());
