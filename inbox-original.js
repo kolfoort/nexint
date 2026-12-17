@@ -29,8 +29,8 @@ export function inboxOriginalDocument(html,images=[],Parser=globalThis.DOMParser
   if(!allowed.has(el.localName)){el.remove();continue;}
   const src=el.localName==='img'?el.getAttribute('src')||'':'';
   for(const a of [...el.attributes])if(!attrs.has(a.name.toLowerCase()))el.removeAttribute(a.name);
-  if(el.localName==='img'){const cid=/^cid:(.+)$/i.exec(src),data=cid?inline.get(cid[1].toLowerCase()):null;if(data)el.setAttribute('src',data);else el.setAttribute('alt',el.getAttribute('alt')||'[External image blocked]');}
+  if(el.localName==='img'){const cid=/^cid:(.+)$/i.exec(src),data=cid?inline.get(cid[1].toLowerCase()):null;if(data)el.setAttribute('src',data);else if(['https://nexint.eu/nexora-email-logo.png','https://www.nexint.eu/nexora-email-logo.png'].includes(src)){el.setAttribute('src',src);el.setAttribute('referrerpolicy','no-referrer');}else el.setAttribute('alt',el.getAttribute('alt')||'[External image blocked]');}
  }
- const policy="default-src 'none'; script-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
+ const policy="default-src 'none'; script-src 'none'; img-src data: https://nexint.eu/nexora-email-logo.png https://www.nexint.eu/nexora-email-logo.png; style-src 'unsafe-inline'; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
  return '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><meta name="referrer" content="no-referrer"><style>body{margin:12px;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}</style>'+[...doc.head.querySelectorAll('style')].map(n=>n.outerHTML).join('')+'</head><body>'+doc.body.innerHTML+'</body></html>';
 }
