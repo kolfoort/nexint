@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {Readable} from 'node:stream';
+import {JSDOM} from 'jsdom';
+import {readInboxOriginal,inboxOriginalDocument} from '../inbox-original.js';
+const message={uid_validity:'4',imap_uid:7,sender:'legal@example.invalid',subject:'Reply',message_id:'<fixture>'};
+let released=0,loggedOut=0;const downloads=[];
+const client={mailbox:{uidValidity:4},async connect(){},async getMailboxLock(path,options){assert.equal(path,'INBOX');assert.equal(options.readOnly,true);return{release(){released++}}},async fetchOne(uid,query,options){assert.equal(uid,'7');assert.equal(options.uid,true);return{headers:new Uint8Array([1]),bodyStructure:{type:'multipart/related',childNodes:[{type:'text/html',part:'1'},{type:'image/png',part:'2',id:'<logo>'},{type:'application/pdf',part:'3',disposition:'attachment'}]}}},async download(uid,part,options){downloads.push(part);return{content:Readable.from([Buffer.from(part==='1'?'<table><tr><td style="color:red">Kerstin<img src="cid:logo"></td></tr></table>':'image')])}},async logout(){loggedOut++}};
+const parse=async()=>({from:{value:[{address:message.sender}]},subject:'Reply',messageId:'<fixture>'});
+const result=await readInboxOriginal({client,message,parse});assert.deepEqual(downloads,['1','2']);assert.equal(result.images[0].cid,'logo');assert.equal(released,1);assert.equal(loggedOut,1);
+await assert.rejects(()=>readInboxOriginal({client,message:{...message,message_id:'<other>'},parse}),/IDENTITY/);assert.equal(released,2);assert.equal(loggedOut,2);
+const window=new JSDOM('').window;
+const html=inboxOriginalDocument(result.html+'<script>alert(1)</script><meta http-equiv="refresh" content="0;url=https://evil.invalid"><iframe src="https://evil.invalid"></iframe><img src="https://tracker.invalid/pixel" onerror="x()"><a href="https://evil.invalid">link</a><form action="https://evil.invalid"><input></form>',result.images,window.DOMParser);
+const doc=new window.DOMParser().parseFromString(html,'text/html');assert.equal(doc.querySelectorAll('script,iframe,form,input').length,0);assert.equal(doc.querySelectorAll('[href],[onerror]').length,0);assert.equal(doc.querySelectorAll('meta[http-equiv=refresh]').length,0);assert.ok(doc.querySelector('td').getAttribute('style').includes('color:red'));assert.ok(doc.querySelector('img').src.startsWith('data:image/png;base64,'));assert.ok(!html.includes('tracker.invalid'));assert.ok(html.includes("default-src 'none'"));
+console.log('PASS original MIME identity, read-only access, CID images, attachment exclusion, resource cleanup and isolated HTML sanitization');

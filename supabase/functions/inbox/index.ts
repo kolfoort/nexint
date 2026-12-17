@@ -1,3 +1,4 @@
+import {readInboxOriginal} from '../../../inbox-original.js';
 import {syncSentMailbox,parseInboxSourceSafely,syncSourceRecovery} from '../../../inbox-sent-sync.js';
 import {parseStreamedMessage} from './inbox-stream-source.js';
 import {inboxAssessmentReference,inboxAssessmentContext} from '../../../inbox-assessment.js';
@@ -145,6 +146,12 @@ Deno.serve(async req=>{
  const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox}),access=await caller.rpc('inbox_mailboxes'),owner=security.data.admin&&!access.error&&Array.isArray(access.data)&&access.data.some((item:any)=>item.address===mailbox&&item.owner===true);
  try{
   if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'All INBOX messages reconciled in batches of 10; inbox only'})}
+  if(b.action==='original'){
+   if(!owner)return reply(403,{error:'Mailbox owner required'});
+   const record=checked(await caller.rpc('inbox_message',{p_id:b.id})).message;
+   if(!record||record.mailbox!==mailbox||record.flags?.includes('outgoing_draft')||record.in_server_inbox===false)return reply(409,{error:'Original is not available in this inbox'});
+   try{return reply(200,{...await readInboxOriginal({client:imap(mailbox),message:record,parse:simpleParser}),sent:false})}catch{return reply(502,{error:'Original formatting could not be loaded. The stored text remains available.'})}
+  }
   if(b.action==='attachment'){
    const path=checked(await caller.rpc('inbox_attachment_path',{p_attachment:b.id}));const file=await server.storage.from(bucket).createSignedUrl(path,60,{download:true});return reply(200,{url:checked(file).signedUrl});
   }
