@@ -14,3 +14,5 @@ const doc=new window.DOMParser().parseFromString(html,'text/html');assert.equal(
 console.log('PASS original MIME identity, read-only access, CID images, attachment exclusion, resource cleanup and isolated HTML sanitization');
 
 const brand=inboxOriginalDocument('<img src="https://nexint.eu/nexora-email-logo.png"><img src="https://nexint.eu/nexora-email-logo.png?tracking=1">',[],window.DOMParser);const branded=new window.DOMParser().parseFromString(brand,'text/html');assert.equal(branded.querySelectorAll('img[src]').length,1);assert.ok(branded.querySelector('img').src.startsWith('data:image/png;base64,'));
+
+const missingCid='<table><tr><td><img alt="NEXORA" src="cid:missing-image"></td></tr></table>';const own=inboxOriginalDocument(missingCid,[],window.DOMParser,"legal@nexint.eu"),other=inboxOriginalDocument(missingCid,[],window.DOMParser,"outside@example.invalid");assert.ok(new window.DOMParser().parseFromString(own,"text/html").querySelector("img").src.startsWith("data:image/png;base64,"));assert.equal(new window.DOMParser().parseFromString(other,"text/html").querySelector("img").hasAttribute("src"),false);
