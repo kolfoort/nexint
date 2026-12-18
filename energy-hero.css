@@ -16,3 +16,6 @@
 .energy-hero-toggle[hidden]{display:none}
 html[dir=rtl] .energy-hero::before{background:linear-gradient(270deg,rgba(0,20,40,.82),rgba(0,25,48,.48) 48%,rgba(0,25,48,.12))}
 @media(max-width:767px){.energy-hero{min-height:480px;min-height:68svh}.energy-hero.energy-hero-home{min-height:650px;min-height:84svh}.energy-hero-content{padding:60px 24px 96px}.energy-hero h1{font-size:clamp(38px,9vw,62px);line-height:1.08}.energy-hero .energy-hero-lead,.energy-hero .lead{font-size:16px;line-height:1.6}.energy-hero::before{background:linear-gradient(90deg,rgba(0,20,40,.72),rgba(0,25,48,.38)),linear-gradient(0deg,rgba(0,20,40,.4),transparent)}.energy-hero-toggle{inset-inline-end:20px;bottom:20px}}
+
+/* Header playback remains automatic; no visible playback control in public headers. */
+.energy-hero-toggle{display:none!important}

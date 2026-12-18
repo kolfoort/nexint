@@ -1,7 +1,7 @@
 const hero = document.querySelector('.energy-hero');
 const video = hero?.querySelector('video');
 const button = hero?.querySelector('.energy-hero-toggle');
-if (video && button) {
+if (video) {
   const lang = document.documentElement.lang.split('-')[0];
   const labels = ({en:['Pause video','Play video'],nl:['Video pauzeren','Video afspelen'],de:['Video pausieren','Video abspielen'],es:['Pausar vídeo','Reproducir vídeo'],ar:['إيقاف الفيديو مؤقتًا','تشغيل الفيديو']})[lang] || ['Pause video','Play video'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,10 +12,7 @@ if (video && button) {
   let userPaused = state.paused === true;
   let inView = true;
   let failed = false;
-  const update = () => {
-    button.textContent = `${video.paused ? '▶' : 'Ⅱ'} ${labels[video.paused ? 1 : 0]}`;
-    button.setAttribute('aria-label', labels[video.paused ? 1 : 0]);
-  };
+  const update = () => { if (button) button.hidden = true; };
   const save = () => { try { sessionStorage.setItem(key, JSON.stringify({paused:userPaused,time:video.currentTime})); } catch {} };
   const canAutoPlay = () => !reduced.matches && !navigator.connection?.saveData && !userPaused && !document.hidden && inView;
   async function play() {
@@ -31,15 +28,15 @@ if (video && button) {
     if (Number.isFinite(state.time) && Number.isFinite(video.duration)) video.currentTime = state.time % video.duration;
     state = {};
   }, {once:true});
-  button.hidden = false;
-  button.addEventListener('click', () => {
+  if (button) button.hidden = true;
+  button?.addEventListener('click', () => {
     userPaused = !video.paused;
     if (userPaused) video.pause(); else void play();
     save();
   });
   video.addEventListener('play', update);
   video.addEventListener('pause', update);
-  video.addEventListener('error', () => { failed = true; button.hidden = true; });
+  video.addEventListener('error', () => { failed = true; if (button) button.hidden = true; });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { save(); video.pause(); } else if (canAutoPlay()) void play();
   });
