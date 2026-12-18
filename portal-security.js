@@ -17,7 +17,7 @@ export async function ensurePortalSecurity(db){
  if(result.data.mfa_deferred&&!result.data.enrolled){
   if(!existingPrompt){
    const copy=({en:['Secure your account','Set up two-step verification'],nl:['Beveilig je account','Tweestapsverificatie instellen'],de:['Konto schützen','Zwei-Faktor-Authentifizierung einrichten'],es:['Protege tu cuenta','Configurar verificación en dos pasos'],ar:['حماية حسابك','إعداد التحقق بخطوتين']})[getLanguage()]||['Secure your account','Set up two-step verification'];
-   const box=document.createElement('aside');box.id=pendingId;box.className='panel';box.style.cssText='margin:16px 0;padding:16px 20px;border-left:3px solid #c9a227;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap';
+   const box=document.createElement('section');box.id=pendingId;box.className='panel';box.style.cssText='margin:16px 0;padding:16px 20px;border-left:3px solid #c9a227;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap';
    const title=document.createElement('strong');title.textContent=copy[0];const a=document.createElement('a');a.className='button secondary';a.href=securityDestination();a.textContent=copy[1];box.append(title,a);document.querySelector('main')?.prepend(box);
   }
  }else existingPrompt?.remove();
