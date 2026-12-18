@@ -198,3 +198,14 @@
 @media(max-width:600px){.inbox-review-cards{padding:15px}.inbox-review-cards .review-check{grid-template-columns:1fr;padding:12px}.review-check-badge{justify-self:start}}
 
 .inbox-root .inbox-review-check{margin:24px 0}.inbox-root .inbox-review-check [data-review-output]:not(:empty){margin-top:16px}
+
+/* Shared mailbox toolbar: select and actions share the same lower edge. */
+.inbox-root .crm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.inbox-root .crm-head>.inbox-heading{display:block;flex:1 1 240px;min-width:0}
+.inbox-root .crm-head>.inbox-toolbar{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;flex:0 1 auto}
+.inbox-root .inbox-toolbar .inbox-mailbox-label{display:grid;grid-column:auto;grid-row:auto;align-self:auto;margin:0;width:360px;max-width:100%;flex:0 1 360px}
+.inbox-root .inbox-toolbar .crm-actions{display:flex;align-items:stretch;flex-wrap:nowrap;gap:10px;margin:0}
+.inbox-root .inbox-toolbar select,.inbox-root .inbox-toolbar button{min-height:50px;margin:0}
+.inbox-root .inbox-toolbar button{white-space:nowrap}
+@media(max-width:1250px){.inbox-root .crm-head{flex-direction:column;align-items:stretch}.inbox-root .crm-head>.inbox-heading{flex:auto}.inbox-root .crm-head>.inbox-toolbar{justify-content:flex-start}.inbox-root .inbox-toolbar .inbox-mailbox-label{flex:1 1 360px}}
+@media(max-width:760px){.inbox-root .crm-head>.inbox-toolbar{flex-wrap:wrap}.inbox-root .inbox-toolbar .inbox-mailbox-label{flex-basis:100%;width:100%}.inbox-root .inbox-toolbar .crm-actions{width:100%;flex-wrap:wrap}.inbox-root .inbox-toolbar button{flex:1 1 auto;min-height:46px}}
