@@ -1,4 +1,4 @@
-import {protectForm,hasUnsavedChanges,confirmDiscardChanges} from './workspace-edit-guard.js?v=20261216-hub-audit1';
+import {protectForm,hasUnsavedChanges,confirmDiscardChanges} from './workspace-edit-guard.js?v=20261218-compose1';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {downloadHRDocument} from './hr-download.js?v=20261205-hr-layout1';
 import {mountOperational} from './operational-workspace.js?v=20261216-hub-audit1';

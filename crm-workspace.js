@@ -1,4 +1,4 @@
-import {protectForm,hasUnsavedChanges,confirmDiscardChanges} from './workspace-edit-guard.js?v=20261216-hub-audit1';
+import {protectForm,hasUnsavedChanges,confirmDiscardChanges} from './workspace-edit-guard.js?v=20261218-compose1';
 import {sourceRows,readSource} from './request-source.js?v=20261216-source1';
 import {choiceField,leadSections,leadRoleChoices,leadProductChoices,legacyContactValues,channelField,bindChannels,readChannels,roleNames} from './crm-lead-editor.js?v=20261215-channels2';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-registrations1';
