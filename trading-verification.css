@@ -15,3 +15,34 @@
 .supply-breadcrumb{padding-block:26px;font-size:12px;color:var(--copy)}.supply-breadcrumb a{text-decoration:underline;text-underline-offset:4px}.supply-breadcrumb+section .section{padding-top:45px}
 
 .supply-title{font:400 clamp(34px,3vw,44px)/1.15 Georgia,serif;letter-spacing:-.02em;margin:0 0 24px;color:var(--ink)}
+/* Nexora public pages: navy surfaces, gold accents, light typography. */
+body{background:#061a2f;color:#fff}
+main{background:#061a2f;color:#fff}
+main .intro,main .terminal-section,main .faq-section{background:#061a2f}
+main .light-section{background:#081f37}
+main .process-section{background:#04182c}
+main .enquiry-section{background:#081f37;border-top:1px solid rgba(255,255,255,.14)}
+main .kicker{color:#e2b650}
+main .intro p:not(.kicker),main .terminal-section p:not(.kicker),main .faq-items p,main .supply-layout>div>p,main .enquiry-inner p:not(.kicker){color:#cbd4de}
+main .intro .lead-copy,main .terminal-section .lead-copy{color:#f3f5f8!important}
+main .section-heading>p{color:#cbd4de}
+main .verification-grid article{background:#0b2945;border-color:rgba(255,255,255,.16)}
+main .card-number{color:#e2b650}
+main .verification-grid h3{color:#fff}
+main .verification-grid p{color:#cbd4de}
+main .inline-link{color:#fff;border-color:#d9a92d}
+main .inline-link:hover{color:#e2b650}
+main .faq-items details{border-color:rgba(255,255,255,.18)}
+main .faq-items summary{color:#fff}
+main .faq-items summary::after{color:#e2b650}
+main .supply-title{color:#fff}
+main .supply-fields label{color:#f3f5f8}
+main .supply-fields input,main .supply-fields select,main .supply-fields textarea{background:#061a2f;color:#fff;border-color:#506477;color-scheme:dark}
+main .supply-fields input::placeholder,main .supply-fields textarea::placeholder{color:#9eafbf;opacity:1}
+main .form-explainer,main #offer-review p{color:#cbd4de}
+main #offer-review{border-color:#506477}
+main #offer-review h3{color:#fff}
+main #offer-summary{background:#061a2f;border:1px solid #506477;color:#f3f5f8}
+main .download-offer{color:#e2b650}
+main .supply-breadcrumb{color:#cbd4de}
+main .supply-breadcrumb a{color:#e2b650}
