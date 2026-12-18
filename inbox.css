@@ -213,3 +213,5 @@
 .inbox-root .inbox-connection-options{margin:0}.inbox-root .inbox-connection-options summary{font:13px/1.5 Arial;color:#60748a;cursor:pointer}.inbox-root .inbox-connection-options button{margin-top:10px}
 
 .inbox-root .inbox-compose-signature{margin:18px 0;max-width:100%;overflow:hidden}.inbox-root .inbox-compose-signature iframe{max-width:100%}@media(max-width:600px){.inbox-root .inbox-compose-signature iframe{height:650px!important}}
+
+.inbox-root .inbox-new-composition .inbox-reply-actions{display:none}.inbox-root [data-composition-save-status]{font-size:13px;color:#60748a;min-height:20px}
