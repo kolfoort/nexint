@@ -235,7 +235,7 @@ footer{
 /* Compact home catalogue and dedicated product pages. */
 .catalogue-overview{border-bottom:1px solid var(--line)}
 .catalogue-intro{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:30px}
-.catalogue-intro h2{margin:0;font:500 clamp(34px,4vw,48px)/1.08 Georgia,serif}.catalogue-intro h2 span{color:var(--gold)}
+.catalogue-intro h2,.catalogue-intro h1{margin:0;font:500 clamp(34px,4vw,48px)/1.08 Georgia,serif}.catalogue-intro h2 span,.catalogue-intro h1 span{color:var(--gold)}
 .catalogue-intro p{max-width:390px;margin:0;color:var(--muted);font-size:15px;line-height:1.6}
 .catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .catalogue-card{display:flex;flex-direction:column;overflow:hidden;background:var(--navy2);border:1px solid var(--line)}
