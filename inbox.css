@@ -209,3 +209,5 @@
 .inbox-root .inbox-toolbar button{white-space:nowrap}
 @media(max-width:1250px){.inbox-root .crm-head{flex-direction:column;align-items:stretch}.inbox-root .crm-head>.inbox-heading{flex:auto}.inbox-root .crm-head>.inbox-toolbar{justify-content:flex-start}.inbox-root .inbox-toolbar .inbox-mailbox-label{flex:1 1 360px}}
 @media(max-width:760px){.inbox-root .crm-head>.inbox-toolbar{flex-wrap:wrap}.inbox-root .inbox-toolbar .inbox-mailbox-label{flex-basis:100%;width:100%}.inbox-root .inbox-toolbar .crm-actions{width:100%;flex-wrap:wrap}.inbox-root .inbox-toolbar button{flex:1 1 auto;min-height:46px}}
+
+.inbox-root .inbox-connection-options{margin:0}.inbox-root .inbox-connection-options summary{font:13px/1.5 Arial;color:#60748a;cursor:pointer}.inbox-root .inbox-connection-options button{margin-top:10px}
