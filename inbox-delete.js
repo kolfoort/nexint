@@ -31,6 +31,6 @@ export function mergeDeletedItems(server,items,{query='',offset=0,since=null,unt
 export async function listDeletedMailbox({listTrash,makeClient,caller,checked,mailbox,body}){
 const offset=Math.max(0,Number(body.offset)||0);if(offset>5000)throw Error('Narrow the search to continue');
 const items=checked(await caller.rpc('inbox_trash_items',{p_mailbox:mailbox}));let messages=[],server;
-for(let page=0;page<=offset+50;page+=50){server=await listTrash({makeClient,query:body.query,offset:page,since:body.since,until:body.until,files:body.files===true});messages.push(...server.messages.slice(0,50));if(server.messages.length<=50)break;}
+for(let page=0;page<=offset+50;page+=50){server=await listTrash({makeClient,query:body.query,offset:page,since:body.since,until:body.until,files:body.files===true});messages.push(...server.messages.slice(0,page>=offset?51:50));if(page>=offset||server.messages.length<=50)break;}
 return mergeDeletedItems({...server,messages},items,{query:body.query,offset,since:body.since,until:body.until,files:body.files===true});
 }
