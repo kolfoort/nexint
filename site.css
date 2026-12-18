@@ -307,3 +307,7 @@ main img:not(.logo):not(.language-flag img),.media-grid img,.gallery img{
 
 /* Nexora mobile navigation: comfortable branded touch target. */
 @media(max-width:1450px){.nav>.menu-toggle{width:48px;min-width:48px;height:48px;padding:11px;border:1px solid #c9a227;border-radius:12px;background:#002040;color:#c9a227;box-shadow:none}.nav>.menu-toggle span{height:2px;margin:5px 0;border-radius:2px}.nav>.menu-toggle:hover,.nav>.menu-toggle[aria-expanded=true]{background:#0b355a}.nav>.menu-toggle:focus-visible{outline:3px solid #c9a227;outline-offset:3px}}
+
+/* Footer: legal text left, media immediately before privacy on the right. */
+.footer-legal>.footer-links{display:flex;align-items:center;justify-content:flex-end;gap:24px;flex-wrap:wrap;margin-inline-start:auto}.footer-legal>.footer-links a{white-space:nowrap}@media(max-width:640px){.footer-legal>.footer-links{margin-inline-start:0;justify-content:flex-start;gap:20px}}
+@media(min-width:641px){.footer-legal>.footer-links{padding-inline-end:60px}}
