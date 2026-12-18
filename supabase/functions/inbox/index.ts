@@ -1,3 +1,4 @@
+import {listInboxTrash,readInboxTrash,testInboxConnection} from '../../../inbox-trash.js';
 import {readInboxOriginal} from '../../../inbox-original.js';
 import {syncSentMailbox,parseInboxSourceSafely,syncSourceRecovery} from '../../../inbox-sent-sync.js';
 import {parseStreamedMessage} from './inbox-stream-source.js';
@@ -145,6 +146,15 @@ Deno.serve(async req=>{
  if(security.error||!security.data?.active||!security.data?.allowed)return reply(403,{error:'Active account with MFA required'});
  const cfg=await rpc('inbox_mailbox_context',{p_mailbox:mailbox}),access=await caller.rpc('inbox_mailboxes'),owner=!access.error&&Array.isArray(access.data)&&access.data.some((item:any)=>item.address===mailbox&&item.owner===true);
  try{
+  if(['trash-list','trash-read','connection-test'].includes(b.action)){
+   if(!owner)return reply(403,{error:'Mailbox owner required'});
+   try{
+    const makeClient=()=>imap(mailbox);
+    if(b.action==='trash-list')return reply(200,await listInboxTrash({makeClient,query:b.query,offset:b.offset,since:b.since,until:b.until,files:b.files===true}));
+    if(b.action==='trash-read')return reply(200,await readInboxTrash({makeClient,uid:b.uid,validity:b.validity,parse:simpleParser,readOriginal:readInboxOriginal}));
+    return reply(200,await testInboxConnection({makeClient,makeTransport:()=>nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:mailbox,pass:smtpPassword(mailbox)},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}})}));
+   }catch{return reply(502,{error:'Mailbox connection needs attention. No message was sent or deleted.'});}
+  }
   if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'All INBOX messages reconciled in batches of 10; inbox only'})}
   if(b.action==='original'){
    if(!owner)return reply(403,{error:'Mailbox owner required'});
