@@ -52,7 +52,7 @@ export async function mountHubNotifications({db}){
  }
  bell.onclick=()=>show().catch(()=>{});
  await Promise.allSettled([refresh(),setup()]);timer=setInterval(refresh,60000);
- document.addEventListener('visibilitychange',refresh);window.addEventListener('focus',refresh);window.addEventListener('nexora-language-change',updateLabel);
+ document.addEventListener('visibilitychange',refresh);window.addEventListener('focus',refresh);window.addEventListener('nexora-inbox-updated',refresh);window.addEventListener('nexora-language-change',updateLabel);
  const logout=document.getElementById('logout');if(logout){const original=logout.onclick;logout.onclick=async event=>{try{await unsubscribe();}catch{/* Signing out must remain available offline. */}stopped=true;clearInterval(timer);return original?.call(logout,event);};}
  db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){stopped=true;clearInterval(timer);bell.remove();dialog?.close();navigator.clearAppBadge?.().catch(()=>{});}});
 }
