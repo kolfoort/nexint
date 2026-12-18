@@ -1,6 +1,6 @@
 import {createRouteGuard,hasUnsavedChanges} from './workspace-edit-guard.js?v=20261218-compose1';
 import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
-import './hub-mobile.js?v=20261213-app1';
+import './hub-mobile.js?v=20261218-hubbrand1';
 import {accountRoleLabel} from './staff-role-labels.js?v=20261209-director1';
 import {livePortalRows,livePortalState,isTestCompany} from './portal-record-visibility.js?v=20261208-clean-records1';
 import {mountInbox} from './inbox-workspace.js?v=20261218-delete3';
