@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {inboxPreviewPayload,inboxPreviewSignature} from '../inbox-preview.js';
+import {inboxMail,INBOX_TEMPLATE_VERSION} from '../inbox-core.js';
+const original={from:'jp@kolfoort.com',brand:'kolfoort',to:'',cc:'unfinished@',bcc:[],subject:'',body:'Testing signature',language:'en',template_version:INBOX_TEMPLATE_VERSION};
+assert.throws(()=>inboxMail(original));
+const display=inboxPreviewPayload(original),mail=inboxMail(display,{preview:true});
+assert.ok(mail.html.includes('Testing signature'));
+assert.equal(original.to,'');assert.equal(original.cc,'unfinished@');
+assert.throws(()=>inboxMail(original));
+const document=new JSDOM(mail.html).window.document;
+const sig=inboxPreviewSignature(document);
+assert.ok(sig.textContent.includes('J.P. Kolfoort'));
+assert.ok(!sig.textContent.includes('Testing signature'));
+const valid={...original,to:'person@example.com',cc:['copy@example.com']};
+assert.equal(inboxPreviewPayload(valid).to,valid.to);
+assert.deepEqual(inboxPreviewPayload(valid).cc,valid.cc);
+console.log('PASS incomplete-address preview, real render, signature extraction and unchanged send validation. No email sent.');
