@@ -1,3 +1,4 @@
+import {inboxSendBuffer} from '../../../inbox-send-buffer.js';
 import {syncInboxSeen,setInboxSeen} from '../../../inbox-seen-sync.js';
 import {listInboxTrash,readInboxTrash,testInboxConnection} from '../../../inbox-trash.js';
 import {readInboxOriginal} from '../../../inbox-original.js';
@@ -98,11 +99,13 @@ async function sendApproved(jobId:string,actor:string){
    const downloaded=checked(await server.storage.from(bucket).download(file.object_path));const bytes=new Uint8Array(await downloaded.arrayBuffer());
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
    if(bytes.byteLength!==file.bytes||hash!==file.sha256)throw Error('Approved attachment changed');
-   outgoingAttachments.push({filename:file.name,content:Buffer.from(bytes),contentType:file.mime_type,contentDisposition:'attachment'});
+   outgoingAttachments.push({filename:file.name,content:Buffer.from(bytes.buffer,bytes.byteOffset,bytes.byteLength),contentType:file.mime_type,contentDisposition:'attachment'});
   }
+  console.info(JSON.stringify({event:'inbox_send_stage',stage:'mime_start',job:j.id,attachment_bytes:(j.payload.attachments||[]).reduce((n,f)=>n+f.bytes,0)}));
   const composer=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'});
   const built=await composer.sendMail({from:profile.name+' <'+j.payload.from+'>',to:j.payload.to,cc:j.payload.cc||[],bcc:j.payload.bcc||[],...content,messageId:j.smtp_message_id,...(j.payload.in_reply_to?{inReplyTo:j.payload.in_reply_to,references:[j.payload.in_reply_to]}:{}),headers:{'X-Nexora-Approval':j.id,'X-Auto-Response-Suppress':'All'},attachments:[...outgoingAttachments,...(inboxSignatureImage(j.payload)?[{filename:'jp-handtekening.png',content:Buffer.from(inboxSignatureImage(j.payload)!,'base64'),contentType:'image/png',contentDisposition:'inline',cid:'jp-handwritten@'+j.payload.from.split('@')[1]}]:[])],disableFileAccess:true,disableUrlAccess:true});
-  const recipients=inboxEnvelope(j.payload),wire=Buffer.from(inboxWithoutBcc(Buffer.from(built.message).toString('latin1')),'latin1');
+  const recipients=inboxEnvelope(j.payload),wire=inboxSendBuffer(built.message,{Buffer,stripHeaders:inboxWithoutBcc});
+  console.info(JSON.stringify({event:'inbox_send_stage',stage:'mime_ready',job:j.id,bytes:wire.byteLength}));
   const transport=nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:j.payload.from,pass:smtpPassword(j.payload.from)},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}});
   try{const sent=await transport.sendMail({envelope:{from:j.payload.from,to:recipients},raw:wire});if(sent.accepted?.length!==recipients.length||sent.rejected?.length)throw Error('Not all SMTP recipients accepted; do not retry automatically');accepted=true}finally{transport.close()}
   // Failure to save Sent must NEVER trigger a second SMTP transmission.

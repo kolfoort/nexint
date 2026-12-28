@@ -1,0 +1,10 @@
+import {Buffer} from 'node:buffer';import assert from 'node:assert/strict';
+import {inboxSendBuffer} from '../inbox-send-buffer.js';import {inboxWithoutBcc} from '../inbox-core.js';
+const body=Buffer.alloc(6317014,0x61);body[200]=0;body[201]=255;
+const h='From: sender@test\r\nTo: to@test\r\nBcc: private@test\r\n hidden@test\r\nSubject: test\r\n\r\n';
+const raw=Buffer.concat([Buffer.from(h),body]);let inspected=0;
+const result=inboxSendBuffer(raw,{Buffer,stripHeaders:s=>{inspected=s.length;return inboxWithoutBcc(s)}});
+assert.ok(inspected<1024);assert.ok(!result.subarray(0,result.indexOf('\r\n\r\n')).includes('Bcc:'));assert.deepEqual(result.subarray(result.indexOf('\r\n\r\n')+4),body);
+assert.equal(inboxSendBuffer(result,{Buffer,stripHeaders:inboxWithoutBcc}),result);
+assert.throws(()=>inboxSendBuffer(Buffer.from('invalid'),{Buffer,stripHeaders:inboxWithoutBcc}));
+console.log('PASS 6.317MB body byte-identical; only headers converted; Bcc removed; buffer reused when unchanged; malformed headers rejected.');
