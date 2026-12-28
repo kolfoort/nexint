@@ -1,0 +1,80 @@
+[
+  {
+    "payload": {
+      "from": "jp@kolfoort.com",
+      "brand": "kolfoort",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 6,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "8c8bcfc8947269814e2370cd4deb60a6e1e01d5538e1c85bfc35da5a34d55b28"
+  },
+  {
+    "payload": {
+      "from": "jp@kolfoort.com",
+      "brand": "kolfoort",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 9,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "a2504747188a24f3b409c312e93b6cba346fb7eb05b0ae1a91035115ea42f080"
+  },
+  {
+    "payload": {
+      "from": "jpk@nexint.eu",
+      "brand": "nexora",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 6,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "de8deba6dd86f75bb129aae84c1864f4853dd4bb66d1a99aecb9d97ec5f0ca1b"
+  },
+  {
+    "payload": {
+      "from": "jpk@nexint.eu",
+      "brand": "nexora",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 9,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "982140f948463ebe6a468a8e1cdf6b239b5be5419d3f2458e88e4b3cbc7a7b10"
+  },
+  {
+    "payload": {
+      "from": "info@nexint.eu",
+      "brand": "nexora",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 6,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "871089ef8319aac11cfd9d50c691cd969af6972c143278ec6a19735cba3b86e6"
+  },
+  {
+    "payload": {
+      "from": "info@nexint.eu",
+      "brand": "nexora",
+      "to": "test@example.invalid",
+      "subject": "Regression",
+      "body": "Hello,\n\nThank you.",
+      "language": "en",
+      "template_version": 9,
+      "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg=="
+    },
+    "hash": "a50e2a0344cb53e66cc1e19893ebc194224b0fe0f5b05630e86b50b659789688"
+  }
+]

@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {inboxMail,inboxSignatureImage,INBOX_TEMPLATE_VERSION} from '../inbox-core.js';
+const frozen=JSON.parse(fs.readFileSync(new URL('./fixtures/kolfoort-signature-legacy.json',import.meta.url)));
+for(const {payload,hash}of frozen)assert.equal(crypto.createHash('sha256').update(JSON.stringify(inboxMail(payload))).digest('hex'),hash,'Previously approved mail must keep its exact rendering');
+assert.equal(INBOX_TEMPLATE_VERSION,10);
+const payload={from:'jp@kolfoort.com',brand:'kolfoort',to:'test@example.invalid',subject:'New signature',body:'Hello,\n\nThank you.\n\nKind regards',language:'en',template_version:10};
+const mail=inboxMail(payload),doc=new JSDOM(mail.html).window.document;
+assert.equal(inboxSignatureImage(payload),null,'No handwritten image required or attached');
+assert.ok(doc.body.textContent.includes('J.P. Kolfoort | Director'));
+for(const [label,value]of [['Office','+31 (0)85 200 9082'],['Mobile','+31 (0)6 2551 8934'],['E-mail','jp@kolfoort.com'],['Website','kolfoort.com']]){const cell=[...doc.querySelectorAll('td')].find(x=>x.textContent===label);assert.ok(cell,label);assert.equal(cell.nextElementSibling.textContent,value);assert.equal(cell.style.fontWeight,'700');}
+assert.ok(doc.querySelector('a[href="tel:+31852009082"]'));
+assert.ok(doc.querySelector('a[href="tel:+31625518934"]'));
+assert.ok(doc.body.textContent.includes('Address'));
+assert.ok(doc.body.textContent.includes('CONFIDENTIALITY NOTICE:'));
+assert.ok(doc.body.textContent.includes('VERTROUWELIJKHEIDSVERKLARING:'));
+assert.equal(doc.querySelectorAll('img').length,0,'No old logo or autograph');
+assert.ok(!doc.body.textContent.includes('International commodity trading'));
+assert.ok(!mail.html.includes('JP_HANDWRITTEN'));
+assert.ok(mail.html.includes('#ff850a'));
+assert.ok(mail.text.includes('J.P. Kolfoort | Director'));
+assert.throws(()=>inboxMail({...payload,brand:'nexora'}));
+fs.writeFileSync(new URL('../../../output/email-signature/kolfoort-hub-preview.html',import.meta.url),mail.html);
+console.log('PASS new HTML/text signature, phone links, brand validation and exact legacy rendering. No mail sent.');
