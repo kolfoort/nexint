@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {inboxMail,inboxSignatureImage,INBOX_TEMPLATE_VERSION} from '../inbox-core.js';
 const frozen=JSON.parse(fs.readFileSync(new URL('./fixtures/kolfoort-signature-legacy.json',import.meta.url)));
 for(const {payload,hash}of frozen)assert.equal(crypto.createHash('sha256').update(JSON.stringify(inboxMail(payload))).digest('hex'),hash,'Previously approved mail must keep its exact rendering');
-assert.equal(INBOX_TEMPLATE_VERSION,10);
+assert.equal(INBOX_TEMPLATE_VERSION,11);
 const payload={from:'jp@kolfoort.com',brand:'kolfoort',to:'test@example.invalid',subject:'New signature',body:'Hello,\n\nThank you.\n\nKind regards',language:'en',template_version:10};
 const mail=inboxMail(payload),doc=new JSDOM(mail.html).window.document;
 assert.equal(inboxSignatureImage(payload),null,'No handwritten image required or attached');

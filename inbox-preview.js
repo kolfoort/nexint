@@ -1,4 +1,4 @@
-import {inboxAddresses} from './inbox-core.js?v=20261227-kolfoort1';
+import {inboxAddresses} from './inbox-core.js?v=20261228-typed1';
 // Display-only envelope. Never persist or submit this payload for approval.
 export function inboxPreviewPayload(payload){
  const addresses=value=>{try{return inboxAddresses(value)}catch{return []}};

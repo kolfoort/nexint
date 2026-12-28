@@ -1,0 +1,13 @@
+{
+  "payload": {
+    "from": "jpk@nexint.eu",
+    "brand": "nexora",
+    "to": "test@example.invalid",
+    "subject": "Legacy 10",
+    "body": "Hello",
+    "language": "en",
+    "template_version": 10,
+    "signature_png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+  },
+  "hash": "46a05c0142bf871b34deff5e90c85204ad66fece0783b1d891a404909f8cad82"
+}

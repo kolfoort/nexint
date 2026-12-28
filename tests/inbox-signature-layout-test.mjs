@@ -3,9 +3,9 @@ import {JSDOM} from 'jsdom';
 import {inboxMail,INBOX_TEMPLATE_VERSION} from '../inbox-core.js';
 import * as legacy from '../mail-signatures-v6.js';
 const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6ZQAAAABJRU5ErkJggg==';
-assert.equal(INBOX_TEMPLATE_VERSION,10);
+assert.equal(INBOX_TEMPLATE_VERSION,11);
 for(const from of ['info@nexint.eu','jpk@nexint.eu','jp@kolfoort.com']){
- const payload={from,to:'test@example.invalid',subject:'Layout test',body:'Beste Test,\n\nBedankt voor je bericht.',language:'nl',brand:from.endsWith('kolfoort.com')?'kolfoort':'nexora',template_version:from==='jp@kolfoort.com'?9:INBOX_TEMPLATE_VERSION,signature_png:png};
+ const payload={from,to:'test@example.invalid',subject:'Layout test',body:'Beste Test,\n\nBedankt voor je bericht.',language:'nl',brand:from.endsWith('kolfoort.com')?'kolfoort':'nexora',template_version:from==='info@nexint.eu'?INBOX_TEMPLATE_VERSION:9,signature_png:png};
  const mail=inboxMail(payload),doc=new JSDOM(mail.html).window.document;
  const label=[...doc.querySelectorAll('td')].find(x=>x.textContent==='E-mail');
  assert.ok(label);assert.equal(label.nextElementSibling.textContent,from);
