@@ -1,7 +1,7 @@
 import {PGlite} from '@electric-sql/pglite';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 const db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema portal_private;
 create table portal_members(user_id uuid primary key,active boolean,is_admin boolean);create table portal_inbox_mailboxes(address text primary key,owner_user_id uuid,sync_enabled boolean,uid_validity text);
-create table portal_inbox_messages(id uuid primary key,mailbox text,imap_uid bigint,uid_validity text,in_server_inbox boolean default true,flags text[] default '{}');
+create table portal_inbox_messages(id uuid primary key,mailbox text,imap_uid bigint,uid_validity text,in_server_inbox boolean default true,presence_checked_at timestamptz,flags text[] default '{}');
 create table portal_private.hub_notifications(id uuid primary key default gen_random_uuid(),user_id uuid,kind text,source_id uuid,mailbox text,read_at timestamptz);
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
 create function portal_private.is_active() returns boolean language sql as $$select coalesce((select active from public.portal_members where user_id=auth.uid()),false)$$;
@@ -10,6 +10,7 @@ create function portal_private.inbox_actor_operates_mailbox(box text,actor uuid)
 create function portal_private.inbox_allowed(msg uuid) returns boolean language sql as $$select exists(select 1 from public.portal_inbox_messages m where m.id=msg and portal_private.inbox_actor_operates_mailbox(m.mailbox,auth.uid()))$$;`);
 await db.exec(await readFile(new URL('../supabase/migrations/20261218201000_inbox_read_state.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261228120000_inbox_server_seen.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261228123000_inbox_absent_alerts.sql',import.meta.url),'utf8'));
 const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333';
 await db.exec(`insert into portal_members values('${owner}',true,true),('${other}',true,false);insert into portal_inbox_mailboxes values('owner@test','${owner}',true,'100'),('other@test','${other}',true,'100');insert into portal_inbox_messages(id,mailbox,imap_uid,uid_validity) values('${a}','owner@test',1,'100'),('${b}','owner@test',2,'100'),('${c}','other@test',1,'100');insert into portal_private.hub_notifications(user_id,kind,source_id,mailbox) values('${owner}','mail','${a}','owner@test'),('${owner}','mail','${b}','owner@test'),('${other}','mail','${c}','other@test'),('${owner}','quote','${a}',null);select set_config('test.uid','${owner}',false);`);
 const sync=async(uids,seen,at=new Date().toISOString(),box='owner@test',validity='100')=>db.query('select inbox_reconcile_seen($1,$2,$3,$4,$5)',[box,validity,uids,seen,at]);
@@ -22,4 +23,5 @@ await assert.rejects(db.query('select inbox_set_seen_state($1,$2,$3,$4,$5)',[c,o
 await db.query('select inbox_set_seen_state($1,$2,$3,$4,$5)',[b,owner,true,'100',2]);assert.ok((await db.query('select inbox_read_states($1) r',[[b]])).rows[0].r[b]);
 await db.exec("select set_config('test.mfa','false',false)");await assert.rejects(db.query('select inbox_read_states($1)',[[a]]));
 for(const fn of ['inbox_reconcile_seen(text,text,bigint[],bigint[],timestamptz)','inbox_set_seen_state(uuid,uuid,boolean,text,bigint)']){assert.equal((await db.query('select has_function_privilege($1,$2,$3) ok',['authenticated','public.'+fn,'execute'])).rows[0].ok,false);assert.equal((await db.query('select has_function_privilege($1,$2,$3) ok',['service_role','public.'+fn,'execute'])).rows[0].ok,true)}
+await db.exec(`update public.portal_inbox_messages set in_server_inbox=false,presence_checked_at=now() where id='${a}';update portal_private.hub_notifications set read_at=null where kind='mail' and source_id='${a}';`);await sync([2],[2]);assert.equal((await db.query("select count(*)::int n from portal_private.hub_notifications where kind='mail' and source_id=$1 and read_at is null",[a])).rows[0].n,0);
 console.log('PASS: Apple Mail seen clears only matching mail notifications; unread retained; mailbox/UID isolation; stale snapshot rejection; explicit read/unread; MFA and service-only writes.');await db.close();
