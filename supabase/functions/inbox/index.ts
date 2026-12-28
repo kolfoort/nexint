@@ -1,3 +1,4 @@
+import {syncInboxSeen,setInboxSeen} from '../../../inbox-seen-sync.js';
 import {listInboxTrash,readInboxTrash,testInboxConnection} from '../../../inbox-trash.js';
 import {readInboxOriginal} from '../../../inbox-original.js';
 import {syncSentMailbox,parseInboxSourceSafely,syncSourceRecovery} from '../../../inbox-sent-sync.js';
@@ -72,6 +73,7 @@ async function sync(mailbox=INBOX_MAILBOX){
    highest=Math.max(highest,uid);phase='checkpoint';await rpc('inbox_mailbox_checkpoint',{p_mailbox:mailbox,p_validity:validity,p_uid:highest});count++;
    }finally{await m.cleanup();}
   }
+  phase='seen_reconcile';await syncInboxSeen({client,mailbox,validity,present,rpc});
   phase='recipient_headers';for(const item of await rpc('inbox_mailbox_recipient_backfill',{p_mailbox:mailbox,p_validity:validity})){const raw=await client.fetchOne(String(item.uid),{headers:['To','Cc']},{uid:true});if(raw?.headers){const m=await simpleParser(raw.headers,{skipTextToHtml:true});await rpc('inbox_store_recipients',{p_id:item.id,p_to:addresses(m.to),p_cc:addresses(m.cc)})}}
   phase='body_repair';console.info(JSON.stringify({event:'inbox_sync_stage',stage:phase}));for(const item of (await rpc('inbox_body_repair_candidates',{p_mailbox:mailbox,p_validity:validity})).slice(0,1)){
    const parsed=await parseStreamedMessage(client,item.imap_uid,simpleParser);
@@ -154,6 +156,15 @@ Deno.serve(async req=>{
     if(b.action==='trash-read')return reply(200,await readInboxTrash({makeClient,uid:b.uid,validity:b.validity,parse:simpleParser,readOriginal:readInboxOriginal}));
     return reply(200,await testInboxConnection({makeClient,makeTransport:()=>nodemailer.createTransport({host:'smtp.transip.email',port:465,secure:true,auth:{user:mailbox,pass:smtpPassword(mailbox)},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,tls:{minVersion:'TLSv1.2',rejectUnauthorized:true}})}));
    }catch{return reply(502,{error:'Mailbox connection needs attention. No message was sent or deleted.'});}
+  }
+  if(b.action==='seen'){
+   if(!owner)return reply(403,{error:'Mailbox owner required'});
+   if(typeof b.read!=='boolean'||typeof b.id!=='string')return reply(400,{error:'Read status and message required'});
+   const record=checked(await caller.rpc('inbox_message',{p_id:b.id})).message;
+   if(!record||record.mailbox!==mailbox)return reply(403,{error:'Mailbox mismatch'});
+   const changed=await setInboxSeen({makeClient:()=>imap(mailbox),message:record,read:b.read});
+   await rpc('inbox_set_seen_state',{p_id:record.id,p_actor:user.id,p_read:changed.read,p_validity:changed.validity,p_uid:changed.uid});
+   return reply(200,{read:changed.read});
   }
   if(b.action==='health'){if(!owner)return reply(403,{error:'JP approval account required'});return reply(200,{mailbox,mail_configured:!!smtpPassword(mailbox),ai_configured:!!Deno.env.get('OPENAI_API_KEY'),sync_enabled:cfg.sync_enabled,send_enabled:cfg.send_enabled,approval_required:true,initial_scope:'All INBOX messages reconciled in batches of 10; inbox only'})}
   if(b.action==='original'){

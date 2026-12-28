@@ -215,3 +215,9 @@
 .inbox-root .inbox-compose-signature{margin:18px 0;max-width:100%;overflow:hidden}.inbox-root .inbox-compose-signature iframe{max-width:100%}@media(max-width:600px){.inbox-root .inbox-compose-signature iframe{height:650px!important}}
 
 .inbox-root .inbox-new-composition .inbox-reply-actions{display:none}.inbox-root [data-composition-save-status]{font-size:13px;color:#60748a;min-height:20px}
+
+/* Mail selection controls shared by website and installed Hub. */
+.inbox-selection-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #dce5ee}
+.inbox-selection-actions button{padding:8px 10px;font-size:13px;min-height:36px}.inbox-selection-actions span{font-size:12px;color:#57708a}
+.inbox-selectable-row{display:flex;align-items:flex-start;min-width:0;border-bottom:1px solid #e1e8f0}.inbox-selectable-row>.inbox-row{flex:1;min-width:0;width:0;border-bottom:0}.inbox-selectable-row>input{flex:0 0 auto;width:18px;height:18px;margin:25px 0 0 13px;accent-color:#cba31b}.inbox-selectable-row:has(.inbox-unread){background:#edf4f9}
+@media(max-width:600px){.inbox-selection-actions{gap:6px;padding:10px}.inbox-selection-actions span{flex-basis:100%}.inbox-selectable-row>input{margin-left:10px}}
