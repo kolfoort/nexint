@@ -16,4 +16,5 @@ assert.deepEqual(core.inboxReplyAll({...row,received_cc:['answer@other.invalid',
 row.draft_to='chosen@example.invalid';root.querySelector('[data-message]').click();await tick();assert.equal(root.querySelector('[name=to]').value,'chosen@example.invalid');
 row.status='sent';root.querySelector('[data-message]').click();await tick();root.querySelector('[data-inbox=answer]').click();await tick();assert.equal(composeArgs.p_to,'answer@other.invalid');
 row.flags=['outgoing_draft'];root.querySelector('[data-message]').click();await tick();root.querySelector('[data-inbox=answer]').click();await tick();assert.equal(composeArgs.p_to,'chosen@example.invalid');
+row.draft_deleted=true;row.parent_id='original-message';row.status='awaiting_approval';root.querySelector('[data-message]').click();await tick();root.querySelector('[data-inbox=answer]').click();await tick();assert.equal(composeArgs.p_source,'original-message');assert.equal(composeArgs.p_to,'chosen@example.invalid');
 w.close();console.log('PASS actual Ted mailbox UI: Reply-To default, CC deduplication, From fallback, saved choice preserved, sent incoming reply, outgoing composition preserved; no send.');

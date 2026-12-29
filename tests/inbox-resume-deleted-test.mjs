@@ -1,0 +1,17 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite(),source='00000000-0000-4000-8000-000000000001';
+await db.exec(`create schema auth;create function auth.uid() returns uuid language sql as $$select '00000000-0000-4000-8000-000000000002'::uuid$$;create schema portal_private;
+create function portal_private.inbox_mailbox_owner(text) returns boolean language sql as $$select $1='info@nexint.eu'$$;create function portal_private.inbox_owns_message(uuid) returns boolean language sql as $$select true$$;create function portal_private.inbox_to_addresses(text) returns text[] language sql as $$select string_to_array($1,', ')$$;
+create table public.portal_inbox_messages(id uuid primary key default gen_random_uuid(),mailbox text,uid_validity text,imap_uid bigint,sender text,subject text,body text,flags text[],status text,draft_to text,draft_subject text,draft_body text,draft_language text,parent_id uuid,message_id text,reference_ids text[],cc_initialized boolean,updated_at timestamptz default now());
+create table public.portal_inbox_outbox(message_id uuid,state text,smtp_message_id text,sent_at timestamptz);create table portal_private.inbox_events(message_id uuid,actor uuid,event text);create table portal_private.inbox_deleted_items(message_id uuid,kind text,state text);
+insert into portal_inbox_messages(id,mailbox,sender,subject,body,status,flags,message_id) values('${source}','info@nexint.eu','customer@example.invalid','Subject','Source preserved','sent','{}','<fixture@example.invalid>');`);
+const base=await fs.readFile('supabase/migrations/20261207013000_inbox_multiple_to.sql','utf8');await db.exec(base.slice(base.indexOf('create or replace function public.inbox_compose')));
+const resume=await fs.readFile('supabase/migrations/20261216230000_inbox_sent_sync.sql','utf8');const patch=resume.slice(resume.indexOf('do $resume$'),resume.indexOf('end $resume$;')+'end $resume$;'.length);await db.exec(patch);
+const compose=async(mailbox='info@nexint.eu')=>(await db.query('select inbox_compose($1,$2,$3,$4,$5,false) as id',[mailbox,'answer@example.invalid','Re: Subject','en',source])).rows[0].id;
+const old=await compose();assert.equal(await compose(),old);await db.query("insert into portal_private.inbox_deleted_items values($1,'draft','trashed')",[old]);
+assert.equal(await compose(),old,'reproduce old bug: deleted draft reused');
+await db.exec(await fs.readFile('supabase/migrations/20261229193000_inbox_resume_active_reply.sql','utf8'));
+const fresh=await compose();assert.notEqual(fresh,old);assert.equal(await compose(),fresh,'active draft reused');assert.equal((await db.query('select body from portal_inbox_messages where id=$1',[source])).rows[0].body,'Source preserved');
+assert.equal((await db.query('select state from portal_private.inbox_deleted_items where message_id=$1',[old])).rows[0].state,'trashed');
+await db.query("update portal_private.inbox_deleted_items set state='active' where message_id=$1",[old]);await db.query("update portal_inbox_messages set status='sent' where id=$1",[fresh]);assert.equal(await compose(),old,'restored draft can be resumed');
+await assert.rejects(compose('other@example.invalid'));await db.close();console.log('PASS actual compose/resume SQL: reproduced deleted-draft bug; excluded Deleted; active and restored reuse; owner checks/source/deleted record preserved.');
