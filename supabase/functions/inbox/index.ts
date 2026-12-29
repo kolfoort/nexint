@@ -22,7 +22,12 @@ async function rpc(name:string,args:Record<string,unknown>={}){const r=await ser
 async function privateAI(endpoint:string,options:any){
  const masked=maskRelationLinks(JSON.parse(options.body));
  const response=await fetch(endpoint,{...options,body:JSON.stringify(masked.request)});
- if(!response.ok)return response;
+ if (!response.ok) {
+        let providerCode = 'unknown';
+        try { const issue = await response.clone().json(); const code = issue?.error?.code; if (typeof code === 'string' && /^[a-z0-9_]{1,64}$/.test(code)) providerCode = code; } catch {}
+        console.error(JSON.stringify({event:'inbox_ai_provider_error',status:response.status,code:providerCode}));
+        return response;
+    }
  return Response.json(restoreRelationLinks(await response.json(),masked.links),{status:response.status});
 }
 async function contactContext(id:string,request:any){
