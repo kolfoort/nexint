@@ -14,7 +14,8 @@ Doelaccounts: Instagram **@nexora_int**, LinkedIn **Nexora International**.
 
 - Huidig zichtbaar Meta-portfolio bevat alleen OCTNE Media / octnemedia; geen Nexora-bedrijfsmiddel getoond. Nexora-toegang moet via normale accountautorisatie worden bevestigd en publicatierechten verleend.
 - Safari LinkedIn Developers is ingelogd, maar toont nog geen apps. Aanmaken van een Nexora Hub-app vereist expliciet akkoord met LinkedIn API Terms of Use. Nog geen voorwaarden geaccepteerd, app aangemaakt of rechten verleend.
-- Exacte Nexora-bedrijfspagina moet worden vastgesteld. Zoeken op naam gaf alleen een gelijknamige IT-onderneming; die is niet geselecteerd.
+- Juiste LinkedIn-pagina op 31 december gevonden via de beheerde pagina’s in de ingelogde feed: https://www.linkedin.com/company/nexinteu/ — organisatie-ID 147172503. In het appformulier geselecteerd en in de publicatiecode vastgezet, zodat een verkeerd ingestelde token niet naar een andere organisatie publiceert. Aanvraag ingevuld met Nexora Hub-logo en privacyverklaring. API-voorwaarden nog niet geaccepteerd; expliciete vraag staat open.
+- Instagram: @nexora_int live bekeken en merk/website bevestigd. De huidige sessie is @octnemedia. Accountwisselen opent een inlogdialoog voor @nexora_int; gebruikersnaam ingevuld, geen wachtwoord ingevoerd of gewijzigd.
 - Nog geen productie-migratie, Edge-deployment, OAuth-flow, geplande publicatiewerker, uploadbeheer/beeldbankkiezer, carrousels of reels. Een datum bewaart alleen de planning; dit staat expliciet in de testinterface.
 - De nieuwe module is nog niet live. Desktop Chrome-testpagina visueel geopend en beoordeeld. Mobiele/Safari- en productiecontrole nog uitvoeren. Geen volledig werkende koppeling claimen.
 

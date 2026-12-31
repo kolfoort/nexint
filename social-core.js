@@ -29,7 +29,7 @@ export async function publishSocial(post,config,{fetcher=fetch}={}){
   if(!/^\d+$/.test(String(published.id)))throw Error('Instagram bevestigde geen publicatie.');
   return {provider_id:String(published.id),permalink:''};
  }
- if(!/^urn:li:organization:\d+$/.test(config.accountId))throw Error('Een LinkedIn-bedrijfspagina is vereist.');
+ if(config.accountId!=='urn:li:organization:147172503')throw Error('De LinkedIn-bedrijfspagina Nexora International (nexinteu) is vereist.');
  const headers={Authorization:'Bearer '+config.token,'Content-Type':'application/json','LinkedIn-Version':config.version||'202609','X-Restli-Protocol-Version':'2.0.0'};
  let content;
  if(p.image_url){

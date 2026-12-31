@@ -1,6 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {publishSocial} from '../../../social-core.js';
-const configs=()=>({instagram:{token:Deno.env.get('NEXORA_INSTAGRAM_TOKEN'),accountId:Deno.env.get('NEXORA_INSTAGRAM_ACCOUNT_ID'),username:'nexora_int',login:Deno.env.get('NEXORA_INSTAGRAM_LOGIN')||'instagram'},linkedin:{token:Deno.env.get('NEXORA_LINKEDIN_TOKEN'),accountId:Deno.env.get('NEXORA_LINKEDIN_ORGANIZATION_URN'),version:'202609'}});
+const configs=()=>({instagram:{token:Deno.env.get('NEXORA_INSTAGRAM_TOKEN'),accountId:Deno.env.get('NEXORA_INSTAGRAM_ACCOUNT_ID'),username:'nexora_int',login:Deno.env.get('NEXORA_INSTAGRAM_LOGIN')||'instagram'},linkedin:{token:Deno.env.get('NEXORA_LINKEDIN_TOKEN'),accountId:'urn:li:organization:147172503',version:'202609'}});
 const configured=(c:any)=>!!c.token&&!!c.accountId;
 Deno.serve(async req=>{
  const origin=req.headers.get('origin')||'',allowed=['https://nexint.eu','https://hub.nexint.eu'].includes(origin),headers={'Content-Type':'application/json','Cache-Control':'no-store',...(allowed?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-portal-authorization'}:{})};
