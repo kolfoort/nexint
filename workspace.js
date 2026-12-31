@@ -1,4 +1,4 @@
-import {mountSocial} from './social-workspace.js?v=20261231-social3';
+import {mountSocial} from './social-workspace.js?v=20261231-social4';
 import {createRouteGuard,hasUnsavedChanges} from './workspace-edit-guard.js?v=20261218-compose1';
 import {portalAuthStorage} from './portal-auth-storage.js?v=20261211-remember1';
 import './hub-mobile.js?v=20261218-hubbrand1';
