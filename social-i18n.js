@@ -1,4 +1,17 @@
 const en={
+'Afbeelding verwijderen':'Remove image',
+'Afbeelding toevoegen':'Add image','Afbeeldingsverwijzing':'Image reference','Gekozen afbeelding':'Selected image',
+'JPEG, PNG of WebP. Je beeld wordt voorbereid als JPEG en blijft privé tot publicatie.':'JPEG, PNG or WebP. Your image is prepared as a JPEG and stays private until publication.',
+'Afbeelding toegevoegd. Sla je concept op. Er is niets gepubliceerd.':'Image added. Save your draft. Nothing has been published.',
+'Een datum alleen publiceert niets. Kies Goedkeuren en inplannen om dit bericht automatisch te laten plaatsen.':'A date alone does not publish. Select Approve and schedule to publish this post automatically.',
+'Goedkeuren en inplannen':'Approve and schedule','Planning intrekken en bewerken':'Cancel schedule and edit',
+'Bericht goedgekeurd en automatisch ingepland.':'Post approved and automatically scheduled.',
+'Planning ingetrokken. Het bericht wordt niet automatisch geplaatst.':'Schedule cancelled. This post will not be published automatically.',
+'Publicatieagenda':'Publication calendar','Automatische planning actief':'Automatic scheduling active','Automatische planning niet actief':'Automatic scheduling inactive',
+'Vorige week':'Previous week','Deze week':'This week','Volgende week':'Next week','Nog niets gepland':'Nothing planned',
+'Dit bericht automatisch publiceren op ':'Automatically publish this post at ',
+'Goedgekeurd · automatisch ingepland':'Approved · scheduled automatically',
+
 'Social Media is beschikbaar voor Management.':'Social Media is available to Management.',
 'Maak en beheer berichten voor Instagram en LinkedIn.':'Create and manage posts for Instagram and LinkedIn.',
 'Nieuw bericht':'New post','Berichten':'Posts','Nog geen berichten.':'No posts yet.','Bericht bewerken':'Edit post',
