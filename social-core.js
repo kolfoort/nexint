@@ -18,7 +18,7 @@ export async function publishSocial(post,config,{fetcher=fetch}={}){
  const request=async(url,init={})=>{const r=await fetcher(url,{...init,redirect:'error',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('Het sociale platform heeft de aanvraag niet bevestigd. Controleer de publicatiestatus vóór een nieuwe poging.');return r;};
  if(p.channel==='instagram'){
   if(!/^\d+$/.test(config.accountId)||!config.username)throw Error('Bevestig eerst het juiste Instagram-account.');
-  const host=config.login==='facebook'?'https://graph.facebook.com':'https://graph.instagram.com',base=host+'/'+(config.version||'v26.0'),headers={Authorization:'Bearer '+config.token};
+  const host=['facebook','unified'].includes(config.login)?'https://graph.facebook.com':'https://graph.instagram.com',base=host+'/'+(config.version||'v26.0'),headers={Authorization:'Bearer '+config.token};
   const me=await (await request(base+'/'+config.accountId+'?fields=id,username',{headers})).json();
   if(String(me.id)!==config.accountId||String(me.username).toLowerCase()!==config.username.toLowerCase())throw Error('Het gekoppelde Instagram-account is niet het ingestelde Nexora-account.');
   const create=await (await request(base+'/'+config.accountId+'/media',{method:'POST',headers,body:new URLSearchParams({image_url:p.image_url,caption:p.caption})})).json();
