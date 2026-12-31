@@ -1,4 +1,5 @@
 const en={
+'Openen':'Open',
 'Afbeelding bij dit bericht':'Post image',
 "Je publicaties, overzichtelijk op één plek.":"Your publishing, clearly organised.",
 "Bekijk je bericht, controleer het voorbeeld en kies wat je ermee wilt doen.":"Review your post, check the preview and choose your next step.",

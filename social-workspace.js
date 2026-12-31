@@ -1,7 +1,7 @@
-import {prepareSocialImage} from './social-image-input.js?v=20261231-social4';
-import {socialText as t} from './social-i18n.js?v=20261231-social4';
+import {prepareSocialImage} from './social-image-input.js?v=20261231-social5';
+import {socialText as t} from './social-i18n.js?v=20261231-social5';
 import {protectForm,hasUnsavedChanges} from './workspace-edit-guard.js?v=20261218-compose1';
-import {validateSocialPost} from './social-core.js?v=20261231-social4';
+import {validateSocialPost} from './social-core.js?v=20261231-social5';
 
 export async function mountSocial(root,{db,member,notice:report}){
  root._socialAbort?.abort();root.replaceChildren();
@@ -21,7 +21,7 @@ export async function mountSocial(root,{db,member,notice:report}){
  const button=(text,run,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.onclick=()=>Promise.resolve(run()).catch(e=>notice(e.message));return b;};
  const accountName=channel=>channel==='instagram'?'Instagram · @nexora_int':'LinkedIn · Nexora International';
  const badge=status=>el('span',label[status]||status,'social-badge is-'+status);
- const title=p=>p.caption.split('\n').find(s=>s.trim())?.slice(0,120)||t('Nieuw bericht');
+ const title=p=>{const line=p.caption.split('\n').find(s=>s.trim())||t('Nieuw bericht');return line.length>120?line.slice(0,119).trimEnd()+'…':line;};
  const inGroup=(p,group)=>group==='planning'?['scheduled','publishing'].includes(p.status):group==='drafts'?['draft','planned'].includes(p.status):group==='published'?p.status==='published':['uncertain','failed'].includes(p.status);
  const sorted=items=>[...items].sort((a,b)=>Date.parse(a.planned_at||a.created_at||0)-Date.parse(b.planned_at||b.created_at||0));
  const canLeave=()=>{if(busy){notice('Wacht tot de huidige handeling is afgerond.');return false;}return !(dirty||hasUnsavedChanges(root))||confirm(t('Niet-opgeslagen wijzigingen verlaten?'));};
@@ -36,7 +36,7 @@ export async function mountSocial(root,{db,member,notice:report}){
  function closeEditor(){if(!canLeave())return;dirty=false;current=null;mode=previousMode;render();}
  function render(){
   if(controller.signal.aborted)return;root.replaceChildren();
-  const head=el('div',undefined,'social-heading'),copy=el('div');copy.append(el('h1','Social Media'),el('p',mode==='editor'?'Bekijk je bericht, controleer het voorbeeld en kies wat je ermee wilt doen.':'Je publicaties, overzichtelijk op één plek.','social-subtitle'));head.append(copy);
+  const head=el('div',undefined,'social-heading'),copy=el('div');copy.append(el('h1','Social Media'));head.append(copy);
   head.append(mode==='editor'?button('Terug naar overzicht',closeEditor):button('Nieuw bericht',()=>openEditor(null),'social-primary'));root.append(head);
   if(mode==='editor'){renderEditor();return;}
   const connection=el('div',undefined,'social-connection-strip');
@@ -49,7 +49,7 @@ export async function mountSocial(root,{db,member,notice:report}){
   const body=el('section',undefined,'social-overview panel');root.append(body);
   const bar=el('div',undefined,'social-section-heading'),heading=el('div');
   heading.append(el('h2',mode==='planning'?'Ingeplande berichten':mode==='drafts'?'Concepten':mode==='published'?'Gepubliceerde berichten':'Controleer deze berichten'));
-  heading.append(el('p',mode==='planning'?(scheduler?'Wordt automatisch gepubliceerd op het getoonde tijdstip.':'Automatische planning niet actief'):mode==='drafts'?'Concepten worden niet gepubliceerd totdat je ze goedkeurt.':mode==='published'?'Bevestigde publicaties op je sociale kanalen.':'Controleer eerst het platform voordat je opnieuw publiceert.','social-note'));bar.append(heading);
+  if(mode!=='planning'||!scheduler)heading.append(el('p',mode==='planning'?(scheduler?'Wordt automatisch gepubliceerd op het getoonde tijdstip.':'Automatische planning niet actief'):mode==='drafts'?'Concepten worden niet gepubliceerd totdat je ze goedkeurt.':mode==='published'?'Bevestigde publicaties op je sociale kanalen.':'Controleer eerst het platform voordat je opnieuw publiceert.','social-note'));bar.append(heading);
   const tools=el('div',undefined,'social-list-tools');const filter=el('select');filter.setAttribute('aria-label',t('Kanaal filteren'));
   for(const [value,text]of [['all','Alle kanalen'],['instagram','Instagram'],['linkedin','LinkedIn']]){const o=el('option',text);o.value=value;filter.append(o);}filter.value=channelFilter;filter.onchange=()=>{channelFilter=filter.value;render();};tools.append(filter);
   if(mode==='planning'){const toggle=el('div',undefined,'social-view-toggle');for(const [text,value]of [['Lijst',false],['Kalender',true]]){const b=button(text,()=>{calendar=value;render();},calendar===value?'active':'secondary');b.setAttribute('aria-pressed',String(calendar===value));toggle.append(b);}tools.append(toggle);}bar.append(tools);body.append(bar);
@@ -63,7 +63,7 @@ export async function mountSocial(root,{db,member,notice:report}){
   const row=button('',()=>openEditor(p),'social-post-card');row.dataset.postId=p.id;row.setAttribute('aria-label',t('Bekijk bericht')+': '+title(p));
   const picture=el('span',undefined,'social-post-picture');if(p.image_url)addImage(picture,p.image_url,title(p));else picture.append(el('span','Tekstbericht'));row.append(picture);
   const date=el('span',undefined,'social-post-date');if(p.planned_at){date.append(el('strong',formatDate(p.planned_at,{day:'numeric',month:'short'})),el('span',time(p.planned_at)));}else date.append(el('span','Geen datum'));row.append(date);
-  const content=el('span',undefined,'social-post-copy');content.append(el('span',accountName(p.channel),'social-post-channel'),el('strong',title(p),'social-post-title'),badge(p.status));row.append(content,el('span',mode==='drafts'?'Bewerken':'Bekijken','social-post-open'));return row;
+  const content=el('span',undefined,'social-post-copy');content.append(el('span',accountName(p.channel),'social-post-channel'),el('strong',title(p),'social-post-title'),badge(p.status));row.append(content,el('span',mode==='drafts'?'Bewerken':'Openen','social-post-open'));return row;
  }
  function renderCalendar(container,items){
   if(!month){const first=items.find(p=>p.planned_at&&Date.parse(p.planned_at)>=Date.now());const d=first?new Date(first.planned_at):new Date();month=new Date(d.getFullYear(),d.getMonth(),1);}
