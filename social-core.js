@@ -13,7 +13,7 @@ export function validateSocialPost(input){
  if(channel==='instagram'&&!image_url)throw Error('Instagram vereist een afbeelding.');
  return {channel,caption,image_url,planned_at,rights_confirmed:input.rights_confirmed===true};
 }
-export async function publishSocial(post,config,{fetcher=fetch,mediaUrl=''}={}){
+export async function publishSocial(post,config,{fetcher=fetch,mediaUrl='',wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  const p=validateSocialPost(post);if(!p.rights_confirmed)throw Error('Bevestig het gebruiksrecht voor deze inhoud.');
  if(!config?.token||!config.accountId)throw Error('Koppel eerst het Nexora-account.');
  let imageUrl=p.image_url;
@@ -26,8 +26,14 @@ export async function publishSocial(post,config,{fetcher=fetch,mediaUrl=''}={}){
   if(String(me.id)!==config.accountId||String(me.username).toLowerCase()!==config.username.toLowerCase())throw Error('Het gekoppelde Instagram-account is niet het ingestelde Nexora-account.');
   const create=await (await request(base+'/'+config.accountId+'/media',{method:'POST',headers,body:new URLSearchParams({image_url:imageUrl,caption:p.caption})})).json();
   if(!/^\d+$/.test(String(create.id)))throw Error('Instagram bevestigde geen mediacontainer.');
-  const status=await (await request(base+'/'+create.id+'?fields=status_code',{headers})).json();
-  if(status.status_code!=='FINISHED')throw Error('Instagram verwerkt de afbeelding nog. Er is nog geen publicatie bevestigd.');
+  let ready=false;
+  for(let attempt=0;attempt<12;attempt++){
+   const status=await (await request(base+'/'+create.id+'?fields=status_code',{headers})).json();
+   if(status.status_code==='FINISHED'){ready=true;break;}
+   if(status.status_code!=='IN_PROGRESS')throw Error('Instagram media preparation failed');
+   if(attempt<11)await wait(2000);
+  }
+  if(!ready)throw Error('Instagram media preparation timed out');
   const published=await (await request(base+'/'+config.accountId+'/media_publish',{method:'POST',headers,body:new URLSearchParams({creation_id:create.id})})).json();
   if(!/^\d+$/.test(String(published.id)))throw Error('Instagram bevestigde geen publicatie.');
   return {provider_id:String(published.id),permalink:''};

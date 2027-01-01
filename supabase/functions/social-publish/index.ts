@@ -8,13 +8,18 @@ const configured=(c:any)=>!!c.token&&!!c.accountId;
 async function connection(channel:string,service:any){const c=configs()[channel];if(channel==='instagram'){const t=await service.rpc('social_connection_token');if(t.error)throw Error('Connection unavailable');c.token=t.data;}return c;}
 async function signedMedia(service:any,ref:string,seconds=300){const r=await service.storage.from('nexora-social-media').createSignedUrl(mediaPath(ref),seconds);if(r.error||!r.data?.signedUrl)throw Error('Image unavailable');return r.data.signedUrl;}
 async function deliver(claim:any,service:any){
+ let stage='connection';
  try{
   const c=await connection(claim.channel,service);if(!configured(c))throw Error('Connection unavailable');
+  stage='image';
   const mediaUrl=claim.image_url?.startsWith('nexora-media:')?await signedMedia(service,claim.image_url,3600):'';
+  stage='provider';
   const receipt=await publishSocial(claim,c,{mediaUrl});
+  stage='receipt';
   const finished=await service.rpc('social_finish',{p_id:claim.id,p_lease:claim.lease,p_provider_id:receipt.provider_id,p_permalink:receipt.permalink});if(finished.error)throw Error('Receipt persistence failed');
   return receipt;
  }catch{
+  console.error(JSON.stringify({event:'social_delivery_unconfirmed',post_id:claim.id,stage}));
   await service.rpc('social_finish',{p_id:claim.id,p_lease:claim.lease,p_provider_id:null,p_permalink:null});
   throw Error('Publication not confirmed. Check the platform before retrying.');
  }
